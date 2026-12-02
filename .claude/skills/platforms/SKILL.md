@@ -88,8 +88,9 @@ description: Правило проекта BDO Tools — приложение р
 Пользователь ставит MSI один раз, дальше программа обновляется сама:
 - `desktop.yml` после каждого влития в `main` кладёт в релиз `desktop-latest` три файла: `BDO-Tools.msi`,
   `BDO-Tools-portable.zip` и `update.txt` — строки `version=1.0.<номер сборки>`, `msi=`, `zip=` и `note=`
-  (заголовки PR, влитых с прошлого релиза; они берутся из тел merge-коммитов, поэтому заголовок PR —
-  это то, что увидит пользователь в «Что нового»).
+  (заголовки PR, влитых с прошлого релиза, из тел merge-коммитов). Окно «Что нового» показывает их, только если
+  не скачалась история версий `changelog.json` с сайта: её собирает `deploy.yml` из разделов «Что нового» описаний PR
+  (скилл `whats-new`, код — `shared/.../changelog`).
 - Программа знает свою версию из `-Dbdotools.version` (`jvmArgs` в `desktopApp/build.gradle.kts`),
   а путь к `BDO Tools.exe` — из `jpackage.app-path`. При запуске она читает `update.txt`
   (`shared/src/desktopMain/.../update`: `data` — сеть, архив и замена файлов, `domain` — `UpdateRepository`

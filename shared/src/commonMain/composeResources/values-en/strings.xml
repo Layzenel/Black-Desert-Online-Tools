@@ -59,6 +59,14 @@
     <string name="web_update_available">A new version of the site %1$s is available. Reload the page to get the changes.</string>
     <string name="web_update_reload">Reload page</string>
     <string name="web_update_reload_tooltip">Reload the page to get the new version</string>
+    <string name="changelog_history">Version history</string>
+    <string name="changelog_loading">Loading version history…</string>
+    <string name="changelog_failed">Could not load the version history. Check your internet connection.</string>
+    <string name="changelog_empty">No changes listed yet.</string>
+    <string name="changelog_entry_version">Version %1$s — %2$s</string>
+    <string name="changelog_date">%1$s-%2$s-%3$s</string>
+    <string name="web_update_notes">What's new</string>
+    <string name="web_update_notes_tooltip">Show what changed in the new website version</string>
 
     <!-- Desktop version update -->
     <string name="update_check">Check for updates</string>
@@ -81,6 +89,5 @@
     <string name="update_retry">Retry</string>
     <string name="update_retry_tooltip">Try downloading and installing the update again</string>
     <string name="update_notes_title">What's new in version %1$s</string>
-    <string name="update_notes_empty">No changelog was provided for this version.</string>
     <string name="language_switcher_tooltip">Choose the interface language</string>
 </resources>

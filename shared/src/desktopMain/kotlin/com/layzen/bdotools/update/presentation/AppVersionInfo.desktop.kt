@@ -3,6 +3,7 @@ package com.layzen.bdotools.update.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.layzen.bdotools.changelog.presentation.VersionHistoryButton
 import com.layzen.bdotools.resources.Res
 import com.layzen.bdotools.resources.menu_reload
 import com.layzen.bdotools.resources.update_check
@@ -20,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Версия программы и кнопка обновления: «Обновить до …», если вышла новая версия (открывает «Что нового»
+ * Версия программы, кнопка «История версий» и кнопка обновления: «Обновить до …», если вышла новая версия (открывает «Что нового»
  * с кнопкой «Обновить»), иначе иконка «Проверить обновления» (круговая стрелка, подпись — в подсказке). Итог ручной проверки показывает всплывающее сообщение.
  * У программы, запущенной не из пакета, обновлять нечего: кнопки нет.
  */
@@ -32,6 +33,7 @@ internal actual fun AppVersionInfo() {
     val current = state
     VersionPanel {
         VersionText(viewModel.version?.toString())
+        VersionHistoryButton()
         if (viewModel.version == null) return@VersionPanel
         if (current is UpdateState.Available) {
             ActionButton(
@@ -52,7 +54,7 @@ internal actual fun AppVersionInfo() {
         }
     }
     if (current is UpdateState.Available && current.notesOpen) {
-        UpdateNotesDialog(current.info, onClose = { viewModel.showNotes(false) }, onInstall = viewModel::install)
+        UpdateNotesDialog(current.info, viewModel.version, onClose = { viewModel.showNotes(false) }, onInstall = viewModel::install)
     }
     CheckResultToast(checkStatus, onDismiss = viewModel::clearCheckStatus)
 }

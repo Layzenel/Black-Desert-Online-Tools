@@ -1,0 +1,934 @@
+{
+  "1": {
+    "ru": [
+      "Общее: первая версия сайта с верхней навигацией в стиле окон игры.",
+      "Портреты: просмотр портретов персонажей из папки игры в порядке выбора персонажей, замена всех или одного портрета из файла или по ссылке с маской как в игре.",
+      "Портреты: подпись и до пяти значков поверх портрета, их можно менять позже.",
+      "Портреты: перед заменой старые портреты сохраняются в резервные копии, откуда их можно восстановить или удалить."
+    ],
+    "en": [
+      "General: first version of the website with game-style top navigation.",
+      "Portraits: view character portraits from the game folder in character select order; replace all portraits or a single one from a file or a link, with a mask that mirrors the in-game grid.",
+      "Portraits: a caption and up to five badges over the portrait, editable later.",
+      "Portraits: old portraits are backed up before replacing; backups can be restored or deleted."
+    ]
+  },
+  "2": {
+    "ru": [
+      "Портреты: мест для значков теперь три — сверху, слева и справа, значки стали крупнее и не закрывают лицо.",
+      "Портреты: старые украшения с двумя значками сбоку читаются, остаётся верхний значок."
+    ],
+    "en": [
+      "Portraits: there are now three badge slots (top, left and right), and badges are larger and no longer cover the face.",
+      "Portraits: old decorations with two side badges still load and keep the top badge."
+    ]
+  },
+  "3": {
+    "ru": [
+      "Портреты: действия с портретом появляются прямо на нём при наведении.",
+      "Общее: индикатор загрузки заменён бегущим гоблином."
+    ],
+    "en": [
+      "Portraits: portrait actions appear right on the portrait on hover.",
+      "General: the loading indicator is now a running goblin."
+    ]
+  },
+  "4": {
+    "ru": [
+      "Портреты: при наведении портрет размывается, а действия читаются на золотой рамке.",
+      "Портреты: значки выбираются прямо на превью — «+» в нужном месте, список значков с иконками, крестик для удаления.",
+      "Портреты: пункт «Откатить» возвращает один портрет из резервной копии."
+    ],
+    "en": [
+      "Portraits: on hover the portrait is blurred and actions sit on a gold frame so they stay readable.",
+      "Portraits: badges are chosen right on the preview with a \"+\" in the needed place, an icon list and a cross to remove.",
+      "Portraits: the \"Revert\" item restores a single portrait from a backup."
+    ]
+  },
+  "5": {
+    "ru": [],
+    "en": []
+  },
+  "6": {
+    "ru": [
+      "Портреты: надпись и значки редактируются в одном окне прямо на превью портрета, пункт меню «Изменить».",
+      "Портреты: у поля надписи есть кнопка очистки и подсказка «!» с ограничениями."
+    ],
+    "en": [
+      "Portraits: caption and badges are edited in one window right on the portrait preview, via the \"Edit\" menu item.",
+      "Portraits: the caption field has a clear button and a \"!\" tip with the limits."
+    ]
+  },
+  "9": {
+    "ru": [
+      "Настольная версия: появилась программа для Windows с установщиком и портативным архивом.",
+      "Портреты: в настольной версии папка игры выбирается системным диалогом и запоминается.",
+      "Сайт: в браузерах без доступа к файлам (Firefox, Safari) показывается ссылка на установщик программы."
+    ],
+    "en": [
+      "Desktop app: a Windows program with an installer and a portable archive is now available.",
+      "Portraits: in the desktop app the game folder is chosen in a system dialog and remembered.",
+      "Website: browsers without file access (Firefox, Safari) show a link to the program installer."
+    ]
+  },
+  "10": {
+    "ru": [
+      "Настольная версия: при запуске программа сама проверяет обновления и предлагает «Что нового», «Позже» и «Обновить»."
+    ],
+    "en": [
+      "Desktop app: on start the program checks for updates itself and offers \"What's new\", \"Later\" and \"Update\"."
+    ]
+  },
+  "11": {
+    "ru": [
+      "Слоты: новая вкладка — редактор расположения слотов перезарядки, панели умений и ресурса класса из настроек интерфейса игры.",
+      "Слоты: сетка и привязка, зум колесом, перемещение холста, выбор нескольких слотов, отмена, скрытие элементов глазиком.",
+      "Слоты: раскладки сохраняются независимо от разрешения и масштаба интерфейса, при импорте показывается, что не влезает.",
+      "Слоты: перед записью в игру делается резервная копия, запись отменяется, если игра изменила файл."
+    ],
+    "en": [
+      "Slots: a new tab, an editor for the layout of cooldown slots, the hotbar and the class resource from the game's interface settings.",
+      "Slots: grid and snapping, wheel zoom, panning, multi-select, undo, hiding elements with an eye.",
+      "Slots: layouts are stored independently of resolution and UI scale; import shows what does not fit.",
+      "Slots: a backup is made before writing to the game, and writing is cancelled if the game changed the file meanwhile."
+    ]
+  },
+  "12": {
+    "ru": [
+      "Слоты: можно двигать и скрывать ещё элементы интерфейса — здоровье, выносливость, PVP, гнев Чёрного духа, список усилений, историю навыков и редких предметов.",
+      "Слоты: вкладка занимает всё место под навигацией, холст вписывается в окно."
+    ],
+    "en": [
+      "Slots: more interface elements can be moved and hidden: health, stamina, PVP, Black Spirit Rage, buff list, skill and rare item history.",
+      "Slots: the tab fills the whole space under the navigation and the canvas fits the window."
+    ]
+  },
+  "13": {
+    "ru": [
+      "Слоты: из редактора убраны элементы, которые игрок ставит в самой игре (окно заданий, транспорт, рейд, виртуальная клавиатура и другие)."
+    ],
+    "en": [
+      "Slots: elements that the player places in the game itself (quest window, vehicle, raid, virtual keyboard and others) are removed from the editor."
+    ]
+  },
+  "14": {
+    "ru": [
+      "Настольная версия: «Обновить» скачивает архив с программой и сама заменяет файлы, без установщика.",
+      "Настольная версия: исправлена ошибка обновления через установщик, после которой программа пропадала."
+    ],
+    "en": [
+      "Desktop app: \"Update\" downloads the program archive and replaces the files itself, without the installer.",
+      "Desktop app: fixed an update error that left the program without its executable."
+    ]
+  },
+  "15": {
+    "ru": [
+      "Слоты: обводка рамкой с Shift выбирает несколько элементов сразу.",
+      "Слоты: превью импорта и экспорта показывает раскладку на выбранном мониторе, группы и элементы отмечаются галочками.",
+      "Слоты: читаются общий набор позиций игры и три пресета, выбирается набор для правки и куда записать."
+    ],
+    "en": [
+      "Slots: Shift-drag marquee selects several elements at once.",
+      "Slots: the import and export preview shows the layout on the chosen monitor; groups and elements are ticked.",
+      "Slots: the game's shared position set and its three presets are read; you choose which set to edit and where to write."
+    ]
+  },
+  "16": {
+    "ru": [
+      "Слоты: редактор занимает почти всё окно без заголовка, файловые действия — внизу бокового меню, отмена и повтор — над холстом, Ctrl+Z / Ctrl+Y.",
+      "Слоты: историю навыков больше нельзя править, убраны «Отразить» и «Вписать холст».",
+      "Портреты: сетка по центру на рамке, под ней ряд значков действий, выход из режима порядка по Esc."
+    ],
+    "en": [
+      "Slots: the editor fills almost the whole window without a header; file actions are at the bottom of the side menu, undo and redo above the canvas, Ctrl+Z / Ctrl+Y.",
+      "Slots: skill history can no longer be edited; \"Mirror\" and \"Fit canvas\" are removed.",
+      "Portraits: the grid is centered on a frame with a row of action icons below it; Esc leaves reorder mode."
+    ]
+  },
+  "17": {
+    "ru": [
+      "Портреты: подсказка режима «Порядок» показывается всплывающим сообщением.",
+      "Слоты: «Х» вместо «Нет» в сетке, шаг привязки 0–20, масштаб интерфейса в превью — слайдер 50–200, кнопки с иконками."
+    ],
+    "en": [
+      "Portraits: the \"Order\" mode hint is shown as a pop-up message.",
+      "Slots: \"X\" instead of \"None\" in the grid, snap step 0–20, UI scale in the preview is a 50–200 slider, buttons have icons."
+    ]
+  },
+  "18": {
+    "ru": [
+      "Общее: если на ПК играли с нескольких аккаунтов, при первом открытии появляется окно выбора аккаунта с портретами.",
+      "Общее: аккаунт можно сменить в списке справа в верхней навигации; портреты, копии и избранное берутся только у текущего аккаунта."
+    ],
+    "en": [
+      "General: if several accounts played on this PC, an account selection window with portraits appears on first open.",
+      "General: the account can be changed in the list on the right of the top navigation; portraits, backups and favorites are taken from the current account only."
+    ]
+  },
+  "19": {
+    "ru": [
+      "Слоты: панель инструментов над холстом — отмена и повтор, связка слотов, «Вписать холст».",
+      "Слоты: двигаемые слоты прилипают к краям и серединам других слотов и к осям прицела.",
+      "Слоты: контекстное меню по ПКМ — выравнивание, распределение, отражение, шаг привязки.",
+      "Слоты: обводка зажатой ЛКМ, сдвиг холста по Shift, Пробелу или средней кнопкой мыши, Ctrl добавляет слот к выбору."
+    ],
+    "en": [
+      "Slots: a toolbar above the canvas with undo and redo, slot linking and \"Fit canvas\".",
+      "Slots: moved slots stick to the edges and centers of other slots and to the crosshair axes.",
+      "Slots: a right-click context menu with align, distribute, mirror and snap step.",
+      "Slots: marquee with the held left button, canvas panning with Shift, Space or the middle mouse button, Ctrl adds a slot to the selection."
+    ]
+  },
+  "20": {
+    "ru": [
+      "Слоты: превью импорта и экспорта получило зум колесом, обводку, сдвиг и подложку как в редакторе."
+    ],
+    "en": [
+      "Slots: the import and export preview now has wheel zoom, marquee selection, panning and the backdrop, as in the editor."
+    ]
+  },
+  "21": {
+    "ru": [
+      "Общее: номер версии в верхней навигации.",
+      "Сайт: при выходе новой версии появляется плашка «Обновить страницу».",
+      "Настольная версия: обновления проверяются при запуске и раз в 30 минут, в шапке появляется кнопка «Обновить до …» и кнопка «Проверить обновления»."
+    ],
+    "en": [
+      "General: the version number in the top navigation.",
+      "Website: when a new version is out, an \"Update the page\" banner appears.",
+      "Desktop app: updates are checked on start and every 30 minutes; an \"Update to …\" button and a \"Check for updates\" button appear in the header."
+    ]
+  },
+  "22": {
+    "ru": [
+      "Слоты: выравнивание относительно выбранного слота, распределение колонок и рядов с промежутком, затенение подложки 0–100 %.",
+      "Слоты: шаг привязки включается выключателем на панели инструментов.",
+      "Общее: версия в навигации крупнее, «Проверить обновления» — иконка."
+    ],
+    "en": [
+      "Slots: aligning to the chosen slot, distributing columns and rows with a gap, backdrop dimming 0–100%.",
+      "Slots: the snap step is switched on with a toggle on the toolbar.",
+      "General: the version in the navigation is larger and \"Check for updates\" is an icon."
+    ]
+  },
+  "23": {
+    "ru": [
+      "Портреты: избранное и резервные копии хранят чистый портрет и украшение отдельно, старые наборы по-прежнему читаются.",
+      "Портреты: «Порядок» меняет только портреты, надпись и значок остаются на местах.",
+      "Портреты: в резервную копию не попадают портреты, которые уже есть в какой-то копии.",
+      "Портреты: в маске щелчок по ячейке выключает её, портрет этого персонажа не меняется.",
+      "Портреты: анимация обмена как в окне выбора персонажа игры — золотая вспышка, рамка и искры."
+    ],
+    "en": [
+      "Portraits: favorites and backups store the clean portrait and the decoration separately; old sets still load.",
+      "Portraits: \"Order\" swaps only portraits; the caption and badge stay in place.",
+      "Portraits: portraits already stored in some backup are not added to a new backup.",
+      "Portraits: in the mask a click on a cell turns it off, and that character's portrait stays unchanged.",
+      "Portraits: the swap animation matches the game's character select window: a gold flash, a glowing frame and sparks."
+    ]
+  },
+  "24": {
+    "ru": [
+      "Общее: у сайта, окна программы и установщика появилась иконка приложения."
+    ],
+    "en": [
+      "General: the website, the program window and the installer now have an app icon."
+    ]
+  },
+  "25": {
+    "ru": [
+      "Общее: убраны три неиспользуемые вкладки в верхней навигации."
+    ],
+    "en": [
+      "General: three unused tabs are removed from the top navigation."
+    ]
+  },
+  "26": {
+    "ru": [
+      "Слоты: исправлена порча кириллицы в файлах игры — надписи слотов, заметки и названия пресетов больше не превращаются в «�»."
+    ],
+    "en": [
+      "Slots: fixed Cyrillic text in game files being corrupted; slot labels, memos and preset names no longer turn into \"�\"."
+    ]
+  },
+  "27": {
+    "ru": [
+      "Слоты: правый клик по слоту перезарядки → «Надпись» ставит под слот полосу для подписи, ширину можно менять слайдером 1–20 символов.",
+      "Общее: вкладка «Слоты» переименована в «Редактор интерфейса», вкладки навигации в две строки.",
+      "Слоты: убраны «Отразить», «Поставить по центру прицела» и «Вписать холст в окно»."
+    ],
+    "en": [
+      "Slots: right-click a cooldown slot → \"Label\" puts a label strip under the slot; its width is set by a 1–20 character slider.",
+      "General: the \"Slots\" tab is renamed \"UI editor\"; navigation tabs take two lines.",
+      "Slots: \"Mirror\", \"Center on crosshair\" and \"Fit canvas to window\" are removed."
+    ]
+  },
+  "28": {
+    "ru": [
+      "Портреты: кнопка «Синхр. с заметками» переносит надписи портретов в заметки персонажей в игровом окне «Просмотр персонажей аккаунта».",
+      "Портреты: перед записью сохраняется копия файла игры, записывать можно только при закрытой игре."
+    ],
+    "en": [
+      "Portraits: the \"Sync with memos\" button copies portrait captions to character memos in the game's account character view window.",
+      "Portraits: a copy of the game file is saved before writing, and writing is only possible while the game is closed."
+    ]
+  },
+  "29": {
+    "ru": [
+      "Общее: поверх низа каждой страницы добавлена оговорка о том, что проект неофициальный.",
+      "Портреты: подписи портретов синхронизируются с заметками персонажей в игре."
+    ],
+    "en": [
+      "General: a disclaimer that the project is unofficial is shown at the bottom of every page.",
+      "Portraits: portrait captions are synced to character memos in the game."
+    ]
+  },
+  "30": {
+    "ru": [
+      "Общее: подсказка кнопки «Проверить обновления» больше не уезжает влево у края окна."
+    ],
+    "en": [
+      "General: the \"Check for updates\" tooltip no longer slides far left at the window edge."
+    ]
+  },
+  "31": {
+    "ru": [
+      "Общее: у вкладок верхней навигации появились иконки.",
+      "Сайт: добавлена иконка скачивания программы для Windows с подсказкой, что она работает быстрее.",
+      "Портреты: в списке значков первым идёт значок «Мировой босс»."
+    ],
+    "en": [
+      "General: top navigation tabs now have icons.",
+      "Website: a Windows program download icon with a tooltip saying it works faster.",
+      "Portraits: the \"World Boss\" badge is first in the badge list."
+    ]
+  },
+  "32": {
+    "ru": [
+      "Редактор интерфейса: переключатель «Настройка быстрых слотов» заменяет на холсте слоты хотбара 1–20 одной панелью «Быстрый слот».",
+      "Редактор интерфейса: «Применить в игру» записывает эту настройку и повторяет за игрой смену видимости элементов; переключатель есть и в превью импорта."
+    ],
+    "en": [
+      "UI editor: the \"Quick slot setting\" toggle replaces hotbar slots 1–20 on the canvas with a single \"Quick slot\" panel.",
+      "UI editor: \"Apply to game\" writes this setting and repeats the game's visibility changes; the toggle is also in the import preview."
+    ]
+  },
+  "33": {
+    "ru": [
+      "Редактор интерфейса: все пять чатов — главное окно и отдельные окна — можно двигать, растягивать, скрывать глазиком, выносить и вносить.",
+      "Редактор интерфейса: чаты привязываются к сетке, слоты прилипают к чатам; «Применить в игру» записывает чаты.",
+      "Редактор интерфейса: неподвижные элементы внизу экрана показаны серыми рамками.",
+      "Редактор интерфейса: свой промежуток у «Распределить по горизонтали» и «по вертикали», контекстное меню не прыгает у края холста."
+    ],
+    "en": [
+      "UI editor: all five chats (the main window and separate windows) can be moved, resized, hidden with an eye, detached and attached.",
+      "UI editor: chats snap to the grid and slots stick to chats; \"Apply to game\" writes the chats.",
+      "UI editor: fixed bottom-of-screen elements are shown as grey frames.",
+      "UI editor: \"Distribute horizontally\" and \"vertically\" have their own gap, and the context menu no longer jumps at the canvas edge."
+    ]
+  },
+  "34": {
+    "ru": [
+      "Портреты: режим «Порядок» не выключается после обмена, выход по «Отменить» или Esc.",
+      "Портреты: подсказки при наведении на кнопки под сеткой, «Надпись» переименована в «Заметка».",
+      "Редактор интерфейса: чаты выделяются рамкой и Ctrl+кликом и двигаются вместе, место и размер чата — в боковой панели.",
+      "Редактор интерфейса: ползунки «Отдаление» для выбранных групп.",
+      "Редактор интерфейса: «Готовые пресеты» — выпадающий список (колонки по бокам, дуга, подкова, кольцо у прицела, крылья и другие).",
+      "Редактор интерфейса: кнопка «?» открывает окно «Справка»."
+    ],
+    "en": [
+      "Portraits: \"Order\" mode no longer turns off after a swap; leave it with \"Cancel\" or Esc.",
+      "Portraits: hover tooltips on the buttons under the grid; \"Caption\" is renamed \"Memo\".",
+      "UI editor: chats are selected with a frame or Ctrl+click and move together; chat position and size are in the side panel.",
+      "UI editor: \"Spread\" sliders for selected groups.",
+      "UI editor: \"Ready presets\" is a dropdown list (side columns, arc, horseshoe, crosshair ring, wings and more).",
+      "UI editor: the \"?\" button opens the \"Help\" window."
+    ]
+  },
+  "35": {
+    "ru": [
+      "Редактор интерфейса: «Пресеты в игре», «Готовые пресеты» и «Мои пресеты» — кнопки с выпадающими списками, у своих пресетов есть корзина.",
+      "Редактор интерфейса: при сохранении пресета можно заменить один из своих.",
+      "Редактор интерфейса: «Настройка быстрых слотов» стоит над сеткой, у «Подсказок» и «Панели меню» высота как в игре и красная заливка."
+    ],
+    "en": [
+      "UI editor: \"In-game presets\", \"Ready presets\" and \"My presets\" are buttons with dropdown lists; your own presets have a trash button.",
+      "UI editor: when saving a preset you can replace one of your own.",
+      "UI editor: \"Quick slot setting\" is above the grid; \"Tips\" and \"Menu panel\" have the game's height and a red fill."
+    ]
+  },
+  "36": {
+    "ru": [],
+    "en": []
+  },
+  "37": {
+    "ru": [
+      "Общее: кнопка «Аккаунт» в верхней панели открывает окно выбора аккаунта с портретами.",
+      "Общее: всё, что создаёт программа, лежит в отдельных папках по аккаунтам в BDO Tools; данные прошлых версий переезжают сами.",
+      "Редактор интерфейса: чат за краем экрана помечается красным и считается в предупреждении, предупреждения и напоминание закрыть игру — внизу меню слева."
+    ],
+    "en": [
+      "General: the \"Account\" button in the top bar opens the account selection window with portraits.",
+      "General: everything the program creates is stored in per-account folders inside BDO Tools; data from earlier versions moves there by itself.",
+      "UI editor: a chat beyond the screen edge is marked red and counted in the warning; warnings and the reminder to close the game are at the bottom of the left menu."
+    ]
+  },
+  "38": {
+    "ru": [],
+    "en": []
+  },
+  "39": {
+    "ru": [
+      "Редактор интерфейса: переключатель «Разделение HP» в меню редактора и в превью импорта и экспорта.",
+      "Редактор интерфейса: «Применить в игру» записывает этот флаг и видимость связанных элементов."
+    ],
+    "en": [
+      "UI editor: the \"Split HP\" toggle in the editor menu and in the import and export preview.",
+      "UI editor: \"Apply to game\" writes this flag and the visibility of related elements."
+    ]
+  },
+  "40": {
+    "ru": [],
+    "en": []
+  },
+  "41": {
+    "ru": [
+      "Редактор интерфейса: можно выбрать персонажа аккаунта с портретом — в слотах перезарядки появляются его умения и заметки из игры.",
+      "Редактор интерфейса: умения слотов добавляются, заменяются, убираются (ПКМ или двойной клик) и меняются местами Shift+перетаскиванием.",
+      "Редактор интерфейса: при наведении на умение показывается название, с Alt — описание как в игре.",
+      "Редактор интерфейса: импорт и экспорт переносят умения и заметки, импорт можно применить сразу к нескольким персонажам класса."
+    ],
+    "en": [
+      "UI editor: you can pick an account character with a portrait; their skills and in-game memos appear in cooldown slots.",
+      "UI editor: slot skills can be added, replaced, removed (right-click or double-click) and swapped with Shift-drag.",
+      "UI editor: hovering a skill shows its name, with Alt its description as in the game.",
+      "UI editor: import and export carry skills and memos, and an import can be applied to several characters of a class at once."
+    ]
+  },
+  "42": {
+    "ru": [
+      "Редактор интерфейса: иконка умения в слоте занимает 80% рамки по центру, как в игре.",
+      "Редактор интерфейса: в «Справке» появились пункты про умения в слотах.",
+      "Сайт: исправлено — Alt не открывал полный тултип умения."
+    ],
+    "en": [
+      "UI editor: the skill icon in a slot takes 80% of the frame, centered, as in the game.",
+      "UI editor: the \"Help\" now has items about skills in slots.",
+      "Website: fixed Alt not opening the full skill tooltip."
+    ]
+  },
+  "43": {
+    "ru": [
+      "Редактор интерфейса: умение стоит только в одном слоте — выбранное умение переезжает из другого слота вместе с заметкой.",
+      "Редактор интерфейса: подложка заметки под слотом — по ширине текста.",
+      "Редактор интерфейса: у классов «Освобождения» (Лучник, Сколария, Мёртвый глаз, Сераф, Вуконг, Шай) нет выбора стойки, показаны все умения класса."
+    ],
+    "en": [
+      "UI editor: a skill sits in only one slot; a chosen skill moves from another slot together with its memo.",
+      "UI editor: the memo plate under a slot fits the text width.",
+      "UI editor: Ascension classes (Archer, Scholar, Dead Eye, Seraph, Wukong, Shai) have no stance choice; all class skills are shown."
+    ]
+  },
+  "44": {
+    "ru": [
+      "Редактор интерфейса: окно «Применить в игру» показывает персонажей, у которых меняются умения и заметки, с галочкой у каждого.",
+      "Редактор интерфейса: слайдер «Прозрачность слотов перезарядки» приглушает слоты с умениями выбранного персонажа.",
+      "Редактор интерфейса: портреты и подписи перечитываются при каждом открытии редактора, подсказки у списков пресетов и персонажа."
+    ],
+    "en": [
+      "UI editor: the \"Apply to game\" window lists characters whose skills and memos change, with a checkbox for each.",
+      "UI editor: a \"Cooldown slot transparency\" slider dims the slots with skills of the selected character.",
+      "UI editor: portraits and captions are re-read each time the editor opens; tooltips on the preset and character lists."
+    ]
+  },
+  "45": {
+    "ru": [
+      "Редактор интерфейса: в окне выбора умений — плашка с номером слота, эффектами защиты и контролями, строка из описания умения при наведении и «Скрыть PvE контроли».",
+      "Редактор интерфейса: подсказка слота на холсте показывает название, защиту и PvP-контроли.",
+      "Редактор интерфейса: «Скрыть группу» и «Показать группу» в контекстном меню."
+    ],
+    "en": [
+      "UI editor: the skill picker has a plate with the slot number, defense effects and crowd control, a line from the skill description on hover and \"Hide PvE controls\".",
+      "UI editor: the slot tooltip on the canvas shows the name, defense and PvP controls.",
+      "UI editor: \"Hide group\" and \"Show group\" in the context menu."
+    ]
+  },
+  "46": {
+    "ru": [
+      "Сайт: тёмная заставка, своё название у каждой вкладки, вводный экран со скриншотом под запросом папки.",
+      "Редактор интерфейса: счётчик изменений на «Применить в игру», «Отменить применение», копирование раскладки текстом для Discord, предупреждение о пропорциях подложки.",
+      "Редактор интерфейса: в окне выбора умения номер слота у иконки и тултип умения в рамке как в игре.",
+      "Портреты: цвета заметки и значка для одного портрета или для всех сразу.",
+      "Настольная версия: программа сама находит «Документы\\Black Desert», не пишет в файлы, пока игра запущена, и хранит данные умений для работы без сети."
+    ],
+    "en": [
+      "Website: a dark splash, a page title for each tab, and an intro screen with a screenshot under the folder prompt.",
+      "UI editor: a change counter on \"Apply to game\", \"Undo apply\", copying the layout as text for Discord, and a backdrop aspect warning.",
+      "UI editor: in the skill picker the slot number is by the icon, and the skill tooltip is framed like in the game.",
+      "Portraits: memo and badge colors for one portrait or all at once.",
+      "Desktop app: the program finds Documents\\Black Desert by itself, refuses to write while the game is running, and keeps skill data for offline use."
+    ]
+  },
+  "47": {
+    "ru": [],
+    "en": []
+  },
+  "48": {
+    "ru": [
+      "Редактор интерфейса: подпись слота можно заполнить из описания умения — первая зелёная комбинация клавиш, например «Shift + Q», подставляется по клику."
+    ],
+    "en": [
+      "UI editor: a slot label can be filled from the skill description; the first green key combination, for example \"Shift + Q\", is inserted on click."
+    ]
+  },
+  "49": {
+    "ru": [
+      "Портреты: цвет тени под значком и заметкой, цвета для одного портрета или всех сразу с предпросмотром.",
+      "Портреты: вставка картинки из буфера обмена, зум ограничен слайдером 10–400%.",
+      "Портреты: в списке значков есть поиск, левый клик ставит значок, правый — ещё и его название в заметку.",
+      "Редактор интерфейса: слайдер «Распределить» двигает выбор сразу, одним шагом отмены.",
+      "Общее: полосы прокрутки расширяются при наведении и перетаскиваются."
+    ],
+    "en": [
+      "Portraits: shade color under the badge and memo, colors for one portrait or all at once with a live preview.",
+      "Portraits: paste an image from the clipboard; zoom is limited to the 10–400% slider range.",
+      "Portraits: the badge list has a search; left click sets the badge, right click also puts its name in the memo.",
+      "UI editor: the \"Distribute\" slider moves the selection right away, as one undo step.",
+      "General: scrollbars widen on hover and can be dragged."
+    ]
+  },
+  "50": {
+    "ru": [
+      "Портреты: тень под значком и заметкой снова как раньше, настраивается только её цвет."
+    ],
+    "en": [
+      "Portraits: the shade under the badge and memo is back as before; only its color is configurable."
+    ]
+  },
+  "51": {
+    "ru": [
+      "Редактор интерфейса: у выбранной группы есть ползунки «Распределить по горизонтали» и «по вертикали», промежуток может быть отрицательным.",
+      "Редактор интерфейса: блок «Выбранный элемент» перенесён вниз меню, убрано «Отдаление».",
+      "Общее: колесо мыши меняет значение на ползунках."
+    ],
+    "en": [
+      "UI editor: a selected group has \"Distribute horizontally\" and \"vertically\" sliders, and the gap can be negative.",
+      "UI editor: the \"Selected element\" block moved to the bottom of the menu; \"Spread\" is removed.",
+      "General: the mouse wheel changes slider values."
+    ]
+  },
+  "52": {
+    "ru": [
+      "Комбо: новая вкладка «Помощник комбо» — редактор комбо с развилками, цепочками и заполнителями, экспортом и импортом.",
+      "Оверлей: поверх игры трекер читает историю умений и слоты перезарядки с экрана и подсказывает следующее умение, персонаж определяется по слотам.",
+      "Настольная версия: значок в трее и диалог «закрыть или свернуть в трей», оверлей работает, пока программа в трее.",
+      "Информация об игре: пинг игры поверх игры со значком сигнала и цветом по значению."
+    ],
+    "en": [
+      "Combo: a new \"Combo assist\" tab, a combo editor with forks, chains and fillers, export and import.",
+      "Overlay: over the game the tracker reads the skill history and cooldown slots from the screen and suggests the next skill; the character is found from the slots.",
+      "Desktop app: a tray icon and a \"close or minimize to tray\" dialog; the overlay keeps working while the program is in the tray.",
+      "Game info: game ping over the game with a signal icon and color by value."
+    ]
+  },
+  "53": {
+    "ru": [
+      "Информация об игре: пинг после экрана загрузки снова измеряется, если программа запущена от имени администратора.",
+      "Информация об игре: без прав показывается «— мс» и подсказка во вкладке «Инфо» вместо неверного значения."
+    ],
+    "en": [
+      "Game info: ping is measured again after a loading screen when the program runs as administrator.",
+      "Game info: without the rights \"— ms\" and a hint in the Info tab are shown instead of a wrong value."
+    ]
+  },
+  "54": {
+    "ru": [],
+    "en": []
+  },
+  "55": {
+    "ru": [
+      "Комбо: стили трекера «Следующее» и «Фокус» на подложке как у подсказок игры, карточка «Сейчас» стала компактной.",
+      "Оверлей: схема комбо — отдельное окно с «Показать схему», «Двигать схему» и «Вертикально».",
+      "Оверлей: вкладка «Настройки трекера» со стилями и предпросмотром, общая вкладка «Настройки».",
+      "Комбо: заметки к шагам показываются под трекером, когда шаг следующий.",
+      "Оверлей: щиты защиты на слотах перезарядки (жёлтый — Super Armor, синий — Forward Guard, красный — Invincible), только в PvP.",
+      "Оверлей: размер каждого окна оверлея 20–100 %, пока игра свёрнута, программа не читает слоты."
+    ],
+    "en": [
+      "Combo: tracker styles \"Next\" and \"Focus\" on a game-tooltip backdrop; the \"Now\" card is compact.",
+      "Overlay: the combo layout is a separate window with \"Show layout\", \"Move layout\" and \"Vertical\".",
+      "Overlay: a \"Tracker settings\" tab with styles and a live preview, and a shared \"Settings\" tab.",
+      "Combo: step notes are shown under the tracker when that step is next.",
+      "Overlay: protection shields on cooldown slots (yellow Super Armor, blue Forward Guard, red Invincible), PvP only.",
+      "Overlay: the size of every overlay window is 20–100%; while the game is in the background the program does not read slots."
+    ]
+  },
+  "56": {
+    "ru": [
+      "Комбо: трекер узнаёт умения в «Истории испол. навыков», даже если игра рисует их иконки темнее."
+    ],
+    "en": [
+      "Combo: the tracker recognizes skills in Skill Usage History even when the game draws their icons darker."
+    ]
+  },
+  "57": {
+    "ru": [
+      "Комбо: ветки развилок идут по очереди, связанные развилки удалены.",
+      "Комбо: в редакторе умения перетаскиваются перед или после ячейки и новой веткой, ячейку можно вывести из развилки.",
+      "Комбо: опциональные умения показываются пунктирными рамками, у «Фокуса» новые анимации.",
+      "Комбо: комбо сбрасывается после 5 с без умений комбо.",
+      "Оверлей: щиты прячутся, когда слоты закрыты окном игры, на слотах перезарядки появились значки контролей."
+    ],
+    "en": [
+      "Combo: fork branches go in turn; linked forks are removed.",
+      "Combo: in the editor skills are dragged before or after a cell and as a new branch, and a cell can leave a fork.",
+      "Combo: optional skills are shown with dashed frames, and \"Focus\" has new animations.",
+      "Combo: the combo resets after 5 s without combo skills.",
+      "Overlay: shields hide when the slots are covered by a game window, and crowd control marks appear on cooldown slots."
+    ]
+  },
+  "58": {
+    "ru": [
+      "Оверлей: тултипы слотов, кнопка меню и окна оверлея не реагируют на курсор, пока игра его прячет.",
+      "Оверлей: окна трекера, схемы и пинга тянутся зажатой ЛКМ, переключатели перемещения убраны.",
+      "Оверлей: при наведении на щит или значок контроля показывается его название.",
+      "Оверлей: наведение на слоты больше не двигает трекер.",
+      "Сайт: «Помощник комбо» скрыт, он работает только в настольной версии."
+    ],
+    "en": [
+      "Overlay: slot tooltips, the menu button and overlay windows do not react to the cursor while the game hides it.",
+      "Overlay: tracker, layout and ping windows are dragged with the held left button; move toggles are removed.",
+      "Overlay: hovering a shield or a crowd control mark shows its name.",
+      "Overlay: hovering over slots no longer moves the tracker.",
+      "Website: \"Combo assist\" is hidden, as it works only in the desktop app."
+    ]
+  },
+  "59": {
+    "ru": [
+      "Комбо: нажатия клавиш читаются, если программа запущена от имени администратора, умения с ценой от 20 MP/WP засчитываются, когда падает полоса ресурса.",
+      "Комбо: у комбо может быть вариант под гневом Чёрного духа, он включается тремя баффами гнева, трекер при нём тёмно-красный с огнём.",
+      "Комбо: стойки Серафа Sacramentum и Purgatum фильтруют список умений, новые комбо Серафа получают вариант под гневом.",
+      "Оверлей: тултипы, щиты и контроли прячутся на слотах, закрытых окном игры.",
+      "Оверлей: окно «Как работает трекер» открывается при первом входе в помощник и доступно из настроек."
+    ],
+    "en": [
+      "Combo: key presses are read when the program runs as administrator; skills costing 20 MP/WP or more count when the resource bar drops.",
+      "Combo: a combo can have a Black Spirit Rage variant, switched on by the three rage buffs; the tracker turns dark red with fire.",
+      "Combo: Seraph stances Sacramentum and Purgatum filter the skill list; new Seraph combos get a rage variant.",
+      "Overlay: tooltips, shields and crowd control marks hide on slots covered by a game window.",
+      "Overlay: a \"How the tracker works\" window opens on the first visit to the assistant and is available from settings."
+    ]
+  },
+  "60": {
+    "ru": [
+      "Комбо: опциональные умения идут списком под редактором ячейки и всегда видны в трекере, готовое — в золотой рамке.",
+      "Комбо: Ctrl+Z отменяет правки, удаление комбо спрашивает подтверждение, убран вариант «Все» у стойки.",
+      "Комбо: «Сброс комбо» — слайдер во вкладке «Комбо» меню оверлея (по умолчанию 5 с).",
+      "Оверлей: «Настройки оверлея» переименованы в «Настройки трекера».",
+      "Комбо: в подвале меню есть «Как работает трекер» и «Удалить комбо гнева»."
+    ],
+    "en": [
+      "Combo: optional skills form a list under the cell editor and are always visible in the tracker; a ready skill has a gold frame.",
+      "Combo: Ctrl+Z undoes edits, deleting a combo asks for confirmation, and the \"All\" stance option is removed.",
+      "Combo: \"Combo reset\" is a slider in the \"Combo\" tab of the overlay menu (5 s by default).",
+      "Overlay: \"Overlay settings\" is renamed \"Tracker settings\".",
+      "Combo: the menu footer has \"How the tracker works\" and \"Remove rage combo\"."
+    ]
+  },
+  "61": {
+    "ru": [
+      "Комбо: слоты перезарядки снова служат источником, порядок доверия — история умений, слоты, нажатия клавиш; слот не срабатывает повторно из-за неравномерной иконки.",
+      "Комбо: у умения в редакторе есть флажок «Видно в истории или на слоте».",
+      "Комбо: слежение за игрой идёт только пока показан оверлей комбо.",
+      "Комбо: перетаскиваемая ячейка уходит под остальные, синий треугольник показывает, куда она встанет, над редактором кнопки отмены и повтора.",
+      "Оверлей: при наведении на комбо в меню рядом показывается его схема, в правой половине экрана меню открывается влево."
+    ],
+    "en": [
+      "Combo: cooldown slots are a source again; the trust order is skill history, slots, key presses; a slot no longer fires repeatedly because of an uneven icon.",
+      "Combo: a skill in the editor has a \"Seen in history or on a slot\" flag.",
+      "Combo: game watching runs only while the combo overlay is shown.",
+      "Combo: a dragged cell moves under the others, a blue triangle shows where it will go, and undo and redo buttons are above the editor.",
+      "Overlay: hovering a combo in the menu shows its schema beside it; in the right half of the screen the menu opens to the left."
+    ]
+  },
+  "62": {
+    "ru": [
+      "Комбо: у каждой ячейки своя активация — любая команда из описания, её вариант или свои клавиши с записью, трекер слушает команду шага.",
+      "Комбо: поиск умений понимает русские названия клавиш (шифт, ку, е, ф и другие).",
+      "Комбо: кнопки панели ячейки — иконки с подсказками, у вкладки гнева есть «Скопировать обычное комбо».",
+      "Настольная версия: золотой щиток перед «BDO Tools», если программа запущена от имени администратора.",
+      "Комбо: трекер предупреждает, если «История испол. навыков» скрыта у персонажа."
+    ],
+    "en": [
+      "Combo: each cell has its own activation: any command from the description, its variant, or your own recorded keys; the tracker listens to the step's command.",
+      "Combo: skill search understands Russian spellings of keys (shift, ku, e, f and others).",
+      "Combo: cell panel buttons are icons with tooltips, and the rage tab has \"Copy the normal combo\".",
+      "Desktop app: a gold shield before \"BDO Tools\" when the program runs as administrator.",
+      "Combo: the tracker warns when \"Skill Usage History\" is hidden for the played character."
+    ]
+  },
+  "63": {
+    "ru": [
+      "Оверлей: счётчик FPS игры (меню оверлея → Инфо → «Показывать FPS») рядом с пингом, доступен при запуске от имени администратора.",
+      "Оверлей: вкладка «Инфо» без заголовков разделов, слайдеры «Размер панели» и «Прозрачность панели».",
+      "Общее: шапки окон, меню оверлея и верхняя навигация выглядят как окна игры.",
+      "Оверлей: убран серый квадрат за иконкой кнопки меню после клика."
+    ],
+    "en": [
+      "Overlay: a game FPS counter (overlay menu → Info → \"Show FPS\") next to the ping, available when running as administrator.",
+      "Overlay: the Info tab has no section headers and has \"Info panel size\" and \"Info panel opacity\" sliders.",
+      "General: window title bars, the overlay menu and the top navigation look like game windows.",
+      "Overlay: no grey square behind the menu button icon after a click."
+    ]
+  },
+  "64": {
+    "ru": [
+      "Оверлей: у FPS два стиля — «Компактный» (FPS и «1%» — 1% low) и «Подробный» (ещё число зависаний и график времени кадра)."
+    ],
+    "en": [
+      "Overlay: FPS has two styles, \"Compact\" (FPS and \"1%\", the 1% low) and \"Detailed\" (also the number of freezes and a frame time graph)."
+    ]
+  },
+  "65": {
+    "ru": [
+      "Оверлей: правый клик по кнопке меню оверлея включает и выключает все окна оверлея.",
+      "Оверлей: если игра запущена от имени администратора, у кнопки вместо ромба щиток."
+    ],
+    "en": [
+      "Overlay: right-clicking the overlay menu button turns all overlay windows on and off.",
+      "Overlay: if the game runs as administrator, the button shows a shield instead of a diamond."
+    ]
+  },
+  "66": {
+    "ru": [
+      "Оверлей: тултип умения над слотом перезарядки работает для класса, которым играют, даже без комбо для него.",
+      "Оверлей: новые названия переключателей в настройках с пояснениями при наведении."
+    ],
+    "en": [
+      "Overlay: the skill tooltip over a cooldown slot works for the played class even without a combo for it.",
+      "Overlay: new names of the switches in settings with explanations on hover."
+    ]
+  },
+  "67": {
+    "ru": [
+      "Оверлей: меню оверлея — отдельное окно, которое тянется за шапку, его место запоминается.",
+      "Общее: шапки окон с крупным шевроном, светлая бронзовая рамка окон как в игре, вкладки с индикатором как в настройках игры.",
+      "Общее: кнопки трёх видов — обычные, бронзовые и тёмно-красные.",
+      "Комбо: отмена и повтор под вкладками, «Сохранить» — бронзовая кнопка, «Удалить комбо» — тёмно-красная."
+    ],
+    "en": [
+      "Overlay: the overlay menu is a separate window dragged by its header, and its position is remembered.",
+      "General: window title bars with a large chevron, a light bronze window frame like in the game, and tabs with an indicator like in the game settings.",
+      "General: buttons come in three kinds: neutral, bronze and dark red.",
+      "Combo: undo and redo under the tabs, \"Save\" is a bronze button and \"Delete combo\" is dark red."
+    ]
+  },
+  "68": {
+    "ru": [
+      "Настройки: новые темы окон как в игре (классическая, летняя, зимняя, весенняя, «Страна утренней зари») с предпросмотром при наведении.",
+      "Настройки: новый экран с запуском вместе с Windows, «Всегда запускать от имени администратора» и выбором темы.",
+      "Общее: единый вид кнопок, вкладок и переключателей.",
+      "Оверлей: панель информации фиксированной ширины и сетка поверх экрана игры.",
+      "Комбо: клавиши активации на схеме, поиск по клавишам, умения перетаскиваются на холст, трекер быстрее.",
+      "Редактор интерфейса: исправлены слоты хотбара со всплывающей полосой и панель вкладок чата.",
+      "Общее: исправлены имена, иконки и порядок Ведьмы и Волшебницы."
+    ],
+    "en": [
+      "Settings: new window themes like in the game (Classic, Summer, Winter, Spring, Land of the Morning Light) with a preview on hover.",
+      "Settings: a new screen with launch with Windows, \"Always run as administrator\" and theme choice.",
+      "General: one look for buttons, tabs and toggles.",
+      "Overlay: a fixed-width info panel and a grid over the game screen.",
+      "Combo: activation keys on the schema, search by keys, skills can be dragged onto the canvas, and a faster tracker.",
+      "UI editor: fixed hotbar slots with the popup strip and the chat tab bar.",
+      "General: fixed names, icons and order of Witch and Sorceress."
+    ]
+  },
+  "69": {
+    "ru": [
+      "Общее: вкладки как на рынке игры, компактные слайдеры, подсказка у каждой кнопки сразу при наведении, пункты списков переставляются перетаскиванием.",
+      "Комбо: умение можно вытащить из ветки, кнопка «Начать ввод», панель инструментов со сбросом, отменой, повтором и комбо под гневом.",
+      "Комбо: окно названия при сохранении, порядок сохранённых комбо, набор текста сразу попадает в поиск класса.",
+      "Оверлей: меню не прыгает, трекер и схема не пропадают, если слоты не узнаются, стрелки схемы идут от центра иконки, сетка со слайдером прозрачности.",
+      "Редактор интерфейса: сброс изменений, порядок пресетов, применение сразу в несколько наборов, предупреждение о замочке чата.",
+      "Настройки: запуск в трее и раздел «Отображение» — Shift, ЛКМ и ПКМ словом, сокращением или картинкой.",
+      "Настольная версия: программа занимает меньше памяти."
+    ],
+    "en": [
+      "General: tabs like in the game market, compact sliders, an instant tooltip on every button, and list items can be reordered by dragging.",
+      "Combo: a skill can be pulled out of a branch, a \"Start input\" button, and a toolbar with reset, undo, redo and rage combo.",
+      "Combo: a name window on save, an order for saved combos, and typing goes straight into the class search.",
+      "Overlay: the menu no longer jumps, the tracker and layout do not vanish when slots are not recognized, schema arrows start from the icon center, and the grid has an opacity slider.",
+      "UI editor: reset changes, preset order, applying to several sets at once, and a chat lock warning.",
+      "Settings: launch in the tray and a \"Display\" section: Shift, LMB and RMB as a word, an abbreviation or a picture.",
+      "Desktop app: the program uses less memory."
+    ]
+  },
+  "70": {
+    "ru": [
+      "Комбо: подсказка о работе трекера — кнопка «?» на панели, колонка активации уже, у кнопок записи иконка клавиатуры, у своих клавиш крестик удаления.",
+      "Общее: в полях ввода есть крестик очистки, значки клавиш рисуются в тексте умений, активациях и записи клавиш по выбору в настройках «Отображение».",
+      "Оверлей: схема комбо при наведении в меню — отдельное окно, меню не дёргается у правого края экрана.",
+      "Оверлей: во вкладке «Инфо» переключатель «Показывать время» выводит время ПК после 1% low."
+    ],
+    "en": [
+      "Combo: the tracker help is a \"?\" toolbar button, the activation column is narrower, record buttons have a keyboard icon and custom keys have a remove cross.",
+      "General: input fields have a clear cross, and key icons are drawn inline in skill texts, activations and key recording as chosen in the Display settings.",
+      "Overlay: the combo schema shown on hover in the menu is its own window, and the menu no longer jitters at the right screen edge.",
+      "Overlay: in the Info tab the \"Show time\" toggle shows PC time after the 1% low."
+    ]
+  },
+  "71": {
+    "ru": [
+      "Комбо: играемый персонаж определяется по журналу игры, запасной способ — слоты перезарядки на экране.",
+      "Оверлей: персонаж со скрытыми слотами перезарядки остаётся известен, тултипов, щитов и контролей на скрытых слотах нет.",
+      "Комбо: комбо переключается само только при смене класса и не перебивает выбранное в меню.",
+      "Комбо: хотбар стал вторым источником наравне со слотами перезарядки.",
+      "Комбо: область «Истории испол. навыков» берётся из настроек игры, а не из замера.",
+      "Редактор интерфейса: компактный экспорт в буфер обмена снова принимается при импорте."
+    ],
+    "en": [
+      "Combo: the played character is found from the game journal, with cooldown slots on screen as a fallback.",
+      "Overlay: a character with hidden cooldown slots stays known, and hidden slots show no tooltips, shields or controls.",
+      "Combo: the combo switches itself only when the class changes and does not override the one chosen in the menu.",
+      "Combo: the hotbar is a second source alongside cooldown slots.",
+      "Combo: the Skill Usage History area is taken from the game settings, not measured.",
+      "UI editor: the compact export to the clipboard is accepted by import again."
+    ]
+  },
+  "72": {
+    "ru": [
+      "Комбо: после смены персонажа в игре раскладка слотов перечитывается сама, без перезапуска оверлея."
+    ],
+    "en": [
+      "Combo: after switching characters in the game the slot layout is re-read by itself, without restarting the overlay."
+    ]
+  },
+  "73": {
+    "ru": [
+      "Настольная версия: уточнена подсказка у щитка администратора — трекер комбо видит, какие клавиши нажимает игрок, а программа ничего не нажимает сама."
+    ],
+    "en": [
+      "Desktop app: the admin shield hint is clarified: the combo tracker sees which keys the player presses, and the program never presses anything itself."
+    ]
+  },
+  "74": {
+    "ru": [
+      "Комбо: трекер надёжнее читает историю умений — пропускавшиеся раньше строки («Абсолют», быстрые цепочки) больше не теряются.",
+      "Комбо: хотбар учитывает только умения класса, предметы и событийные умения не добавляют лишних шагов.",
+      "Оверлей: анимации снова плавные.",
+      "Оверлей: щиты и контроли на слотах показываются только в боевом режиме, их подсказки с названием убраны.",
+      "Настройки: в «Отображении» W/A/S/D буквами или стрелками, кнопки мыши — двумя кнопками, значок Shift шире."
+    ],
+    "en": [
+      "Combo: the tracker reads skill history more reliably; lines it skipped before (\"Absolute\" skills, fast chains) are no longer lost.",
+      "Combo: the hotbar tracks only class skills; item and event skills no longer add extra steps.",
+      "Overlay: animations are smooth again.",
+      "Overlay: shields and control marks on slots show only in combat mode, and their name tooltips are removed.",
+      "Settings: in \"Display\" W/A/S/D as letters or arrows, mouse buttons drawn as two buttons, and a wider Shift icon."
+    ]
+  },
+  "75": {
+    "ru": [
+      "Комбо: после сброса комбо ветки развилок снова идут с первой."
+    ],
+    "en": [
+      "Combo: after a combo reset, fork branches start from the first one again."
+    ]
+  },
+  "76": {
+    "ru": [
+      "Оверлей: исправлено — щиты и контроли оставались на слотах после смены пресета интерфейса и персонажа; видимость слотов берётся из общего пресета аккаунта и выбора пресета в игре."
+    ],
+    "en": [
+      "Overlay: fixed shields and control marks staying on slots after switching the interface preset and the character; slot visibility now follows the account-wide preset and the preset chosen in the game."
+    ]
+  },
+  "77": {
+    "ru": [
+      "Скриншоты: новая вкладка «Редактор скриншотов» на сайте и в программе.",
+      "Скриншоты: обрезка (свободная, 16:9, 1:1, 9:16), скрытие имён пикселизацией, стрелка, рамка, кисть, текст, цвет и толщина.",
+      "Скриншоты: отмена и повтор, экспорт в PNG или JPG с выбором качества и размером результата.",
+      "Скриншоты: «Сохранить копию» не перезаписывает файлы, «Копировать» кладёт PNG в буфер обмена."
+    ],
+    "en": [
+      "Screenshots: a new \"Screenshot editor\" tab on the website and in the program.",
+      "Screenshots: crop (free, 16:9, 1:1, 9:16), hiding names by pixelation, arrow, frame, brush, text, color and thickness.",
+      "Screenshots: undo and redo, export to PNG or JPG with quality choice and the result size.",
+      "Screenshots: \"Save copy\" never overwrites files and \"Copy\" puts a PNG on the clipboard."
+    ]
+  },
+  "78": {
+    "ru": [
+      "Скриншоты: сразу после снимка в игре поверх игры на 8 секунд появляется «Новый скриншот — Редактировать».",
+      "Скриншоты: галерея папки ScreenShot с миниатюрами, показ в папке и удаление в корзину.",
+      "Скриншоты: фильтры (тёплый, холодный, насыщенный, кино, чёрно-белый) и ползунки экспозиции, яркости, контраста, насыщенности, температуры, оттенка и виньетки.",
+      "Скриншоты: поворот на 90°, отражение и сравнение с оригиналом.",
+      "Оверлей: переключатель «Предлагать править скриншоты»."
+    ],
+    "en": [
+      "Screenshots: right after a screenshot in the game, \"New screenshot — Edit\" appears over the game for 8 seconds.",
+      "Screenshots: a gallery of the ScreenShot folder with thumbnails, show in folder and move to the Recycle Bin.",
+      "Screenshots: filters (Warm, Cold, Vivid, Cinema, B&W) and sliders for exposure, brightness, contrast, saturation, temperature, tint and vignette.",
+      "Screenshots: rotate 90°, flip and compare with the original.",
+      "Overlay: an \"Offer to edit screenshots\" switch."
+    ]
+  },
+  "79": {
+    "ru": [
+      "Скриншоты: слайдер зума и зум колесом, то же в редакторе интерфейса.",
+      "Скриншоты: обрезка подтверждается зелёной галочкой, красный крестик, ПКМ, клик снаружи или Esc отменяют её, «Сбросить обрезку» убрана.",
+      "Скриншоты: стрелки, рамки, линии, подписи и скрытые области можно выделять, двигать и удалять с отменой.",
+      "Скриншоты: ретушь сворачивается, «Отменить изменения» на панели, перед выходом из редактора спрашивается подтверждение.",
+      "Скриншоты: «Использовать как фон портрета» открывает картинку в маске Конструктора портретов.",
+      "Оверлей: в уведомлении о скриншоте кнопки «Копировать» и «Обрезать»."
+    ],
+    "en": [
+      "Screenshots: a zoom slider and wheel zoom, also in the UI editor.",
+      "Screenshots: crop is confirmed with a green check mark; a red cross, right click, click outside or Esc cancel it; \"Reset crop\" is gone.",
+      "Screenshots: arrows, frames, lines, captions and hidden areas can be selected, moved and deleted with undo.",
+      "Screenshots: retouch is collapsible, \"Discard changes\" is on the toolbar, and leaving the editor with unsaved edits asks for confirmation.",
+      "Screenshots: \"Use as portrait background\" opens the picture in the Portrait Constructor mask editor.",
+      "Overlay: the screenshot alert has \"Copy\" and \"Crop\" buttons."
+    ]
+  },
+  "80": {
+    "ru": [
+      "Скриншоты: контекстное меню по ПКМ для метки под курсором — правка текста, копия, дубликат, удаление, вставка, отмена и повтор.",
+      "Скриншоты: виды стрелок (одинарная, двойная, пунктирная, изогнутая, линия), формы рамок (прямоугольник, круг, ромб, треугольник, звезда, маркер) и стили текста (тень, плашка, контур), инструмент «Номер».",
+      "Скриншоты: скрытие пикселизацией или размытием с силой 1–10.",
+      "Скриншоты: у выбранной метки маркеры размера, колесо меняет толщину, Shift+колесо — размер, прилипание с золотыми направляющими, Ctrl+C/V/D, пипетка с недавними цветами.",
+      "Скриншоты: текст вводится прямо на холсте, двойной клик правит подпись, Пробел+ЛКМ двигает холст.",
+      "Настольная версия: меню значка в трее в теме приложения, без кнопки на панели задач."
+    ],
+    "en": [
+      "Screenshots: a right-click context menu for the mark under the cursor: edit text, copy, duplicate, delete, paste, undo and redo.",
+      "Screenshots: arrow types (single, double, dashed, curved, line), frame shapes (rectangle, circle, diamond, triangle, star, highlighter) and text styles (shadow, plate, outline), and a \"Number\" tool.",
+      "Screenshots: hide by pixelation or blur with strength 1–10.",
+      "Screenshots: a selected mark has resize handles, the wheel changes thickness, Shift+wheel changes size, snapping with gold guides, Ctrl+C/V/D, and an eyedropper with recent colors.",
+      "Screenshots: text is typed right on the canvas, double-click edits a caption, and Space+LMB pans the canvas.",
+      "Desktop app: the tray icon menu follows the app theme and has no taskbar button."
+    ]
+  },
+  "81": {
+    "ru": [
+      "Портреты: в окне заметки можно взять имя персонажа из кэша игры («использовать как заметку»).",
+      "Портреты: меню «Порядок» при наведении — порядок персонажей (при закрытой игре) и порядок фонов.",
+      "Комбо: сохранённые комбо сгруппированы по классам, группы можно сворачивать и перетаскивать, название правится в поле списка.",
+      "Комбо: исправлена двойная черта на вкладке гнева.",
+      "Оверлей: параметры в настройках программы и в меню оверлея (включение, размер и вид кнопки, сброс положений), выключенный оверлей не читает экран и не следит за пингом, FPS и скриншотами.",
+      "Оверлей: FPS показывается под временем, значок сигнала пинга убран.",
+      "Редактор интерфейса: выбор персонажа в одну строку с иконкой класса и карточкой при наведении.",
+      "Общее: вкладки одинаковой ширины, пункты списков в виде плашек, иконки в меню галереи скриншотов."
+    ],
+    "en": [
+      "Portraits: in the note window the character name can be taken from the game cache (\"use as note\").",
+      "Portraits: an \"Order\" hover menu with character order (game closed) and background order.",
+      "Combo: saved combos are grouped by class, groups can be collapsed and dragged, and the name is edited in the list field.",
+      "Combo: fixed a double divider on the rage tab.",
+      "Overlay: options in the program settings and in the overlay menu (enable, button size and look, reset positions); a disabled overlay stops screen reading and ping, FPS and screenshot watching.",
+      "Overlay: FPS is shown under the time, and the ping signal icon is removed.",
+      "UI editor: the character select is one line with a class icon and a hover card.",
+      "General: equal-width tabs, plate-style list items, and icons in the screenshot gallery menu."
+    ]
+  }
+}
