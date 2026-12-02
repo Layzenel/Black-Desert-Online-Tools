@@ -132,7 +132,7 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
                 // новое комбо сразу выбирает свою пустую ячейку: первое умение из списка ляжет в неё
                 editor.refresh(s.copy(combo = interactor.newCombo(s.characterClass.key, ""), selection = CellAt(0), dirty = true, editingRage = false), skills)
             }
-            is ComboEvent.Rename -> mutableState.update { s -> s.copy(combo = s.combo?.copy(name = event.name), dirty = true) }
+            is ComboEvent.Rename -> rename(event.name)
             is ComboEvent.SelectClass -> {
                 // комбо привязано к классу: другой класс — его первое комбо, а если комбо нет — новое пустое
                 val characterClass = event.characterClass
@@ -404,6 +404,21 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
     /** Меняет умение [skillNo] в списке, если оно ещё в нём (класс могли сменить). */
     private fun updateItem(skillNo: Int, change: (SkillItem) -> SkillItem) = mutableState.update { st ->
         st.skills[skillNo]?.let { st.copy(skills = st.skills + (skillNo to change(it))) } ?: st
+    }
+
+    /**
+     * Новое название открытого комбо сразу в файл. У сохранённого комбо записывается только название: остальные
+     * несохранённые правки ждут «Сохранить»; новое комбо сохраняется целиком.
+     */
+    private fun rename(name: String) {
+        val current = mutableState.value.combo ?: return
+        val saved = mutableState.value.combos.firstOrNull { it.id == current.id }
+        mutableState.update { it.copy(combo = current.copy(name = name), dirty = saved != null && it.dirty) }
+        viewModelScope.launch {
+            interactor.save((saved ?: current).copy(name = name))
+            val combos = interactor.combos()
+            mutableState.update { it.copy(combos = combos) }
+        }
     }
 
     private fun save() = viewModelScope.launch {

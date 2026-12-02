@@ -1,4 +1,4 @@
-package com.layzen.bdotools.feature.portraitconstructor.domain.decoration
+package com.layzen.bdotools.core.portrait
 
 private const val CAPTION_KEY = "caption"
 private const val BADGE_KEY = "badge"

@@ -1,5 +1,6 @@
 package com.layzen.bdotools.feature.uieditor.presentation.event
 
+import com.layzen.bdotools.composable.portrait.PortraitDecorator
 import com.layzen.bdotools.feature.uieditor.domain.arrangement.AlignEdge
 import com.layzen.bdotools.feature.uieditor.domain.game.GamePreset
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotId
@@ -20,6 +21,9 @@ sealed interface SlotsEvent {
 
     /** Страницу снова открыли: перечитать портреты и подписи персонажей. */
     data object Shown : SlotsEvent
+
+    /** Композиция создала отрисовщик украшений портретов (или он загрузил значки): им рисуются портреты персонажей. */
+    data class DecoratorChanged(val decorator: PortraitDecorator) : SlotsEvent
     data class SelectGamePreset(val preset: GamePreset) : SlotsEvent
 
     // Редактор

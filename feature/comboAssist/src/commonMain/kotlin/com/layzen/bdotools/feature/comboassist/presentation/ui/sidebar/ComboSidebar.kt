@@ -17,6 +17,8 @@ import com.layzen.bdotools.feature.comboassist.presentation.ui.groupedMove
 import com.layzen.bdotools.feature.comboassist.presentation.ui.editor.PaletteDrag
 import com.layzen.bdotools.feature.comboassist.resources.Res
 import com.layzen.bdotools.feature.comboassist.resources.combo_name_placeholder
+import com.layzen.bdotools.feature.comboassist.resources.combo_rename_done_tooltip
+import com.layzen.bdotools.feature.comboassist.resources.combo_rename_tooltip
 import com.layzen.bdotools.feature.comboassist.resources.combo_new
 import com.layzen.bdotools.feature.comboassist.resources.combo_new_tooltip
 import com.layzen.bdotools.feature.comboassist.resources.combo_none
@@ -67,8 +69,8 @@ internal fun ComboSidebarContent(state: ComboState, onEvent: (ComboEvent) -> Uni
 }
 
 /**
- * Сохранённые комбо всех классов и название открытого комбо в одном поле: текст поля — название, его правят прямо
- * в поле (новое комбо — пустое, с подсказкой), треугольник открывает список. Выбор открывает комбо и переключает
+ * Сохранённые комбо всех классов и название открытого комбо в одном поле: текст поля — название (новое комбо — пустое,
+ * с подсказкой), карандаш слева делает его полем ввода, галка применяет и сразу сохраняет; клик по полю открывает список. Выбор открывает комбо и переключает
  * класс и его умения. Комбо не открыто — в поле «Нет комбо».
  */
 @Composable
@@ -84,8 +86,10 @@ private fun SavedCombos(state: ComboState, onEvent: (ComboEvent) -> Unit) {
         Modifier.fillMaxWidth(),
         fieldText = if (combo == null) stringResource(Res.string.combo_none) else null,
         editText = combo?.name.orEmpty(),
-        onEditTextChange = combo?.let { { name: String -> onEvent(ComboEvent.Rename(name)) } },
+        onEditTextCommit = combo?.let { { name: String -> onEvent(ComboEvent.Rename(name)) } },
         editPlaceholder = stringResource(Res.string.combo_name_placeholder),
+        editTooltip = stringResource(Res.string.combo_rename_tooltip),
+        editDoneTooltip = stringResource(Res.string.combo_rename_done_tooltip),
         onMove = { from, to -> groupedMove(state.combos, grouped, from, to).let { (a, b) -> onEvent(ComboEvent.MoveCombo(a, b)) } },
         groupOf = { it.classKey },
         groupHeader = { combo, open -> ComboClassHeader(combo, open, state.combos.count { it.classKey == combo.classKey }) },

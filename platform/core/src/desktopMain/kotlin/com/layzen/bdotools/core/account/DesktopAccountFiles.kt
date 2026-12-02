@@ -46,6 +46,10 @@ internal class DesktopAccountFiles(private val folder: () -> Path?) : AccountFil
             .filter { it.isRegularFile() && it.name.endsWith(DECORATION_EXTENSION, ignoreCase = true) }
             .associate { it.name.dropLast(DECORATION_EXTENSION.length) to it.readText() }
     }
+
+    override suspend fun readCleanPortrait(accountId: String, characterId: String): ByteArray? = withContext(Dispatchers.IO) {
+        folder()?.let { it / TOOL / PORTRAITS / accountId / CURRENT_PORTRAITS / "$characterId.bmp" }?.takeIf { it.isRegularFile() }?.readBytes()
+    }
 }
 
 internal actual fun createAccountFiles(): AccountFiles = GameFolderSettings().let { DesktopAccountFiles { it.folder } }

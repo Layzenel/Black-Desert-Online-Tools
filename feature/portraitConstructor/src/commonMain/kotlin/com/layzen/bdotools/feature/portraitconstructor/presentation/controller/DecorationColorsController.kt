@@ -1,7 +1,7 @@
 package com.layzen.bdotools.feature.portraitconstructor.presentation.controller
 
 import androidx.compose.ui.graphics.ImageBitmap
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.DecorationStyle
+import com.layzen.bdotools.core.portrait.DecorationStyle
 import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitWrite
 import com.layzen.bdotools.feature.portraitconstructor.presentation.PortraitsContext
 import com.layzen.bdotools.feature.portraitconstructor.presentation.render.toBmp

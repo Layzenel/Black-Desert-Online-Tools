@@ -107,6 +107,7 @@ class PortraitsViewModel(
             PortraitsEvent.ApplyDecoration -> decoration.apply()
             is PortraitsEvent.StyleChanged -> decoration.changeStyle(event.style)
             PortraitsEvent.OpenDecorationColors -> decorationColors.open()
+            PortraitsEvent.ToggleNames -> context.update { it.copy(namesShown = !it.namesShown) }
             is PortraitsEvent.AllStyleChanged -> decorationColors.changeStyle(event.style)
             PortraitsEvent.CloseDecorationColors -> decorationColors.close()
             PortraitsEvent.ApplyDecorationColors -> decorationColors.apply()

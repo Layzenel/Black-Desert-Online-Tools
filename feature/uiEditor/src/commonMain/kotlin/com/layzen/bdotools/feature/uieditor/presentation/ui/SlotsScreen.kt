@@ -1,5 +1,6 @@
 package com.layzen.bdotools.feature.uieditor.presentation.ui
 
+import com.layzen.bdotools.composable.portrait.rememberPortraitDecorator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +51,8 @@ fun SlotsRoute(viewModel: SlotsViewModel = koinViewModel()) {
 /** Экран редактора; пока игра не загружена, показывает выбор папки и доступ к ней. */
 @Composable
 fun SlotsScreen(state: SlotsState, onEvent: (SlotsEvent) -> Unit) {
+    val decorator = rememberPortraitDecorator()
+    LaunchedEffect(decorator, decorator.isReady) { onEvent(SlotsEvent.DecoratorChanged(decorator)) }
     val ready = state.loaded != null
     if (ready) {
         SlotsContent(state, onEvent, Modifier.fillMaxSize())

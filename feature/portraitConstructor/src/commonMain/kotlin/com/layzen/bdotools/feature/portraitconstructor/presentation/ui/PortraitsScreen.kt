@@ -11,7 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.layzen.bdotools.core.folder.FolderAccess
 import com.layzen.bdotools.feature.portraitconstructor.presentation.PortraitsViewModel
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
-import com.layzen.bdotools.feature.portraitconstructor.presentation.render.rememberPortraitDecorator
+import com.layzen.bdotools.composable.portrait.rememberPortraitDecorator
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.PortraitsState
 import com.layzen.bdotools.feature.portraitconstructor.presentation.ui.decoration.DecorationColorsDialog
 import com.layzen.bdotools.feature.portraitconstructor.presentation.ui.decoration.DecorationDialog

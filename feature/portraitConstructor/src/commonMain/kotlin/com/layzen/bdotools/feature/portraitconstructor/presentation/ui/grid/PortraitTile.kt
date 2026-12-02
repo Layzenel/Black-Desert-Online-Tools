@@ -10,7 +10,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitTexture
+import com.layzen.bdotools.core.portrait.PortraitTexture
 import com.layzen.bdotools.uikit.components.Skeleton
 import com.layzen.bdotools.uikit.components.Tile
 
@@ -19,7 +19,8 @@ private const val DIMMED_ALPHA = 0.35f
 
 /**
  * Портрет в ячейке сетки с пропорциями текстуры игры. Пока [image] не загружен — скелетон.
- * [dimmed] приглушает портрет (например, не отмеченный для восстановления).
+ * [dimmed] приглушает портрет (например, не отмеченный для восстановления). [name] — имя персонажа золотом внизу
+ * портрета, на полосе, где в окне игры уровень.
  */
 @Composable
 internal fun PortraitTile(
@@ -28,6 +29,7 @@ internal fun PortraitTile(
     contentDescription: String? = null,
     selected: Boolean = false,
     dimmed: Boolean = false,
+    name: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     Tile(modifier.fillMaxWidth().aspectRatio(PORTRAIT_RATIO), selected = selected, onClick = onClick) {
@@ -42,5 +44,6 @@ internal fun PortraitTile(
                 modifier = Modifier.matchParentSize().alpha(if (dimmed) DIMMED_ALPHA else 1f),
             )
         }
+        name?.let { PortraitName(it, Modifier.align(Alignment.BottomCenter)) }
     }
 }

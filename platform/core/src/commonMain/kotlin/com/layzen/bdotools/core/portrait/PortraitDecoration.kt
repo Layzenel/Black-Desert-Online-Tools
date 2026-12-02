@@ -1,4 +1,4 @@
-package com.layzen.bdotools.feature.portraitconstructor.domain.decoration
+package com.layzen.bdotools.core.portrait
 
 /**
  * Надпись и значок (класс или занятие), которые рисуются поверх чистого портрета.

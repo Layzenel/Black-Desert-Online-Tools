@@ -14,9 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
-import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitTexture
+import com.layzen.bdotools.core.portrait.PortraitTexture
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
-import com.layzen.bdotools.feature.portraitconstructor.presentation.render.PortraitDecorator
+import com.layzen.bdotools.composable.portrait.PortraitDecorator
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.DecorationColorsState
 import com.layzen.bdotools.feature.portraitconstructor.presentation.ui.PortraitsDimens
 import com.layzen.bdotools.feature.portraitconstructor.resources.Res

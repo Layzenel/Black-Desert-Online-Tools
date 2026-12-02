@@ -1,6 +1,8 @@
 package com.layzen.bdotools.feature.uieditor.presentation.controller
 
+import com.layzen.bdotools.composable.portrait.PortraitDecoratorSlot
 import com.layzen.bdotools.core.account.GameAccounts
+import com.layzen.bdotools.core.portrait.PortraitDecoration
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotLayout
 import com.layzen.bdotools.feature.uieditor.domain.skill.CharacterSkills
 import com.layzen.bdotools.core.skill.domain.Skill
@@ -19,6 +21,7 @@ internal class SkillsController(
     private val context: SlotsContext,
     private val interactor: SkillsInteractor,
     private val accounts: GameAccounts,
+    private val decorator: PortraitDecoratorSlot,
 ) {
     /** Навыки, подробности которых качаются сейчас: наведение на тот же слот не запускает загрузку повторно. */
     private val detailsLoading = mutableSetOf<Int>()
@@ -40,7 +43,7 @@ internal class SkillsController(
         show(selected)
         loadCatalog()
         loadIcons()
-        loadPortraits(characters)
+        loadPortraits(account, characters)
     }
 
     /**
@@ -53,7 +56,7 @@ internal class SkillsController(
             val labels = accounts.readCharacterLabels(account)
             if (context.current.loaded?.account != account) return@launch
             updateSkills { it.copy(labels = labels) }
-            loadPortraits(context.current.skills.characters)
+            loadPortraits(account, context.current.skills.characters)
         }
     }
 
@@ -141,14 +144,22 @@ internal class SkillsController(
         context.update { it.copy(skills = it.skills.copy(icons = it.skills.icons + (skill.icon to image))) }
     }
 
-    // Портрет необязателен: нет файла или он битый — у персонажа пустая ячейка
-    private suspend fun loadPortrait(characterNo: String) {
-        val image = accounts.readPortrait(characterNo)?.let(::decodeOrNull)?.thumbnail()
+    /**
+     * Портрет, как его показывает «Конструктор портретов»: чистая основа и поверх неё надпись и значок [decoration].
+     * Портрет необязателен: нет файла или он битый — у персонажа пустая ячейка.
+     */
+    private suspend fun loadPortrait(account: String, characterNo: String, decoration: PortraitDecoration) {
+        val clean = accounts.readCleanPortrait(account, characterNo)?.let(::decodeOrNull)
+        val image = clean?.let { decorator.decorate(it, decoration) }?.thumbnail()
         updateSkills { it.copy(portraits = if (image == null) it.portraits - characterNo else it.portraits + (characterNo to image)) }
     }
 
-    private fun loadPortraits(characters: List<CharacterSkills>) =
-        characters.forEach { character -> context.launch { loadPortrait(character.characterNo) } }
+    private fun loadPortraits(account: String, characters: List<CharacterSkills>) = context.launch {
+        val decorations = accounts.readPortraitDecorations(account)
+        characters.forEach { character ->
+            context.launch { loadPortrait(account, character.characterNo, decorations[character.characterNo] ?: PortraitDecoration()) }
+        }
+    }
 
     private fun decodeOrNull(bytes: ByteArray) = try {
         bytes.decodeToImageBitmap()

@@ -20,6 +20,8 @@
     <string name="combo_new_tooltip">Start a new empty combo for the selected class</string>
     <string name="combo_untitled">Untitled</string>
     <string name="combo_name_placeholder">Combo name</string>
+    <string name="combo_rename_tooltip">Rename the combo</string>
+    <string name="combo_rename_done_tooltip">Apply and save the name</string>
     <string name="combo_stance_succession">Succession</string>
     <string name="combo_stance_awakening">Awakening</string>
     <string name="combo_stance_sacramentum">Sacramentum</string>

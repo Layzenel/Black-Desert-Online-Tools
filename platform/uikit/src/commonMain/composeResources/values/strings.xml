@@ -33,6 +33,8 @@
     <string name="showcase_settings_audio">Аудио</string>
     <string name="showcase_hover_menu">Наведите</string>
     <string name="showcase_hover_menu_tooltip">Пункты меню открываются под кнопкой при наведении</string>
+    <string name="showcase_field_rename">Изменить название</string>
+    <string name="showcase_field_rename_done">Применить название</string>
     <string name="showcase_settings_screen_size">Установите размер экрана игры.</string>
     <string name="showcase_settings_reset">Сброс</string>
     <string name="showcase_settings_reset_tooltip">Вернуть настройки по умолчанию</string>

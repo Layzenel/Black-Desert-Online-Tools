@@ -1,4 +1,4 @@
-package com.layzen.bdotools.feature.portraitconstructor.domain.decoration
+package com.layzen.bdotools.core.portrait
 
 /**
  * Как нарисованы надпись и значок портрета. Цвета — `0xRRGGBB`, `null` — по умолчанию.

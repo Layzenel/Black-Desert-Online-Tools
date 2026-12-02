@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.portraitconstructor.domain.portrait
 
+import com.layzen.bdotools.core.portrait.PortraitTexture
+
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

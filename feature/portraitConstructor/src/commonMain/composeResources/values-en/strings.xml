@@ -91,6 +91,7 @@
     <string name="portraits_colors_title">Memo, badge and shade colors</string>
     <string name="portraits_colors_description">The memo, badge and shade colors of every portrait that has a memo or badge. Memos and badges themselves stay the same, and a backup is saved first. To color one portrait, use its "Memo and badges" window.</string>
     <string name="portraits_colors_hint">Memo, badge and shade colors of all portraits</string>
+    <string name="portraits_names_hint">Character names under portraits</string>
     <string name="portraits_decoration_hint">Click the memo to edit it. The "+" in the center adds a badge: a character class or a functional one; click a badge to replace it.</string>
 
     <!-- Memo -->
@@ -215,6 +216,7 @@
     <string name="portraits_reorder_background_tooltip">Swap portrait backgrounds: memos, badges and the character order stay in place.</string>
     <string name="portraits_reorder_game_running">The game is running: characters can only be swapped with the game closed.</string>
     <string name="portraits_character_name_use">Use as note</string>
+    <string name="portraits_character_name_label">In-game character name:</string>
     <string name="portraits_reorder_cancel_hint">Exit reorder mode.</string>
     <string name="portraits_restore_hint">Restore portraits from backups: they are created before each write.</string>
     <string name="portraits_favorites_hint">Save the current portraits as a set or apply a saved set.</string>

@@ -10,7 +10,7 @@ import com.layzen.bdotools.uikit.components.HoverActionsBox
  * Портреты на странице. При наведении на портрет поверх него появляются действия [PortraitMenu];
  * сам портрет на клик не реагирует. Пока портреты читаются, на месте непрочитанных — скелетоны, а действий нет.
  * В режиме изменения порядка действий тоже нет: портреты затемнены, клик выбирает портрет, выбранный подсвечен.
- * Два обменянных портрета вспыхивают золотом с искрами, как в окне выбора персонажа игры.
+ * С [PortraitsState.namesShown] внизу каждого портрета — имя персонажа. Два обменянных портрета вспыхивают золотом с искрами, как в окне выбора персонажа игры.
  */
 @Composable
 internal fun PortraitGridView(state: PortraitsState, onEvent: (PortraitsEvent) -> Unit) {
@@ -18,9 +18,10 @@ internal fun PortraitGridView(state: PortraitsState, onEvent: (PortraitsEvent) -
     val loading = state.loading != null
     PortraitGridLayout(state.portraits) { portrait ->
         val id = portrait.characterId
+        val name = state.names[id]?.takeIf { state.namesShown }
         val swapPhase = state.swapAnimation?.takeIf { it.involves(id) }?.phase
         when {
-            loading -> PortraitTile(portrait.image, contentDescription = id)
+            loading -> PortraitTile(portrait.image, contentDescription = id, name = name)
             reorder != null -> {
                 // Режим после обмена не выключается: вспышка идёт прямо в нём, обменянные портреты не затемнены
                 val picked = id == reorder.first
@@ -28,6 +29,7 @@ internal fun PortraitGridView(state: PortraitsState, onEvent: (PortraitsEvent) -
                     portrait.image,
                     modifier = Modifier.swapGlow(swapPhase),
                     contentDescription = id,
+                    name = name,
                     selected = picked,
                     dimmed = !picked && swapPhase == null,
                     onClick = { onEvent(PortraitsEvent.PickReorderPortrait(id)) },
@@ -37,7 +39,7 @@ internal fun PortraitGridView(state: PortraitsState, onEvent: (PortraitsEvent) -
                 HoverActionsBox(
                     actions = { PortraitMenu(id, hasBackups = state.hasBackups(id), onEvent = onEvent) },
                 ) {
-                    PortraitTile(portrait.image, modifier = Modifier.swapGlow(swapPhase), contentDescription = id)
+                    PortraitTile(portrait.image, modifier = Modifier.swapGlow(swapPhase), contentDescription = id, name = name)
                 }
             }
         }
