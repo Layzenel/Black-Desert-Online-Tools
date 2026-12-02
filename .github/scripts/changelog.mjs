@@ -39,23 +39,41 @@ export function notesFromBody(body) {
   return Object.keys(notes).length ? notes : null;
 }
 
+/**
+ * Записи, новые сверху, у которых нет версии [key] (сборка упала или её удалили), получают версию ближайшей
+ * более новой записи: изменения вышли в первой сборке после них. Самая новая без сборки остаётся `null`,
+ * как и записи старше первой сборки платформы: настольной версии тогда ещё не было.
+ */
+export function fillMissingVersions(entries, key) {
+  const oldestBuilt = entries.findLastIndex((entry) => entry[key] != null);
+  let newer = null;
+  entries.slice(0, oldestBuilt + 1).forEach((entry) => {
+    entry[key] ??= newer;
+    newer = entry[key];
+  });
+  return entries;
+}
+
 function main() {
   const archive = JSON.parse(readFileSync(ARCHIVE, "utf8"));
   const site = versionsOf("deploy.yml");
   const desktop = versionsOf("desktop.yml");
   const prs = gh("pr", "list", "--state", "merged", "--base", "main", "--limit", "1000",
     "--json", "number,title,body,mergedAt,mergeCommit");
+  // в порядке влития, новые сверху: версии достраиваются до фильтра, по всем PR, а не только с пунктами
   const entries = prs
+    .sort((a, b) => b.mergedAt.localeCompare(a.mergedAt))
     .map((pr) => ({
       pr: pr.number,
       date: pr.mergedAt.slice(0, 10),
       site: site(pr.mergeCommit?.oid),
       desktop: desktop(pr.mergeCommit?.oid),
       notes: archive[pr.number] ?? notesFromBody(pr.body) ?? { en: [pr.title] },
-    }))
-    .filter((entry) => Object.values(entry.notes).some((list) => list.length))
-    .sort((a, b) => b.pr - a.pr);
-  process.stdout.write(JSON.stringify({ entries }));
+    }));
+  fillMissingVersions(entries, "site");
+  fillMissingVersions(entries, "desktop");
+  const shown = entries.filter((entry) => Object.values(entry.notes).some((list) => list.length));
+  process.stdout.write(JSON.stringify({ entries: shown }));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
