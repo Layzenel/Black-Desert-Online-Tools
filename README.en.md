@@ -46,6 +46,9 @@ Interface language — Russian or English, the `RU` / `EN` button in the top bar
 The website needs the File System Access API, which only Chromium-based browsers have. In Firefox and Safari
 the website offers to download the Windows app. There is also a link to it in the website's top bar.
 
+Both the website and the app tell you about a new version and show what changed in it. All changes by version are
+in the "Version history" window: the clock button next to the version number in the top bar.
+
 ---
 
 ## For developers

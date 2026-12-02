@@ -63,6 +63,7 @@ import com.layzen.bdotools.resources.settings_open
 import com.layzen.bdotools.uikit.showcase.ComponentShowcase
 import com.layzen.bdotools.uikit.theme.AppTheme
 import com.layzen.bdotools.update.di.updateModule
+import com.layzen.bdotools.changelog.di.changelogModule
 import com.layzen.bdotools.update.presentation.AppUpdateBanner
 import com.layzen.bdotools.update.presentation.AppVersionInfo
 import org.jetbrains.compose.resources.painterResource
@@ -71,7 +72,7 @@ import org.koin.compose.KoinApplication
 import org.koin.compose.koinInject
 import org.koin.dsl.koinConfiguration
 
-/** Koin-модули: общий список аккаунтов, язык интерфейса, обновление и все фичи. Новая фича добавляет сюда свой модуль. */
+/** Koin-модули: общий список аккаунтов, язык интерфейса, обновление, история версий и все фичи. Новая фича добавляет сюда свой модуль. */
 private val featureModules = listOf(
     accountsModule,
     skillCatalogModule,
@@ -80,6 +81,7 @@ private val featureModules = listOf(
     handoffModule,
     keyHintModule,
     updateModule,
+    changelogModule,
     portraitsModule,
     slotsModule,
     comboModule,

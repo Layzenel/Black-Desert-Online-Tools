@@ -61,6 +61,14 @@
     <string name="web_update_available">Вышла новая версия сайта %1$s. Обновите страницу, чтобы получить изменения.</string>
     <string name="web_update_reload">Обновить страницу</string>
     <string name="web_update_reload_tooltip">Перезагрузить страницу, чтобы получить новую версию</string>
+    <string name="changelog_history">История версий</string>
+    <string name="changelog_loading">Загружаю историю версий…</string>
+    <string name="changelog_failed">Не удалось загрузить историю версий. Проверьте интернет.</string>
+    <string name="changelog_empty">Список изменений пока пуст.</string>
+    <string name="changelog_entry_version">Версия %1$s — %2$s</string>
+    <string name="changelog_date">%3$s.%2$s.%1$s</string>
+    <string name="web_update_notes">Что нового</string>
+    <string name="web_update_notes_tooltip">Показать изменения новой версии сайта</string>
 
     <!-- Обновление настольной версии -->
     <string name="update_check">Проверить обновления</string>
@@ -83,6 +91,5 @@
     <string name="update_retry">Повторить</string>
     <string name="update_retry_tooltip">Повторить скачивание и установку обновления</string>
     <string name="update_notes_title">Что нового в версии %1$s</string>
-    <string name="update_notes_empty">Список изменений для этой версии не указан.</string>
     <string name="language_switcher_tooltip">Выбрать язык интерфейса</string>
 </resources>

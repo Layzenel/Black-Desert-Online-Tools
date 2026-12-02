@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+  actions: read
   pages: write
   id-token: write
 
@@ -39,6 +41,14 @@ jobs:
         run: |
           ./gradlew wasmJsBrowserDistribution -PwebVersion=1.0.${{ github.run_number }}
           echo "1.0.${{ github.run_number }}" > webApp/build/dist/wasmJs/productionExecutable/version.txt
+
+      # История версий из разделов «Что нового» влитых PR (скилл whats-new): её читают и сайт, и настольная версия
+      - name: Build changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --test .github/scripts/
+          node .github/scripts/changelog.mjs > webApp/build/dist/wasmJs/productionExecutable/changelog.json
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
