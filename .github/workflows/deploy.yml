@@ -47,7 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node --test .github/scripts/
+          node --test .github/scripts/changelog.test.mjs
           node .github/scripts/changelog.mjs > webApp/build/dist/wasmJs/productionExecutable/changelog.json
 
       - name: Upload artifact

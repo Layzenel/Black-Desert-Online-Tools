@@ -1,4 +1,4 @@
-// node --test .github/scripts — разбор разделов «Что нового» в описании PR
+// node --test .github/scripts/changelog.test.mjs — разбор разделов «Что нового» в описании PR
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { notesFromBody } from "./changelog.mjs";
