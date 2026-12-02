@@ -30,11 +30,12 @@ internal class SkillsController(
     fun load(account: String) = context.launch {
         val characters = readCharacters(account)
         val labels = accounts.readCharacterLabels(account)
+        val names = interactor.names(characters.map { it.characterNo })
         // Пока файлы читались, открыли другой аккаунт: его навыки грузит своя загрузка
         if (context.current.loaded?.account != account) return@launch
         val selected = context.current.skills.selected?.takeIf { selected -> characters.any { it.characterNo == selected } }
         context.update {
-            it.copy(skills = it.skills.copy(characters = characters, labels = labels, portraits = emptyMap()))
+            it.copy(skills = it.skills.copy(characters = characters, labels = labels, names = names, portraits = emptyMap()))
         }
         show(selected)
         loadCatalog()

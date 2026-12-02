@@ -31,6 +31,8 @@
     <string name="showcase_settings_effects">Effects</string>
     <string name="showcase_settings_camera">Camera</string>
     <string name="showcase_settings_audio">Audio</string>
+    <string name="showcase_hover_menu">Hover me</string>
+    <string name="showcase_hover_menu_tooltip">Menu items open under the button on hover</string>
     <string name="showcase_settings_screen_size">Set the game screen size.</string>
     <string name="showcase_settings_reset">Reset</string>
     <string name="showcase_settings_reset_tooltip">Restore the default settings</string>

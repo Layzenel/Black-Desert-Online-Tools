@@ -92,6 +92,22 @@ internal class MemoryStorage : PortraitsStorage {
         return path
     }
 
+    /** Файлы `UserCache\<аккаунт>`: ключ `<аккаунт>/<имя>`; копии — так же. */
+    val userCache = mutableMapOf<String, ByteArray>()
+    val userCacheBackups = mutableMapOf<String, ByteArray>()
+
+    override suspend fun readUserCacheFile(account: String, name: String) = userCache["$account/$name"]
+
+    override suspend fun writeUserCacheFile(account: String, name: String, bytes: ByteArray) {
+        userCache["$account/$name"] = bytes
+    }
+
+    override suspend fun backupUserCacheFile(account: String, name: String, bytes: ByteArray): String {
+        val path = "$account/${userCacheBackups.size + 1}_$name"
+        userCacheBackups[path] = bytes
+        return path
+    }
+
     var gameRunning: Boolean? = null
 
     override suspend fun isGameRunning() = gameRunning

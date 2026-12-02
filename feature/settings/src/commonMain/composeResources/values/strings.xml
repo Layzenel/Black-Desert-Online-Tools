@@ -34,5 +34,5 @@
     <string name="settings_key_text_rmb_short">П</string>
     <string name="settings_key_style_icon">Картинка</string>
     <string name="settings_overlay_title">Оверлей</string>
-    <string name="settings_overlay_soon">Настройки оверлея появятся здесь позже.</string>
+    <string name="settings_overlay_desktop_only">Оверлей есть только в настольной версии.</string>
 </resources>

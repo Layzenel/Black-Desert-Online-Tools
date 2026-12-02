@@ -7,6 +7,7 @@ import com.layzen.bdotools.core.folder.FolderAccess
 import com.layzen.bdotools.core.handoff.HandoffTarget
 import com.layzen.bdotools.core.handoff.ImageHandoff
 import com.layzen.bdotools.feature.portraitconstructor.domain.backup.BackupsInteractor
+import com.layzen.bdotools.feature.portraitconstructor.domain.character.CharactersInteractor
 import com.layzen.bdotools.feature.portraitconstructor.domain.favorite.FavoritesInteractor
 import com.layzen.bdotools.feature.portraitconstructor.domain.memo.MemosInteractor
 import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitsInteractor
@@ -39,11 +40,12 @@ class PortraitsViewModel(
     backups: BackupsInteractor,
     favorites: FavoritesInteractor,
     memos: MemosInteractor,
+    characters: CharactersInteractor,
     private val accounts: GameAccounts,
     private val handoff: ImageHandoff,
 ) : ViewModel() {
 
-    private val context = PortraitsContext(viewModelScope, portraits, backups, favorites, PortraitImages())
+    private val context = PortraitsContext(viewModelScope, portraits, backups, favorites, characters, PortraitImages())
     private val replacement = ReplacementController(context)
     private val decoration = DecorationController(context)
     private val decorationColors = DecorationColorsController(context)
@@ -119,7 +121,8 @@ class PortraitsViewModel(
             PortraitsEvent.RequestDeleteBackups -> restore.requestDelete()
             PortraitsEvent.CancelDeleteBackups -> restore.cancelDelete()
             PortraitsEvent.ConfirmDeleteBackups -> restore.deleteMarked()
-            PortraitsEvent.StartReorder -> reorder.start()
+            is PortraitsEvent.StartReorder -> reorder.start(event.mode)
+            PortraitsEvent.CheckGameRunning -> reorder.checkGameRunning()
             is PortraitsEvent.PickReorderPortrait -> reorder.pick(event.characterId)
             PortraitsEvent.CancelReorder -> reorder.cancel()
             PortraitsEvent.OpenFavorites -> favorites.open()
@@ -167,6 +170,9 @@ class PortraitsViewModel(
                     loading = LoadProgress(0, ids.size),
                 )
             }
+            val names = context.characters.names(ids)
+            val gameRunning = context.characters.isGameRunning()
+            context.update { it.copy(names = names, gameRunning = gameRunning) }
             ids.forEachIndexed { index, id ->
                 val image = context.images.decode(portraits.readPortrait(id))
                 context.update { it.withPortraitImages(mapOf(id to image)).copy(loading = LoadProgress(index + 1, ids.size)) }

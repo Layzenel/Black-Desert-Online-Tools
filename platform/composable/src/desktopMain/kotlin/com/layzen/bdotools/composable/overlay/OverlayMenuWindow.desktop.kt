@@ -2,6 +2,7 @@ package com.layzen.bdotools.composable.overlay
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -34,7 +35,7 @@ internal actual fun OverlayMenuWindow(open: Boolean, content: @Composable (dragM
     }
     val state = rememberWindowState(
         position = remember { savedMenuPosition() },
-        size = DpSize(OverlayDimens.menuButton, OverlayDimens.menuButton),
+        size = remember { menuButtonSize(OverlayOptions.buttonScale.value).let { DpSize(it, it) } },
     )
     Window(
         onCloseRequest = {},
@@ -53,6 +54,9 @@ internal actual fun OverlayMenuWindow(open: Boolean, content: @Composable (dragM
             delay(RAISE_DELAY_MS)
             if (gameActive) window.toFront()
         }
+        // размер кнопки меняют в настройках программы: окно растёт вместе с ней
+        val scale by OverlayOptions.buttonScale.collectAsState()
+        LaunchedEffect(scale) { state.size = menuButtonSize(scale).let { DpSize(it, it) } }
         LaunchedEffect(state) {
             snapshotFlow { state.position }.collect { if (it is WindowPosition.Absolute) savePosition(MENU_ID, it.x, it.y) }
         }

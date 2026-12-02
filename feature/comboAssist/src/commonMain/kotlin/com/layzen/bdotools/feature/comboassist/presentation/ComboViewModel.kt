@@ -2,11 +2,13 @@ package com.layzen.bdotools.feature.comboassist.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.layzen.bdotools.composable.overlay.OverlayOptions
 import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.core.skill.domain.SkillDetails
 import com.layzen.bdotools.feature.comboassist.domain.combo.CellAt
 import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboInteractor
+import com.layzen.bdotools.feature.comboassist.domain.combo.withClassGroupMoved
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboRage
 import com.layzen.bdotools.feature.comboassist.domain.combo.cells
 import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
@@ -75,6 +78,8 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
     val canWatchGame: Boolean get() = interactor.canWatchGame
 
     init {
+        // выключили оверлей — экран, бафы, ресурс и клавиши больше не читаются; включили — слежение возвращается
+        if (interactor.canWatchGame) viewModelScope.launch { OverlayOptions.enabled.drop(1).collect { restartWatching() } }
         viewModelScope.launch {
             val combos = interactor.combos()
             val first = combos.firstOrNull()
@@ -154,6 +159,7 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
             ComboEvent.CancelDelete -> mutableState.update { it.copy(deleteAsked = false) }
             ComboEvent.Delete -> { mutableState.update { it.copy(deleteAsked = false) }; delete() }
             is ComboEvent.MoveCombo -> moveCombo(event.from, event.to)
+            is ComboEvent.MoveClassGroup -> saveOrder(mutableState.value.combos.withClassGroupMoved(event.from, event.to))
             ComboEvent.Discard -> discard()
             ComboEvent.Undo -> undo()
             ComboEvent.Redo -> redo()
@@ -245,6 +251,11 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
         val combos = mutableState.value.combos.toMutableList()
         if (from !in combos.indices || to !in combos.indices) return
         combos.add(to, combos.removeAt(from))
+        saveOrder(combos)
+    }
+
+    /** Показывает новый порядок сохранённых комбо и запоминает его. */
+    private fun saveOrder(combos: List<Combo>) {
         mutableState.update { it.copy(combos = combos) }
         viewModelScope.launch { interactor.reorder(combos.map { it.id }) }
     }
@@ -470,7 +481,7 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
     /** Перезапускает слежение за игрой; пока оверлей комбо скрыт, экран, бафы, ресурс и клавиши не читаются. */
     private fun restartWatching() {
         stopWatching()
-        if (mutableState.value.combo != null && mutableState.value.overlayShown) startWatching()
+        if (mutableState.value.combo != null && mutableState.value.overlayShown && OverlayOptions.enabled.value) startWatching()
     }
 
     private fun stopWatching() {

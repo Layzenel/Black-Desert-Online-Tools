@@ -23,6 +23,7 @@ import com.layzen.bdotools.core.skill.domain.SkillCatalog
  * @property details подробности навыков для тултипа по `SkillNo`; скачиваются, когда тултип нужен
  * @property detailsFailed навыки, подробности которых не скачались
  * @property labels подписи персонажей из «Конструктора портретов» по `CharacterNo`: подпись и класс со значка
+ * @property names имена персонажей по `CharacterNo` из кэша клиента (только настольная версия); без имени — нет
  * @property alsoApplyTo кому ещё «Применить» запишет навыки и надписи редактора, кроме [selected] (`CharacterNo`): импорт сразу
  *   нескольким персонажам; сбрасывается при выборе другого персонажа и после записи
  */
@@ -36,6 +37,7 @@ data class SkillsState(
     val details: Map<Int, SkillDetails> = emptyMap(),
     val detailsFailed: Set<Int> = emptySet(),
     val labels: Map<String, CharacterLabel> = emptyMap(),
+    val names: Map<String, String> = emptyMap(),
     val alsoApplyTo: Set<String> = emptySet(),
 ) {
     /** Файл выбранного персонажа или `null`. */

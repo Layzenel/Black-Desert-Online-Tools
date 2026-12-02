@@ -75,7 +75,7 @@ fun ToolbarDropdownButton(
 }
 
 /** Панель встаёт под кнопкой от её левого края; у правого края окна сдвигается влево. */
-private object BelowAnchor : PopupPositionProvider {
+internal object BelowAnchor : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize) =
         IntOffset(
             anchorBounds.left.coerceAtMost(windowSize.width - popupContentSize.width).coerceAtLeast(0),

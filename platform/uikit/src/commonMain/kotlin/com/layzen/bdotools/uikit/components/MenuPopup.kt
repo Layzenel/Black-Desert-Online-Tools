@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
@@ -63,7 +64,7 @@ internal fun Modifier.menuPanel(): Modifier =
     background(AppTheme.colors.backgroundRaised).border(AppTheme.dimens.borderWidth, AppTheme.colors.border)
 
 /**
- * Пункт выпадающего списка ([OptionsMenu], [GroupedOptionsMenu]): под курсором — подложка тёмного цвета акцента
+ * Пункт выпадающего списка ([OptionsMenu], [GroupedOptionsMenu]) — плашка в рамке, как пункты [MenuItem]; под курсором — подложка тёмного цвета акцента
  * темы окон (`titleBarDark`), а не серая подсветка Material3.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,7 +83,9 @@ internal fun MenuOption(
         DropdownMenuItem(
             text = text,
             onClick = onClick,
-            modifier = modifier.background(if (hovered) AppTheme.window.titleBarDark else Color.Transparent),
+            modifier = modifier
+                .background(if (hovered) AppTheme.window.titleBarDark else AppTheme.colors.backgroundRaised)
+                .border(AppTheme.dimens.borderWidth, AppTheme.colors.border),
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             contentPadding = contentPadding,
@@ -98,5 +101,7 @@ internal fun MenuOptionText(text: String, highlighted: Boolean) {
         text,
         style = AppTheme.typography.bodyBold,
         color = if (highlighted) AppTheme.colors.accentGold else AppTheme.colors.textPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }

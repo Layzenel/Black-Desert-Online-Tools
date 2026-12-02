@@ -1,5 +1,6 @@
 package com.layzen.bdotools.feature.uieditor.domain.skill
 
+import com.layzen.bdotools.composable.game.readCharacterNames
 import com.layzen.bdotools.core.skill.domain.SkillDetails
 import com.layzen.bdotools.core.skill.domain.SkillCatalogRepository
 import com.layzen.bdotools.core.skill.domain.SkillCatalog
@@ -45,4 +46,7 @@ class SkillsInteractor(
 
     /** Байты иконки навыка или `null`, если она не скачалась. */
     suspend fun icon(skill: Skill): ByteArray? = catalog.icon(skill.icon)
+
+    /** Имена персонажей [characterNos] из кэша клиента (только настольная версия), см. [readCharacterNames]. */
+    suspend fun names(characterNos: Collection<String>): Map<String, String> = readCharacterNames(characterNos)
 }

@@ -88,6 +88,15 @@ interface PortraitsStorage {
     /** Сохраняет [bytes] в `<account>\lobby_backup\<дата-время>.xml` и возвращает путь к копии от `Black Desert`. */
     suspend fun backupLobbyVariables(account: String, bytes: ByteArray): String
 
+    /** `UserCache\<account>\<name>` (файл аккаунта `gamevariable.xml`); `null`, если файла нет. */
+    suspend fun readUserCacheFile(account: String, name: String): ByteArray?
+
+    /** Перезаписывает `UserCache\<account>\<name>` байтами [bytes]. */
+    suspend fun writeUserCacheFile(account: String, name: String, bytes: ByteArray)
+
+    /** Сохраняет [bytes] в `<account>\order_backup\<дата-время>_<name>` и возвращает путь к копии от `Black Desert`. */
+    suspend fun backupUserCacheFile(account: String, name: String, bytes: ByteArray): String
+
     /**
      * Запущена ли игра: пока она работает, её файлы настроек перезапишутся данными из её памяти при смене персонажа, телепорте или выходе.
      * `null` — платформа проверить не может (браузер не видит процессы).

@@ -5,29 +5,34 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import com.layzen.bdotools.composable.overlay.OverlayScalePercent
-import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
 import com.layzen.bdotools.feature.comboassist.presentation.event.ComboEvent
 import com.layzen.bdotools.feature.comboassist.presentation.state.ComboMode
 import com.layzen.bdotools.feature.comboassist.presentation.state.ComboState
+import com.layzen.bdotools.feature.comboassist.presentation.ui.ComboClassIcon
+import com.layzen.bdotools.feature.comboassist.presentation.ui.characterClass
+import com.layzen.bdotools.feature.comboassist.presentation.ui.classTitle
 import com.layzen.bdotools.feature.comboassist.presentation.ui.ComboDimens
+import com.layzen.bdotools.feature.comboassist.domain.combo.groupedByClass
+import com.layzen.bdotools.feature.comboassist.presentation.ui.groupedMove
 import com.layzen.bdotools.feature.comboassist.resources.Res
 import com.layzen.bdotools.feature.comboassist.resources.combo_menu_edit
 import com.layzen.bdotools.feature.comboassist.resources.combo_menu_edit_tooltip
@@ -51,14 +56,15 @@ import com.layzen.bdotools.uikit.components.ActionButtonState
 import com.layzen.bdotools.uikit.components.DescriptionText
 import com.layzen.bdotools.uikit.components.MenuItem
 import com.layzen.bdotools.uikit.components.DragHandle
+import com.layzen.bdotools.uikit.components.ExpandArrow
 import com.layzen.bdotools.uikit.components.rememberReorderState
+import com.layzen.bdotools.uikit.components.ReorderState
 import com.layzen.bdotools.uikit.components.reorderItem
 import com.layzen.bdotools.uikit.components.OptionGroup
 import com.layzen.bdotools.uikit.components.SectionHeader
 import com.layzen.bdotools.uikit.components.ToggleSwitch
 import com.layzen.bdotools.uikit.components.ValueSlider
 import com.layzen.bdotools.uikit.components.verticalScrollbar
-import com.layzen.bdotools.uikit.icons.icon
 import com.layzen.bdotools.uikit.icons.title
 import com.layzen.bdotools.uikit.theme.AppTheme
 import kotlinx.coroutines.delay
@@ -115,7 +121,8 @@ internal fun OverlayComboTab(state: ComboState, onEvent: (ComboEvent) -> Unit, o
 }
 
 /**
- * Сохранённые комбо всех классов с иконкой и названием класса справа; открытое в оверлее подсвечено. Любое комбо
+ * Сохранённые комбо по классам (заголовок класса сворачивает и раскрывает его комбо, сначала всё свёрнуто); открытое
+ * в оверлее подсвечено. Любое комбо
  * выбирается, даже если не подходит классу в игре. Порядок меняется перетаскиванием за ⠿. Список своей высоты.
  */
 @Composable
@@ -125,7 +132,6 @@ private fun ComboList(state: ComboState, onEvent: (ComboEvent) -> Unit, onHover:
         return
     }
     val untitled = stringResource(Res.string.combo_untitled)
-    val tint = ColorFilter.tint(AppTheme.colors.textBeige)
     val scroll = rememberScrollState()
     var hovered by remember { mutableStateOf<Combo?>(null) }
     LaunchedEffect(hovered) {
@@ -133,23 +139,60 @@ private fun ComboList(state: ComboState, onEvent: (ComboEvent) -> Unit, onHover:
         if (hovered == null) delay(HOVER_HIDE_DELAY_MS)
         onHover(hovered)
     }
-    val reorder = rememberReorderState { from, to -> onEvent(ComboEvent.MoveCombo(from, to)) }
+    val grouped = state.combos.groupedByClass()
+    // классы свёрнуты, пока их не раскрыли кликом по заголовку; пока класс тянут, свёрнуты все — едут одни заголовки
+    var openClasses by remember { mutableStateOf(emptySet<String>()) }
+    val classes = grouped.map { it.classKey }.distinct()
+    val classReorder = rememberReorderState { from, to -> onEvent(ComboEvent.MoveClassGroup(from, to)) }
+    val isOpen = { classKey: String -> classReorder.dragged == null && classKey in openClasses }
+    val visible = grouped.filter { isOpen(it.classKey) }
+    val reorder = rememberReorderState { from, to -> groupedMove(state.combos, visible, from, to).let { (a, b) -> onEvent(ComboEvent.MoveCombo(a, b)) } }
     Column(Modifier.fillMaxWidth().heightIn(max = ComboDimens.overlayPanelListHeight).verticalScrollbar(scroll).verticalScroll(scroll)) {
-        state.combos.forEachIndexed { index, combo ->
-            val characterClass = CharacterClass.entries.firstOrNull { it.key == combo.classKey }
-            val hover = remember { MutableInteractionSource() }
-            val over by hover.collectIsHoveredAsState()
-            LaunchedEffect(over) { if (over) hovered = combo else if (hovered?.id == combo.id) hovered = null }
-            MenuItem(
-                combo.name.ifBlank { untitled }, { onEvent(ComboEvent.ShowCombo(combo.id)) },
-                Modifier.fillMaxWidth().reorderItem(reorder, index).hoverable(hover),
-                icon = { DragHandle(reorder, index) },
-                hotkey = characterClass?.let { stringResource(it.title) },
-                badge = characterClass?.let { { Image(painterResource(it.icon), null, Modifier.size(ComboDimens.paletteIcon), colorFilter = tint) } },
-                selected = state.overlayShown && state.combo?.id == combo.id,
-            )
+        grouped.forEachIndexed { groupedIndex, combo ->
+            val classKey = combo.classKey
+            if (groupedIndex == 0 || grouped[groupedIndex - 1].classKey != classKey) {
+                val classIndex = classes.indexOf(classKey)
+                // заголовок класса — такая же плашка, как у комбо: вся нажимается и подсвечивается, ⠿ на ней — тянуть класс целиком
+                val characterClass = combo.characterClass
+                MenuItem(
+                    classTitle(combo, grouped.count { it.classKey == classKey }),
+                    { openClasses = if (classKey in openClasses) openClasses - classKey else openClasses + classKey },
+                    Modifier.fillMaxWidth().reorderItem(classReorder, classIndex),
+                    accentHover = true,
+                    icon = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceS)) {
+                            DragHandle(classReorder, classIndex)
+                            ExpandArrow(isOpen(classKey))
+                            characterClass?.let { ComboClassIcon(it) }
+                        }
+                    },
+                )
+            }
+            val index = visible.indexOf(combo)
+            if (index >= 0) key(combo.id) { ComboRow(state, combo, index, reorder, untitled, onEvent) { over -> if (over) hovered = combo else if (hovered?.id == combo.id) hovered = null } }
         }
     }
+}
+
+/** Строка комбо в раскрытом классе: [index] — среди видимых строк, [onOver] — курсор над строкой или ушёл с неё. */
+@Composable
+private fun ComboRow(state: ComboState, combo: Combo, index: Int, reorder: ReorderState, untitled: String, onEvent: (ComboEvent) -> Unit, onOver: (Boolean) -> Unit) {
+    val hover = remember { MutableInteractionSource() }
+    val over by hover.collectIsHoveredAsState()
+    LaunchedEffect(over) { onOver(over) }
+    // ⠿ на плашке, с отступом — под стрелкой заголовка класса
+    MenuItem(
+        combo.name.ifBlank { untitled }, { onEvent(ComboEvent.ShowCombo(combo.id)) },
+        Modifier.fillMaxWidth().reorderItem(reorder, index).hoverable(hover),
+        accentHover = true,
+        icon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(AppTheme.dimens.spaceL))
+                DragHandle(reorder, index)
+            }
+        },
+        selected = state.overlayShown && state.combo?.id == combo.id,
+    )
 }
 
 /** Через сколько мс после ухода курсора с комбо прятать его схему. */

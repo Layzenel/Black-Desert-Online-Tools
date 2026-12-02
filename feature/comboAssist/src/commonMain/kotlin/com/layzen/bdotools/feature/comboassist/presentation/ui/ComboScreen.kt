@@ -213,7 +213,8 @@ private fun EditorTools(state: ComboState, onEvent: (ComboEvent) -> Unit) {
     ToolbarButton(painterResource(Res.drawable.menu_redo), stringResource(Res.string.combo_redo_tooltip), { onEvent(ComboEvent.Redo) }, enabled = state.canRedo)
     val combo = state.combo ?: return
     if (state.mode != ComboMode.Editor) return
-    ToolbarDivider()
+    // разделитель — только перед кнопкой гнева: на вкладке обычного комбо с уже добавленным гневом кнопки нет
+    if (combo.rage == null || state.rageEdited) ToolbarDivider()
     if (combo.rage == null) {
         ToolbarButton(painterResource(Res.drawable.menu_rage_add), stringResource(Res.string.combo_rage_add_tooltip), { onEvent(ComboEvent.AddRage) })
     } else if (state.rageEdited) {

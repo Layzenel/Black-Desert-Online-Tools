@@ -23,6 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -41,6 +44,9 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * [minHeight] — наименьшая высота поля: так соседние списки делают одной высоты, даже если в одном из них портрет.
  * [searchPlaceholder] — строка поиска наверху списка, как у [OptionsMenu]. [query] и [onQueryChange] — набор с клавиатуры,
  * пока список открыт, уходит в своё поле поиска над списком ([OptionsMenu]). [onMove] — пункты переставляются мышью.
+ * [groupOf], [groupHeader] и [onMoveGroup] — сворачиваемые и перетаскиваемые группы, как у [OptionsMenu].
+ * С [onEditTextChange] поле — ввод текста [editText] (название открытого варианта, пустое — с подсказкой
+ * [editPlaceholder]): клик по тексту ставит курсор, список открывает только треугольник справа.
  */
 @Composable
 fun <T> DropdownSelect(
@@ -57,6 +63,13 @@ fun <T> DropdownSelect(
     query: String? = null,
     onQueryChange: (String) -> Unit = {},
     onMove: ((from: Int, to: Int) -> Unit)? = null,
+    groupOf: ((T) -> Any?)? = null,
+    groupHeader: @Composable (first: T, open: Boolean) -> Unit = { _, _ -> },
+    onMoveGroup: ((from: Int, to: Int) -> Unit)? = null,
+    editText: String = "",
+    onEditTextChange: ((String) -> Unit)? = null,
+    editPlaceholder: String = "",
+    hoverCard: ((T) -> (@Composable () -> Unit)?)? = null,
 ) {
     val colors = AppTheme.colors
     val dimens = AppTheme.dimens
@@ -65,41 +78,62 @@ fun <T> DropdownSelect(
     val anchorHovered by interaction.collectIsHoveredAsState()
     var anchorWidth by remember { mutableStateOf(Dp.Unspecified) }
     val density = LocalDensity.current
+    val editable = onEditTextChange != null
     Box(modifier) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .onSizeChanged { anchorWidth = with(density) { it.width.toDp() } }
-                .heightIn(min = minHeight)
-                .pointerHoverIcon(PointerIcon.Hand)
-                .clickable(interaction, null, role = Role.DropdownList) { expanded = !expanded }
-                .background(colors.backgroundItem)
-                .border(dimens.borderWidth, colors.border)
-                .padding(horizontal = dimens.spaceM),
-            verticalAlignment = Alignment.CenterVertically,
+        val card = selected?.let { hoverCard?.invoke(it) }
+        HoverTooltip(
+            tooltip = { card?.invoke() },
+            enabled = card != null && !expanded,
+            modifier = Modifier.fillMaxWidth(),
+            beside = true,
         ) {
-            if (fieldText == null && selected != null && icon != null) {
-                icon(selected)
-                Spacer(Modifier.width(dimens.spaceS))
-            }
-            Text(
-                fieldText ?: selected?.let { label(it) }.orEmpty(),
-                style = AppTheme.typography.bodyBold,
-                color = colors.textPrimary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            // Стандартный шрифт web-сборки не содержит символов вроде ▼, поэтому стрелка рисуется
-            Canvas(Modifier.size(width = dimens.dropdownArrowWidth, height = dimens.dropdownArrowHeight)) {
-                drawPath(
-                    Path().apply {
-                        moveTo(0f, 0f)
-                        lineTo(size.width, 0f)
-                        lineTo(size.width / 2, size.height)
-                        close()
-                    },
-                    colors.textBeige,
-                )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { anchorWidth = with(density) { it.width.toDp() } }
+                    .heightIn(min = minHeight)
+                    .then(if (editable) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).clickable(interaction, null, role = Role.DropdownList) { expanded = !expanded })
+                    .background(colors.backgroundItem)
+                    .border(dimens.borderWidth, colors.border)
+                    .padding(horizontal = dimens.spaceM),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (fieldText == null && selected != null && icon != null) {
+                    icon(selected)
+                    Spacer(Modifier.width(dimens.spaceS))
+                }
+                if (onEditTextChange != null) {
+                    FieldTextInput(editText, onEditTextChange, editPlaceholder, Modifier.weight(1f))
+                } else {
+                    Text(
+                        fieldText ?: selected?.let { label(it) }.orEmpty(),
+                        style = AppTheme.typography.bodyBold,
+                        color = colors.textPrimary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                // Стандартный шрифт web-сборки не содержит символов вроде ▼, поэтому стрелка рисуется; в поле ввода список
+                // открывает только она
+                val arrowClick = if (editable) {
+                    Modifier.pointerHoverIcon(PointerIcon.Hand).clickable(interaction, null, role = Role.DropdownList) { expanded = !expanded }
+                        .padding(start = dimens.spaceS, top = dimens.spaceS, bottom = dimens.spaceS)
+                } else {
+                    Modifier
+                }
+                Canvas(arrowClick.then(Modifier.size(width = dimens.dropdownArrowWidth, height = dimens.dropdownArrowHeight))) {
+                    drawPath(
+                        Path().apply {
+                            moveTo(0f, 0f)
+                            lineTo(size.width, 0f)
+                            lineTo(size.width / 2, size.height)
+                            close()
+                        },
+                        colors.textBeige,
+                    )
+                }
             }
         }
         OptionsMenu(
@@ -117,7 +151,31 @@ fun <T> DropdownSelect(
             query = query,
             onQueryChange = onQueryChange,
             onMove = onMove,
+            groupOf = groupOf,
+            groupHeader = groupHeader,
+            onMoveGroup = onMoveGroup,
+            hoverCard = hoverCard,
             modifier = if (anchorWidth != Dp.Unspecified) Modifier.width(anchorWidth) else Modifier,
         )
     }
+}
+
+/** Ввод текста в поле [DropdownSelect]: по центру, как значение списка; пустое — приглушённая подсказка [placeholder]. */
+@Composable
+private fun FieldTextInput(text: String, onTextChange: (String) -> Unit, placeholder: String, modifier: Modifier) {
+    val colors = AppTheme.colors
+    BasicTextField(
+        value = text,
+        onValueChange = onTextChange,
+        singleLine = true,
+        textStyle = AppTheme.typography.bodyBold.copy(color = colors.textPrimary, textAlign = TextAlign.Center),
+        cursorBrush = SolidColor(colors.accentGold),
+        modifier = modifier,
+        decorationBox = { inner ->
+            Box(contentAlignment = Alignment.Center) {
+                if (text.isEmpty()) Text(placeholder, style = AppTheme.typography.bodyBold, color = colors.textMuted, maxLines = 1)
+                inner()
+            }
+        },
+    )
 }

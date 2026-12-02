@@ -221,6 +221,26 @@ internal const val BRIDGE_SOURCE = """({ savedRoot, child, toBase64, fromBase64,
             await writeFile(dir, name, base64);
             return 'OK:' + [TOOLS, TOOL, account, LOBBY_BACKUP, name].join('\\');
         },
+        // Порядок персонажей: Black Desert\UserCache\<аккаунт>\gamevariable.xml и userCache
+        // первый аргумент — «аккаунт\nимя файла»
+        async userCacheRead(target) {
+            const [account, name] = target.split('\n');
+            return readFile(await child(await child(await savedRoot(), USER_CACHE), account), name);
+        },
+        async userCacheWrite(target, base64) {
+            const [account, name] = target.split('\n');
+            const dir = await (await (await savedRoot()).getDirectoryHandle(USER_CACHE)).getDirectoryHandle(account);
+            return writeFile(dir, name, base64);
+        },
+        // Копия перед записью: <аккаунт>\order_backup\<дата-время>_<имя>
+        async userCacheBackup(target, base64) {
+            const [account, name] = target.split('\n');
+            const dir = await area('order_backup', account, true);
+            let file = stamp() + '_' + name;
+            for (let n = 2; await hasFile(dir, file); n++) file = stamp() + '_' + n + '_' + name;
+            await writeFile(dir, file, base64);
+            return 'OK:' + [TOOLS, TOOL, account, 'order_backup', file].join('\\');
+        },
         async pickImage() {
             const file = await pickFile('image/*');
             return file ? 'OK:' + await toBase64(file) : 'ERR:CANCELLED';

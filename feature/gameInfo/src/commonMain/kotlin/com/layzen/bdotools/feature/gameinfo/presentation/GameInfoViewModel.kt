@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.layzen.bdotools.composable.overlay.OverlayOptions
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /**
@@ -36,6 +38,7 @@ class GameInfoViewModel(private val interactor: PingInteractor) : ViewModel() {
             val settings = interactor.settings()
             mutableState.update { it.copy(settings = settings) }
             updateWatching()
+            launch { OverlayOptions.enabled.drop(1).collect { updateWatching() } }
             if (settings.gridShown) readUiHeight()
         }
     }
@@ -71,11 +74,13 @@ class GameInfoViewModel(private val interactor: PingInteractor) : ViewModel() {
     /** Мерить пинг и FPS, пока их показывают и платформа умеет; иначе остановить замер. */
     private fun updateWatching() {
         val state = mutableState.value
-        pingWatcher = pingWatcher.keepIf(state.settings.shown && interactor.supported) {
+        // выключенный оверлей ничего не мерит: ни пинг, ни FPS
+        val enabled = OverlayOptions.enabled.value
+        pingWatcher = pingWatcher.keepIf(enabled && state.settings.shown && interactor.supported) {
             interactor.watch().collect { reading -> mutableState.update { it.copy(ping = reading.ms, needsAdmin = reading.needsAdmin) } }
         }
         if (pingWatcher == null) mutableState.update { it.copy(ping = null, needsAdmin = false) }
-        fpsWatcher = fpsWatcher.keepIf(state.fpsShown) {
+        fpsWatcher = fpsWatcher.keepIf(enabled && state.fpsShown) {
             interactor.watchFps().collect { fps -> mutableState.update { it.copy(fps = fps) } }
         }
         if (fpsWatcher == null) mutableState.update { it.copy(fps = null) }

@@ -29,6 +29,7 @@ import com.layzen.bdotools.uikit.theme.AppTheme
 /**
  * Пункт главного меню: иконка, жирное название, плашка NEW/HOT и горячая клавиша справа.
  * [selected] — коричневая подложка с рамкой, [highlighted] — золотой текст (новый или важный раздел).
+ * [accentHover] — под курсором цвет акцента темы окон, как у пунктов выпадающего списка (списки комбо в меню оверлея).
  */
 @Composable
 fun MenuItem(
@@ -40,6 +41,7 @@ fun MenuItem(
     badge: (@Composable () -> Unit)? = null,
     selected: Boolean = false,
     highlighted: Boolean = false,
+    accentHover: Boolean = false,
 ) {
     val colors = AppTheme.colors
     val dimens = AppTheme.dimens
@@ -56,7 +58,7 @@ fun MenuItem(
             .background(
                 when {
                     selected -> colors.backgroundSelected
-                    hovered -> colors.backgroundItem
+                    hovered -> if (accentHover) AppTheme.window.titleBarDark else colors.backgroundItem
                     else -> colors.backgroundRaised
                 },
             )

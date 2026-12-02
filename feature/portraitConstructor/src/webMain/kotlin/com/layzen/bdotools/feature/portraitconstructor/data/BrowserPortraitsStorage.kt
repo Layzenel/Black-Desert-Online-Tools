@@ -95,6 +95,19 @@ internal class BrowserPortraitsStorage : GameFiles {
     override suspend fun backupLobbyVariables(account: String, bytes: ByteArray): String =
         fileSystemBridge.call("lobbyBackup", account, Base64.encode(bytes))
 
+    // мост берёт два аргумента: аккаунт и имя файла идут одним, через перевод строки
+    override suspend fun readUserCacheFile(account: String, name: String): ByteArray? {
+        val result = fileSystemBridge.call("userCacheRead", "$account\n$name")
+        return if (result.startsWith("1")) Base64.decode(result.substring(1)) else null
+    }
+
+    override suspend fun writeUserCacheFile(account: String, name: String, bytes: ByteArray) {
+        fileSystemBridge.call("userCacheWrite", "$account\n$name", Base64.encode(bytes))
+    }
+
+    override suspend fun backupUserCacheFile(account: String, name: String, bytes: ByteArray): String =
+        fileSystemBridge.call("userCacheBackup", "$account\n$name", Base64.encode(bytes))
+
     /** Браузер не видит процессы, поэтому закрыта ли игра, подтверждает пользователь. */
     override suspend fun isGameRunning(): Boolean? = null
 

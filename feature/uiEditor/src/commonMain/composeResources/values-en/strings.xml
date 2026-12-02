@@ -48,6 +48,7 @@
     <string name="slots_character_item">%1$s\nskills: %2$d</string>
     <string name="slots_character_item_memo">%1$s (%2$s)\nskills: %3$d</string>
     <string name="slots_character_class_unknown">unknown</string>
+    <string name="slots_character_skills">Skills in slots: %1$d</string>
     <string name="slots_skills_unavailable">The skill list did not load — check your internet connection. Without it skills are shown by number only.</string>
     <string name="slots_skill_names_language">en</string>
     <string name="slots_skill_number">SkillNo %1$d</string>

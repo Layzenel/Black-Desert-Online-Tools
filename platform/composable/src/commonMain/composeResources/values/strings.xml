@@ -19,6 +19,15 @@
     <string name="skill_key_rmb_short">П</string>
     <string name="overlay_panel_title">BDO Tools оверлей</string>
     <string name="overlay_tab_settings">Настройки</string>
+    <string name="overlay_button_style_classic">Классика</string>
+    <string name="overlay_button_style_square">Квадрат</string>
+    <string name="overlay_button_style_glyph">Значок</string>
     <string name="overlay_game_admin">Игра запущена от имени администратора</string>
     <string name="canvas_zoom">Масштаб, %</string>
+    <string name="overlay_options_enabled">Включить оверлей</string>
+    <string name="overlay_options_enabled_description">Окна поверх игры: кнопка и меню оверлея, трекер комбо, пинг, FPS, уведомления о скриншотах. Выключенный оверлей не рисуется и не следит за игрой: не читает экран, не мерит пинг и FPS.</string>
+    <string name="overlay_options_reset">Сбросить оверлей</string>
+    <string name="overlay_options_reset_tooltip">Вернуть все окна оверлея и его кнопку на места по умолчанию</string>
+    <string name="overlay_options_button_scale">Размер кнопки: %1$d %</string>
+    <string name="overlay_options_button_style">Вид кнопки</string>
 </resources>

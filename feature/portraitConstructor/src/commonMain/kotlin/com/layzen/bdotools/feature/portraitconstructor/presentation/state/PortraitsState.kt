@@ -12,6 +12,10 @@ data class PortraitsState(
     val portraits: List<PortraitItem> = emptyList(),
     /** Аккаунт, чьи портреты на странице; `null`, если аккаунт не определён (тогда заметки игры недоступны). */
     val accountId: String? = null,
+    /** Имена персонажей из кэша клиента (только настольная версия); персонажа без имени нет. */
+    val names: Map<String, String> = emptyMap(),
+    /** Запущена ли игра (проверяется, когда открывают меню порядка); `null` — платформа не знает (сайт). */
+    val gameRunning: Boolean? = null,
     /** Идёт чтение портретов; `null`, когда все прочитаны. */
     val loading: LoadProgress? = null,
     val decorations: Map<String, PortraitDecoration> = emptyMap(),

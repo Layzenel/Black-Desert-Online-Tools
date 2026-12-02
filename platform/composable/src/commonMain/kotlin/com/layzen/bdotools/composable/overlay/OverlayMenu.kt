@@ -5,14 +5,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import com.layzen.bdotools.composable.resources.Res
-import com.layzen.bdotools.composable.resources.overlay_app_icon
-import com.layzen.bdotools.composable.resources.overlay_app_icon_admin
 import com.layzen.bdotools.composable.resources.overlay_game_admin
 import com.layzen.bdotools.uikit.components.onSecondaryClick
 import org.jetbrains.compose.resources.painterResource
@@ -28,10 +28,12 @@ private const val INACTIVE_ALPHA = 0.4f
  */
 @Composable
 internal fun OverlayMenuButton(open: Boolean, onOpenChange: (Boolean) -> Unit, dragModifier: Modifier, gameElevated: Boolean) {
+    val style by OverlayOptions.buttonStyle.collectAsState()
+    val scale by OverlayOptions.buttonScale.collectAsState()
     Image(
-        painterResource(if (gameElevated) Res.drawable.overlay_app_icon_admin else Res.drawable.overlay_app_icon),
+        painterResource(if (gameElevated) style.adminIcon else style.icon),
         if (gameElevated) stringResource(Res.string.overlay_game_admin) else null,
-        Modifier.size(OverlayDimens.menuButton).pointerHoverIcon(PointerIcon.Hand)
+        Modifier.size(menuButtonSize(scale)).pointerHoverIcon(PointerIcon.Hand)
             .alpha(if (OverlayActive.value) 1f else INACTIVE_ALPHA)
             // ПКМ включает и выключает оверлей; раньше перетаскивания и клика, чтобы они его не получили
             .onSecondaryClick { OverlayActive.value = !OverlayActive.value }

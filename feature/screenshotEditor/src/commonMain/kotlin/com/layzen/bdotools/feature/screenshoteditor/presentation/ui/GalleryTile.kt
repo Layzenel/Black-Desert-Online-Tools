@@ -14,6 +14,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import com.layzen.bdotools.feature.screenshoteditor.domain.file.ScreenshotEntry
 import com.layzen.bdotools.feature.screenshoteditor.resources.Res
+import com.layzen.bdotools.feature.screenshoteditor.resources.menu_delete
+import com.layzen.bdotools.feature.screenshoteditor.resources.menu_edit
+import com.layzen.bdotools.feature.screenshoteditor.resources.menu_folder
 import com.layzen.bdotools.feature.screenshoteditor.resources.screenshots_alert_edit
 import com.layzen.bdotools.feature.screenshoteditor.resources.screenshots_gallery_reveal
 import com.layzen.bdotools.feature.screenshoteditor.resources.screenshots_gallery_trash
@@ -22,6 +25,7 @@ import com.layzen.bdotools.uikit.components.HoverActionsBox
 import com.layzen.bdotools.uikit.components.Skeleton
 import com.layzen.bdotools.uikit.components.Tile
 import com.layzen.bdotools.uikit.theme.AppTheme
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Пропорции миниатюры — как у экрана игры. */
@@ -44,10 +48,10 @@ internal fun GalleryTile(
     LaunchedEffect(entry.id) { onLoad() }
     HoverActionsBox(
         actions = {
-            ActionMenuItem(stringResource(Res.string.screenshots_alert_edit), onOpen)
+            ActionMenuItem(stringResource(Res.string.screenshots_alert_edit), onOpen, icon = painterResource(Res.drawable.menu_edit))
             if (canManageFiles) {
-                ActionMenuItem(stringResource(Res.string.screenshots_gallery_reveal), onReveal)
-                ActionMenuItem(stringResource(Res.string.screenshots_gallery_trash), onTrash)
+                ActionMenuItem(stringResource(Res.string.screenshots_gallery_reveal), onReveal, icon = painterResource(Res.drawable.menu_folder))
+                ActionMenuItem(stringResource(Res.string.screenshots_gallery_trash), onTrash, icon = painterResource(Res.drawable.menu_delete))
             }
         },
     ) {
