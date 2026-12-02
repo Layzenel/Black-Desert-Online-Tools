@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.portraitconstructor.domain.portrait
 
+import com.layzen.bdotools.core.portrait.PortraitTexture
+
 /**
  * Сетка портретов как в окне выбора персонажа: [count] ячеек, не больше [maxColumns] в ряду.
  * Координаты — в пикселях текстуры, начиная с левого верхнего угла первой ячейки.

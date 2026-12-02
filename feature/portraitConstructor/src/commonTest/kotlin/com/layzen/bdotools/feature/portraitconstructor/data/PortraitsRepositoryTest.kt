@@ -2,9 +2,9 @@ package com.layzen.bdotools.feature.portraitconstructor.data
 
 import com.layzen.bdotools.core.account.GameAccount
 import com.layzen.bdotools.core.game.LifeSkill
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.PortraitDecoration
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.SlotIcon
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.encodeDecoration
+import com.layzen.bdotools.core.portrait.PortraitDecoration
+import com.layzen.bdotools.core.portrait.SlotIcon
+import com.layzen.bdotools.core.portrait.encodeDecoration
 import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitWrite
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

@@ -1,5 +1,7 @@
 package com.layzen.bdotools.core.account
 
+import com.layzen.bdotools.core.portrait.PortraitDecoration
+import com.layzen.bdotools.core.portrait.decodeDecoration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,6 +43,25 @@ class GameAccounts(private val files: AccountFiles, private val choice: AccountC
 
     /** Портрет персонажа из `FaceTexture` для окна выбора аккаунта; `null`, если файла нет. */
     suspend fun readPortrait(characterId: String): ByteArray? = files.readPortrait(characterId)
+
+    /**
+     * Украшения портретов аккаунта [accountId] из «Конструктора портретов»: `CharacterNo` → [PortraitDecoration].
+     * Нет файлов или их не прочитать — пусто: без украшения портрет рисуется как есть.
+     */
+    suspend fun readPortraitDecorations(accountId: String): Map<String, PortraitDecoration> = try {
+        files.readPortraitDecorations(accountId).mapValues { (_, text) -> decodeDecoration(text) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyMap()
+    }
+
+    /**
+     * Портрет персонажа [characterId] без украшений, как его видит «Конструктор портретов»: его чистая основа, а если её
+     * нет — файл из `FaceTexture`. Вместе с [readPortraitDecorations] даёт текущий портрет конструктора.
+     */
+    suspend fun readCleanPortrait(accountId: String, characterId: String): ByteArray? =
+        files.readCleanPortrait(accountId, characterId) ?: files.readPortrait(characterId)
 
     /**
      * Подписи персонажей аккаунта [accountId] из «Конструктора портретов»: `CharacterNo` → [CharacterLabel].

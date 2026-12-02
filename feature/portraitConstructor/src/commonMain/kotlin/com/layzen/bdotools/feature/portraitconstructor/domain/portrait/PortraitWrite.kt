@@ -1,6 +1,6 @@
 package com.layzen.bdotools.feature.portraitconstructor.domain.portrait
 
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.PortraitDecoration
+import com.layzen.bdotools.core.portrait.PortraitDecoration
 
 /**
  * Что записать для одного персонажа.

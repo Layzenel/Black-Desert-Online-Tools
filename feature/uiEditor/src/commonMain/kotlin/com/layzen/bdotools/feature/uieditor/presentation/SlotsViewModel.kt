@@ -1,5 +1,6 @@
 package com.layzen.bdotools.feature.uieditor.presentation
 
+import com.layzen.bdotools.composable.portrait.PortraitDecoratorSlot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.layzen.bdotools.core.account.GameAccounts
@@ -39,7 +40,8 @@ class SlotsViewModel(
     private val editor = EditorController(context)
     private val chats = ChatsController(context)
     private val presets = PresetsController(context, userPresets)
-    private val skills = SkillsController(context, skillsInteractor, accounts)
+    private val portraitDecorator = PortraitDecoratorSlot()
+    private val skills = SkillsController(context, skillsInteractor, accounts, portraitDecorator)
     private val skillEdit = SkillEditController(context, skills)
     private val files = LayoutFilesController(context, layoutFiles, skills)
     private val game = GameController(context, gameSettings, userPresets, accounts, skills)
@@ -65,6 +67,7 @@ class SlotsViewModel(
             SlotsEvent.RequestPermission -> grantAccess { gameSettings.requestPermission() }
             SlotsEvent.Reload -> game.reload()
             SlotsEvent.Shown -> skills.refreshLabels()
+            is SlotsEvent.DecoratorChanged -> portraitDecorator.use(event.decorator)
             is SlotsEvent.SelectGamePreset -> game.selectGamePreset(event.preset)
 
             is SlotsEvent.Select -> editor.select(event.id, event.additive)

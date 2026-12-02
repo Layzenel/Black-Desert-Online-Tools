@@ -10,7 +10,8 @@ internal const val ACCOUNT_SEPARATOR = "\n<!--bdo-split-->\n"
  * - `face(имя)` → портрет из `FaceTexture` в base64 или пустая строка, если файла нет;
  * - `decorations(аккаунт)` → файлы украшений «Конструктора портретов»
  *   (`BDO Tools\portraitConstructor\<аккаунт>\Current portraits\*.txt`): записи «номер персонажа\nтекст»
- *   через [ACCOUNT_SEPARATOR]; папки нет — пустая строка.
+ *   через [ACCOUNT_SEPARATOR]; папки нет — пустая строка;
+ * - `cleanFace(аккаунт, имя)` → чистая основа портрета оттуда же в base64 или пустая строка, если файла нет.
  */
 internal const val ACCOUNTS_BRIDGE_SOURCE = """({ savedRoot, child, toBase64 }) => {
     const SPLIT = '\n<!--bdo-split-->\n';
@@ -39,6 +40,15 @@ internal const val ACCOUNTS_BRIDGE_SOURCE = """({ savedRoot, child, toBase64 }) 
             try {
                 const faces = await child(await savedRoot(), 'FaceTexture');
                 return 'OK:' + await toBase64(await (await faces.getFileHandle(name)).getFile());
+            } catch (e) {
+                return 'OK:';
+            }
+        },
+        async cleanFace(account, name) {
+            try {
+                let folder = await savedRoot();
+                for (const part of ['BDO Tools', 'portraitConstructor', account, 'Current portraits']) folder = await child(folder, part);
+                return 'OK:' + await toBase64(await (await folder.getFileHandle(name)).getFile());
             } catch (e) {
                 return 'OK:';
             }

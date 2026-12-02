@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
-import com.layzen.bdotools.feature.portraitconstructor.presentation.render.PortraitDecorator
+import com.layzen.bdotools.composable.portrait.PortraitDecorator
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.DecorationDialogState
 import com.layzen.bdotools.feature.portraitconstructor.presentation.ui.PortraitsDimens
 import com.layzen.bdotools.feature.portraitconstructor.resources.Res

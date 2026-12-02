@@ -19,7 +19,7 @@ import com.layzen.bdotools.core.skill.domain.SkillCatalog
  * @property catalog справочник навыков; `null`, пока не скачан или если сеть недоступна
  * @property catalogFailed справочник не скачался: навыки видны номерами, без названий и иконок
  * @property icons иконки по пути [Skill.icon]; иконки, которые ещё грузятся или не скачались, здесь нет
- * @property portraits уменьшенные портреты из `FaceTexture` по `CharacterNo`; у персонажа без портрета — нет
+ * @property portraits уменьшенные портреты по `CharacterNo`, как в «Конструкторе портретов» (основа с надписью и значком); у персонажа без портрета — нет
  * @property details подробности навыков для тултипа по `SkillNo`; скачиваются, когда тултип нужен
  * @property detailsFailed навыки, подробности которых не скачались
  * @property labels подписи персонажей из «Конструктора портретов» по `CharacterNo`: подпись и класс со значка

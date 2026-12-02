@@ -1,8 +1,8 @@
 package com.layzen.bdotools.feature.portraitconstructor.presentation.state
 
 import androidx.compose.ui.graphics.ImageBitmap
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.DecorationStyle
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.PortraitDecoration
+import com.layzen.bdotools.core.portrait.DecorationStyle
+import com.layzen.bdotools.core.portrait.PortraitDecoration
 
 /**
  * Окно «Цвет заметок, значков и затенения» всех портретов: выбранные цвета и затенение [style].

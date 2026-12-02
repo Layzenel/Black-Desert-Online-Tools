@@ -3,7 +3,7 @@ package com.layzen.bdotools.feature.portraitconstructor.presentation.state
 import androidx.compose.ui.graphics.ImageBitmap
 import com.layzen.bdotools.core.folder.FolderAccess
 import com.layzen.bdotools.feature.portraitconstructor.domain.backup.BackupInfo
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.PortraitDecoration
+import com.layzen.bdotools.core.portrait.PortraitDecoration
 
 /** Всё, что показывает страница портретов: доступ к папке, портреты, открытые окна и ожидание. */
 data class PortraitsState(
@@ -14,6 +14,8 @@ data class PortraitsState(
     val accountId: String? = null,
     /** Имена персонажей из кэша клиента (только настольная версия); персонажа без имени нет. */
     val names: Map<String, String> = emptyMap(),
+    /** Показывать ли имена [names] под портретами сетки. */
+    val namesShown: Boolean = false,
     /** Запущена ли игра (проверяется, когда открывают меню порядка); `null` — платформа не знает (сайт). */
     val gameRunning: Boolean? = null,
     /** Идёт чтение портретов; `null`, когда все прочитаны. */

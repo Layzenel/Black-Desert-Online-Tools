@@ -14,6 +14,7 @@ class GameAccountsTest {
         override suspend fun accountFiles() = list
         override suspend fun readPortrait(characterId: String): ByteArray? = null
         override suspend fun readPortraitDecorations(accountId: String): Map<String, String> = emptyMap()
+        override suspend fun readCleanPortrait(accountId: String, characterId: String): ByteArray? = null
     }
 
     private val choice = object : AccountChoice {

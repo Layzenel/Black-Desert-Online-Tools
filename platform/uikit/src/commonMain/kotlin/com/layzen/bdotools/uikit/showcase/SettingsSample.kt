@@ -6,6 +6,8 @@ import com.layzen.bdotools.uikit.components.HoverMenuBox
 import com.layzen.bdotools.uikit.components.ListGroupHeader
 import com.layzen.bdotools.uikit.resources.showcase_hover_menu
 import com.layzen.bdotools.uikit.resources.showcase_hover_menu_tooltip
+import com.layzen.bdotools.uikit.resources.showcase_field_rename
+import com.layzen.bdotools.uikit.resources.showcase_field_rename_done
 import com.layzen.bdotools.uikit.components.DragHandle
 import com.layzen.bdotools.uikit.components.MenuItem
 import com.layzen.bdotools.uikit.components.rememberReorderState
@@ -201,9 +203,9 @@ private fun TabsAndOrderSample() {
         ActionButton(ActionButtonState.Neutral(stringResource(Res.string.showcase_hover_menu), onClick = {}, tooltip = stringResource(Res.string.showcase_hover_menu_tooltip)))
     }
     ListGroupHeader(stringResource(tab), open = true)
-    // поле-список с вводом: название правится в поле, треугольник открывает варианты
+    // поле-список с названием: карандаш делает его полем ввода, галка применяет
     var name by remember { mutableStateOf("") }
-    DropdownSelect(null, tabs, {}, { stringResource(it) }, Modifier.fillMaxWidth(), editText = name, onEditTextChange = { name = it }, editPlaceholder = stringResource(tab))
+    DropdownSelect(null, tabs, {}, { stringResource(it) }, Modifier.fillMaxWidth(), editText = name, onEditTextCommit = { name = it }, editPlaceholder = stringResource(tab), editTooltip = stringResource(Res.string.showcase_field_rename), editDoneTooltip = stringResource(Res.string.showcase_field_rename_done))
     var items by remember { mutableStateOf(listOf(Res.string.showcase_menu_recent, Res.string.showcase_menu_game_info, Res.string.showcase_menu_character)) }
     val reorder = rememberReorderState { from, to -> items = items.toMutableList().apply { add(to, removeAt(from)) } }
     Column(Modifier.fillMaxWidth()) {

@@ -30,6 +30,9 @@ internal class BrowserAccountFiles : AccountFiles {
             .split(ACCOUNT_SEPARATOR)
             .filter { '\n' in it }
             .associate { it.substringBefore('\n') to it.substringAfter('\n') }
+
+    override suspend fun readCleanPortrait(accountId: String, characterId: String): ByteArray? =
+        bridge.call("cleanFace", accountId, "$characterId.bmp").takeIf { it.isNotEmpty() }?.let { Base64.decode(it) }
 }
 
 internal actual fun createAccountFiles(): AccountFiles = BrowserAccountFiles()

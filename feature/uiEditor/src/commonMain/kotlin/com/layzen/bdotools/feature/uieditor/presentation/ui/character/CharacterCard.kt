@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.feature.uieditor.domain.skill.CharacterSkills
@@ -38,7 +39,7 @@ internal fun CharacterCard(skills: SkillsState, character: CharacterSkills) {
     // ширина — по портрету: текст под ним переносится в его ширину
     Column(Modifier.width(SlotsDimens.cardPortraitWidth), verticalArrangement = Arrangement.spacedBy(dimens.spaceXs)) {
         Box(Modifier.size(SlotsDimens.cardPortraitWidth, SlotsDimens.cardPortraitHeight).background(colors.backgroundInput)) {
-            skills.portraits[character.characterNo]?.let { Image(it, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
+            skills.portraits[character.characterNo]?.let { Image(it, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium) }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.spaceXs)) {
             CharacterClassIcon(classKey, colors.textBeige)

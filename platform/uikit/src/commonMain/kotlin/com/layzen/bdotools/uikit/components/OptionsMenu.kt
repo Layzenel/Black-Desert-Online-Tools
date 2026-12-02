@@ -19,6 +19,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.runtime.LaunchedEffect
 import com.layzen.bdotools.uikit.theme.AppTheme
 
 /**
@@ -36,7 +39,7 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * [groupHeader] (первый вариант группы, раскрыта ли она) — содержимое строки-заголовка, например [ListGroupHeader] с классом
  * персонажа. Группы свёрнуты, пока их не раскроют кликом по заголовку; во время поиска раскрыты все. С [onMoveGroup]
  * группы целиком переставляются за ⠿ у заголовка (номера групп — в порядке списка). [hoverCard] — карточка варианта (`null` — нет)
- * справа от списка при наведении на пункт.
+ * справа от списка, вровень с его верхом: наведение на другой пункт меняет её содержимое, а не место.
  */
 @Composable
 fun <T> OptionsMenu(
@@ -81,6 +84,8 @@ fun <T> OptionsMenu(
     val reorder = rememberReorderState { from, to -> onMove?.invoke(options.indexOf(visible[from]), options.indexOf(visible[to])) }
     val movable = onMove != null && text.isEmpty()
     val dimens = AppTheme.dimens
+    // номер в [options] пункта, над которым курсор был последним: карточка стоит на месте и меняет содержимое
+    var hoveredIndex by remember(expanded) { mutableStateOf(-1) }
     // Конец пункта — так, чтобы середина элемента справа совпала с серединой стрелки поля
     val trailingPadding = PaddingValues(
         start = MenuDefaults.DropdownMenuItemContentPadding.calculateStartPadding(LayoutDirection.Ltr),
@@ -92,6 +97,7 @@ fun <T> OptionsMenu(
         modifier = modifier.heightIn(max = AppTheme.dimens.optionsMenuMaxHeight).verticalScrollbar(scroll),
         scrollState = scroll,
     ) {
+        options.getOrNull(hoveredIndex)?.let { hoverCard?.invoke(it) }?.let { card -> MenuHoverCard(card, scroll.value) }
         if (query == null && searchPlaceholder != null) {
             MenuSearchLine(ownQuery, searchPlaceholder, Modifier.fillMaxWidth(), onClear = { ownQuery = "" })
         }
@@ -115,38 +121,38 @@ fun <T> OptionsMenu(
             if (index < 0) return@forEachIndexed
             // без иконки ⠿ стоит прямо перед названием: в слоте иконки он отстоял бы от него далеко; пункты группы — с отступом
             val handleInText = movable && icon == null
-            val row = @Composable {
-                MenuOption(
-                    text = {
-                        Row(
-                            if (groupOf != null) Modifier.padding(start = dimens.spaceL) else Modifier,
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(dimens.spaceS),
-                        ) {
-                            if (handleInText) DragHandle(reorder, index)
-                            MenuOptionText(label(option), highlighted = option == selected)
-                        }
-                    },
-                    modifier = if (movable) Modifier.reorderItem(reorder, index) else Modifier,
-                    leadingIcon = when {
-                        handleInText -> null
-                        movable -> { { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.spaceS)) { DragHandle(reorder, index); icon?.invoke(option) } } }
-                        else -> icon?.let { { it(option) } }
-                    },
-                    trailingIcon = trailing?.let {
-                        { Box(Modifier.width(dimens.menuTrailingWidth), contentAlignment = Alignment.Center) { it(option) } }
-                    },
-                    contentPadding = if (trailing == null) MenuDefaults.DropdownMenuItemContentPadding else trailingPadding,
-                    onClick = {
-                        onDismissRequest()
-                        onSelect(option)
-                    },
-                )
+            val interaction = remember { MutableInteractionSource() }
+            if (hoverCard != null) {
+                val rowHovered by interaction.collectIsHoveredAsState()
+                LaunchedEffect(rowHovered) { if (rowHovered) hoveredIndex = options.indexOf(option) }
             }
-            // карточка варианта справа от списка, пока курсор над пунктом
-            // у варианта без карточки (`null`) — ни подсказки, ни пустой рамки
-            val card = hoverCard?.invoke(option)
-            if (card != null) HoverTooltip(tooltip = card, modifier = Modifier.fillMaxWidth(), beside = true) { row() } else row()
+            MenuOption(
+                text = {
+                    Row(
+                        if (groupOf != null) Modifier.padding(start = dimens.spaceL) else Modifier,
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(dimens.spaceS),
+                    ) {
+                        if (handleInText) DragHandle(reorder, index)
+                        MenuOptionText(label(option), highlighted = option == selected)
+                    }
+                },
+                modifier = if (movable) Modifier.reorderItem(reorder, index) else Modifier,
+                leadingIcon = when {
+                    handleInText -> null
+                    movable -> { { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.spaceS)) { DragHandle(reorder, index); icon?.invoke(option) } } }
+                    else -> icon?.let { { it(option) } }
+                },
+                trailingIcon = trailing?.let {
+                    { Box(Modifier.width(dimens.menuTrailingWidth), contentAlignment = Alignment.Center) { it(option) } }
+                },
+                contentPadding = if (trailing == null) MenuDefaults.DropdownMenuItemContentPadding else trailingPadding,
+                onClick = {
+                    onDismissRequest()
+                    onSelect(option)
+                },
+                interactionSource = interaction,
+            )
         }
     }
 }

@@ -17,6 +17,12 @@ interface AccountFiles {
      * Папки нет — пусто.
      */
     suspend fun readPortraitDecorations(accountId: String): Map<String, String>
+
+    /**
+     * Чистая основа портрета (без надписи и значка) из «Конструктора портретов»
+     * (`BDO ToolsportraitConstructor<accountId>Current portraits<characterId>.bmp`) или `null`, если её нет.
+     */
+    suspend fun readCleanPortrait(accountId: String, characterId: String): ByteArray?
 }
 
 /** Реализация [AccountFiles] текущей платформы. */

@@ -1,4 +1,4 @@
-package com.layzen.bdotools.feature.portraitconstructor.presentation.render
+package com.layzen.bdotools.composable.portrait
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,13 +26,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.DecorationStyle
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.PortraitDecoration
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.PortraitOverlayLayout as Layout
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.SlotIcon
-import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitTexture
-import com.layzen.bdotools.feature.portraitconstructor.presentation.allSlotIcons
-import com.layzen.bdotools.feature.portraitconstructor.presentation.drawable
+import com.layzen.bdotools.core.portrait.DecorationStyle
+import com.layzen.bdotools.core.portrait.PortraitDecoration
+import com.layzen.bdotools.core.portrait.PortraitOverlayLayout as Layout
+import com.layzen.bdotools.core.portrait.SlotIcon
+import com.layzen.bdotools.core.portrait.PortraitTexture
 import com.layzen.bdotools.uikit.theme.AppColors
 import com.layzen.bdotools.uikit.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource

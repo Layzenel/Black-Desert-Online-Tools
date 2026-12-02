@@ -6,8 +6,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.DecorationPalette
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.DecorationStyle
-import com.layzen.bdotools.feature.portraitconstructor.presentation.render.PortraitDecorator
+import com.layzen.bdotools.core.portrait.DecorationStyle
+import com.layzen.bdotools.composable.portrait.PortraitDecorator
 import com.layzen.bdotools.feature.portraitconstructor.resources.Res
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_badge_color
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_caption_color

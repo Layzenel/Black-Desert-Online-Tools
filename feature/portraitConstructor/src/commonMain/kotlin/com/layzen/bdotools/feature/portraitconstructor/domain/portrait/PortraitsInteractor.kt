@@ -2,7 +2,7 @@ package com.layzen.bdotools.feature.portraitconstructor.domain.portrait
 
 import com.layzen.bdotools.core.account.GameAccount
 import com.layzen.bdotools.core.folder.FolderAccess
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.PortraitDecoration
+import com.layzen.bdotools.core.portrait.PortraitDecoration
 
 /**
  * Сценарии страницы портретов: доступ к папке игры, чтение портретов выбранного аккаунта, новое изображение

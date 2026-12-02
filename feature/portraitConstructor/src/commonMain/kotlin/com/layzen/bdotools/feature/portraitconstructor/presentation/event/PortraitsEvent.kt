@@ -1,8 +1,8 @@
 package com.layzen.bdotools.feature.portraitconstructor.presentation.event
 
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.DecorationStyle
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.SlotIcon
-import com.layzen.bdotools.feature.portraitconstructor.presentation.render.PortraitDecorator
+import com.layzen.bdotools.core.portrait.DecorationStyle
+import com.layzen.bdotools.core.portrait.SlotIcon
+import com.layzen.bdotools.composable.portrait.PortraitDecorator
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderMode
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReplaceTarget
 
@@ -47,6 +47,8 @@ sealed interface PortraitsEvent {
 
     // Цвет заметок и значков всех портретов
     data object OpenDecorationColors : PortraitsEvent
+    /** Показать или спрятать имена персонажей под портретами. */
+    data object ToggleNames : PortraitsEvent
     data class AllStyleChanged(val style: DecorationStyle) : PortraitsEvent
     data object CloseDecorationColors : PortraitsEvent
     data object ApplyDecorationColors : PortraitsEvent

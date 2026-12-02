@@ -1,8 +1,8 @@
-package com.layzen.bdotools.feature.portraitconstructor.domain.decoration
+package com.layzen.bdotools.core.portrait
 
 import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.core.game.LifeSkill
-import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitTexture
+import com.layzen.bdotools.core.portrait.PortraitTexture
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

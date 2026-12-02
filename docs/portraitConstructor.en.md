@@ -18,7 +18,7 @@ Your own images instead of the portraits in the character selection window.
 - A memo on the portrait — up to 24 characters.
 - A character class badge or a functional badge (world boss, professions). The badge list has search at the top —
   just start typing; left click sets the badge, right click sets the badge and puts its name in the memo.
-- In the Windows app the "Memo and badges" window shows the character name under the portrait (from the client cache in the game install folder); the button next to it puts the name into the memo.
+- In the Windows app character names are known (from the client cache in the game install folder): the "Character names under portraits" button above the grid shows them under the portraits, and the "Memo and badges" window shows the name under the portrait; the pencil next to it puts the name into the memo.
 - Icon, memo and shade colors — for one portrait in its "Memo and badges" window, for all at once with the "Memo, badge and shade colors of all portraits" icon next to the title.
 
   ![Memo and badges](screenshots/portraitConstructor-decoration.en.png)

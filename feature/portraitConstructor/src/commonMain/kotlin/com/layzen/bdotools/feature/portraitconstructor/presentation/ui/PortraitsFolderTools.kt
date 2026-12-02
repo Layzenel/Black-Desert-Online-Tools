@@ -8,7 +8,9 @@ import com.layzen.bdotools.feature.portraitconstructor.presentation.state.Portra
 import com.layzen.bdotools.feature.portraitconstructor.resources.Res
 import com.layzen.bdotools.feature.portraitconstructor.resources.menu_color
 import com.layzen.bdotools.feature.portraitconstructor.resources.menu_folder
+import com.layzen.bdotools.feature.portraitconstructor.resources.menu_names
 import com.layzen.bdotools.feature.portraitconstructor.resources.menu_reload
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_names_hint
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_colors_hint
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_folder_change_hint
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reload_hint
@@ -18,13 +20,22 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Значки справа от заголовка страницы: «Цвет заметок и значков всех портретов», «Сменить папку» и «Обновить» — нужны
+ * Значки справа от заголовка страницы: «Имена персонажей» (только если имена известны — настольная версия), «Цвет заметок
+ * и значков всех портретов», «Сменить папку» и «Обновить» — нужны
  * реже действий внизу и места в их строке не занимают.
  */
 @Composable
 internal fun PortraitsFolderTools(state: PortraitsState, onEvent: (PortraitsEvent) -> Unit) {
     val idle = state.loading == null
     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceXs)) {
+        if (state.names.isNotEmpty()) {
+            ToolbarButton(
+                painterResource(Res.drawable.menu_names),
+                stringResource(Res.string.portraits_names_hint),
+                onClick = { onEvent(PortraitsEvent.ToggleNames) },
+                selected = state.namesShown,
+            )
+        }
         ToolbarButton(
             painterResource(Res.drawable.menu_color),
             stringResource(Res.string.portraits_colors_hint),

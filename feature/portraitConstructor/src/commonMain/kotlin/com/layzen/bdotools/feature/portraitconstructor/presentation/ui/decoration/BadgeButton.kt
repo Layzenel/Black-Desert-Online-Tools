@@ -11,11 +11,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.BadgeGroup
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.SlotIcon
-import com.layzen.bdotools.feature.portraitconstructor.presentation.allSlotIcons
+import com.layzen.bdotools.core.portrait.BadgeGroup
+import com.layzen.bdotools.core.portrait.SlotIcon
+import com.layzen.bdotools.composable.portrait.allSlotIcons
 import com.layzen.bdotools.feature.portraitconstructor.presentation.label
-import com.layzen.bdotools.feature.portraitconstructor.presentation.drawable
+import com.layzen.bdotools.composable.portrait.drawable
 import com.layzen.bdotools.feature.portraitconstructor.presentation.label
 import com.layzen.bdotools.feature.portraitconstructor.resources.Res
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_badge_add

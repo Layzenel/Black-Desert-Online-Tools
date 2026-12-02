@@ -20,6 +20,8 @@
     <string name="combo_new_tooltip">Начать новое пустое комбо выбранного класса</string>
     <string name="combo_untitled">Без названия</string>
     <string name="combo_name_placeholder">Название комбо</string>
+    <string name="combo_rename_tooltip">Изменить название комбо</string>
+    <string name="combo_rename_done_tooltip">Применить и сохранить название</string>
     <string name="combo_stance_succession">Наследие</string>
     <string name="combo_stance_awakening">Пробуждение</string>
     <string name="combo_stance_sacramentum">Сакраментум</string>

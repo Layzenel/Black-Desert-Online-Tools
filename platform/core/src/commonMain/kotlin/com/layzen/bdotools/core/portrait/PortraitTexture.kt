@@ -1,4 +1,4 @@
-package com.layzen.bdotools.feature.portraitconstructor.domain.portrait
+package com.layzen.bdotools.core.portrait
 
 /**
  * Размеры портрета в игре.

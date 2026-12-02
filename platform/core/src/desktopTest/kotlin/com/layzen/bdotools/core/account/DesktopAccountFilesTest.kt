@@ -62,4 +62,15 @@ class DesktopAccountFilesTest {
         assertEquals(mapOf("101" to "caption=Рыбак\nbadge=fishing\n"), files.readPortraitDecorations("3537922"))
         assertTrue(files.readPortraitDecorations("777").isEmpty())
     }
+
+    @Test
+    fun readsCleanPortraitOfAccountOrNull() = runTest {
+        val current = game / "BDO Tools" / "portraitConstructor" / "3537922" / "Current portraits"
+        current.createDirectories()
+        (current / "101.bmp").writeBytes(byteArrayOf(2))
+
+        assertContentEquals(byteArrayOf(2), files.readCleanPortrait("3537922", "101"))
+        assertNull(files.readCleanPortrait("3537922", "102"))
+        assertNull(files.readCleanPortrait("777", "101"))
+    }
 }

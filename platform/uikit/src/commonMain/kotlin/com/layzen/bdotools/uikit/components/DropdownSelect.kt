@@ -25,6 +25,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -34,7 +42,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import com.layzen.bdotools.uikit.resources.Res
+import com.layzen.bdotools.uikit.resources.field_done
+import com.layzen.bdotools.uikit.resources.field_edit
 import com.layzen.bdotools.uikit.theme.AppTheme
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Выпадающий список: тёмное поле со значением по центру и треугольником справа. Повторный клик по полю закрывает список.
@@ -45,8 +57,10 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * [searchPlaceholder] — строка поиска наверху списка, как у [OptionsMenu]. [query] и [onQueryChange] — набор с клавиатуры,
  * пока список открыт, уходит в своё поле поиска над списком ([OptionsMenu]). [onMove] — пункты переставляются мышью.
  * [groupOf], [groupHeader] и [onMoveGroup] — сворачиваемые и перетаскиваемые группы, как у [OptionsMenu].
- * С [onEditTextChange] поле — ввод текста [editText] (название открытого варианта, пустое — с подсказкой
- * [editPlaceholder]): клик по тексту ставит курсор, список открывает только треугольник справа.
+ * С [onEditTextCommit] в поле — название открытого варианта [editText] (пустое — подсказка [editPlaceholder]) и слева
+ * карандаш ([editTooltip]): он делает название полем ввода с курсором и сменяется галкой ([editDoneTooltip]), галка или
+ * Enter отдают набранное в [onEditTextCommit]. Пока название правят, список открывает только треугольник; в остальное
+ * время всё поле — как треугольник.
  */
 @Composable
 fun <T> DropdownSelect(
@@ -67,8 +81,10 @@ fun <T> DropdownSelect(
     groupHeader: @Composable (first: T, open: Boolean) -> Unit = { _, _ -> },
     onMoveGroup: ((from: Int, to: Int) -> Unit)? = null,
     editText: String = "",
-    onEditTextChange: ((String) -> Unit)? = null,
+    onEditTextCommit: ((String) -> Unit)? = null,
     editPlaceholder: String = "",
+    editTooltip: String = "",
+    editDoneTooltip: String = "",
     hoverCard: ((T) -> (@Composable () -> Unit)?)? = null,
 ) {
     val colors = AppTheme.colors
@@ -78,7 +94,11 @@ fun <T> DropdownSelect(
     val anchorHovered by interaction.collectIsHoveredAsState()
     var anchorWidth by remember { mutableStateOf(Dp.Unspecified) }
     val density = LocalDensity.current
-    val editable = onEditTextChange != null
+    var editing by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf("") }
+    // открыли другой вариант или название применилось — правка закончена
+    LaunchedEffect(editText) { editing = false }
+    val commit = { onEditTextCommit?.invoke(draft.trim()); editing = false }
     Box(modifier) {
         val card = selected?.let { hoverCard?.invoke(it) }
         HoverTooltip(
@@ -92,7 +112,7 @@ fun <T> DropdownSelect(
                     .fillMaxWidth()
                     .onSizeChanged { anchorWidth = with(density) { it.width.toDp() } }
                     .heightIn(min = minHeight)
-                    .then(if (editable) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).clickable(interaction, null, role = Role.DropdownList) { expanded = !expanded })
+                    .then(if (editing) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).clickable(interaction, null, role = Role.DropdownList) { expanded = !expanded })
                     .background(colors.backgroundItem)
                     .border(dimens.borderWidth, colors.border)
                     .padding(horizontal = dimens.spaceM),
@@ -102,13 +122,23 @@ fun <T> DropdownSelect(
                     icon(selected)
                     Spacer(Modifier.width(dimens.spaceS))
                 }
-                if (onEditTextChange != null) {
-                    FieldTextInput(editText, onEditTextChange, editPlaceholder, Modifier.weight(1f))
+                if (onEditTextCommit != null) {
+                    IconAction(
+                        painterResource(if (editing) Res.drawable.field_done else Res.drawable.field_edit),
+                        if (editing) editDoneTooltip else editTooltip,
+                        onClick = { if (editing) commit() else { draft = editText; editing = true } },
+                        highlighted = editing,
+                    )
+                    Spacer(Modifier.width(dimens.spaceS))
+                }
+                if (editing) {
+                    FieldTextInput(draft, { draft = it }, editPlaceholder, commit, Modifier.weight(1f))
                 } else {
+                    val name = if (onEditTextCommit != null) editText.ifEmpty { null } else fieldText ?: selected?.let { label(it) }.orEmpty()
                     Text(
-                        fieldText ?: selected?.let { label(it) }.orEmpty(),
+                        name ?: editPlaceholder,
                         style = AppTheme.typography.bodyBold,
-                        color = colors.textPrimary,
+                        color = if (name == null) colors.textMuted else colors.textPrimary,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -117,7 +147,7 @@ fun <T> DropdownSelect(
                 }
                 // Стандартный шрифт web-сборки не содержит символов вроде ▼, поэтому стрелка рисуется; в поле ввода список
                 // открывает только она
-                val arrowClick = if (editable) {
+                val arrowClick = if (editing) {
                     Modifier.pointerHoverIcon(PointerIcon.Hand).clickable(interaction, null, role = Role.DropdownList) { expanded = !expanded }
                         .padding(start = dimens.spaceS, top = dimens.spaceS, bottom = dimens.spaceS)
                 } else {
@@ -160,20 +190,28 @@ fun <T> DropdownSelect(
     }
 }
 
-/** Ввод текста в поле [DropdownSelect]: по центру, как значение списка; пустое — приглушённая подсказка [placeholder]. */
+/**
+ * Ввод текста в поле [DropdownSelect]: по центру, как значение списка; пустое — приглушённая подсказка [placeholder].
+ * Появляется с курсором в конце текста, Enter — [onDone].
+ */
 @Composable
-private fun FieldTextInput(text: String, onTextChange: (String) -> Unit, placeholder: String, modifier: Modifier) {
+private fun FieldTextInput(text: String, onTextChange: (String) -> Unit, placeholder: String, onDone: () -> Unit, modifier: Modifier) {
     val colors = AppTheme.colors
+    val focus = remember { FocusRequester() }
+    var value by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
+    LaunchedEffect(Unit) { focus.requestFocus() }
     BasicTextField(
-        value = text,
-        onValueChange = onTextChange,
+        value = value,
+        onValueChange = { value = it; onTextChange(it.text) },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
         textStyle = AppTheme.typography.bodyBold.copy(color = colors.textPrimary, textAlign = TextAlign.Center),
         cursorBrush = SolidColor(colors.accentGold),
-        modifier = modifier,
+        modifier = modifier.focusRequester(focus),
         decorationBox = { inner ->
             Box(contentAlignment = Alignment.Center) {
-                if (text.isEmpty()) Text(placeholder, style = AppTheme.typography.bodyBold, color = colors.textMuted, maxLines = 1)
+                if (value.text.isEmpty()) Text(placeholder, style = AppTheme.typography.bodyBold, color = colors.textMuted, maxLines = 1)
                 inner()
             }
         },

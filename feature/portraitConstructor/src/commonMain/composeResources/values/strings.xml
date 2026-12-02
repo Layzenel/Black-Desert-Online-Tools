@@ -91,6 +91,7 @@
     <string name="portraits_colors_title">Цвет заметок, значков и затенения</string>
     <string name="portraits_colors_description">Цвет заметок, значков и затенения под ними у всех портретов, где они есть. Сами заметки и значки не меняются, перед записью сохранится копия. Цвет одного портрета — в его окне «Заметка и значки».</string>
     <string name="portraits_colors_hint">Цвет заметок, значков и затенения всех портретов</string>
+    <string name="portraits_names_hint">Имена персонажей под портретами</string>
     <string name="portraits_decoration_hint">Нажмите на заметку, чтобы изменить её. «+» в центре ставит значок: класс персонажа или функциональный; клик по значку его заменяет.</string>
 
     <!-- Заметка -->
@@ -215,6 +216,7 @@
     <string name="portraits_reorder_background_tooltip">Менять местами фон портретов: заметки, значки и порядок персонажей остаются на месте.</string>
     <string name="portraits_reorder_game_running">Игра запущена: менять персонажей местами можно только при закрытой игре.</string>
     <string name="portraits_character_name_use">Использовать как заметку</string>
+    <string name="portraits_character_name_label">Имя персонажа в игре:</string>
     <string name="portraits_reorder_cancel_hint">Выйти из режима изменения порядка.</string>
     <string name="portraits_restore_hint">Вернуть портреты из резервных копий: они создаются перед каждой записью.</string>
     <string name="portraits_favorites_hint">Сохранить текущие портреты набором или применить сохранённый набор.</string>

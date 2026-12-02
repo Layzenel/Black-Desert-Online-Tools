@@ -1,8 +1,8 @@
 package com.layzen.bdotools.feature.portraitconstructor.domain.portrait
 
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.PortraitDecoration
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.decodeDecoration
-import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.encodeDecoration
+import com.layzen.bdotools.core.portrait.PortraitDecoration
+import com.layzen.bdotools.core.portrait.decodeDecoration
+import com.layzen.bdotools.core.portrait.encodeDecoration
 import com.layzen.bdotools.feature.portraitconstructor.domain.error.PortraitsError
 import com.layzen.bdotools.feature.portraitconstructor.domain.error.PortraitsException
 

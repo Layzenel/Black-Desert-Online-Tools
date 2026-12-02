@@ -81,8 +81,8 @@ internal object SlotsDimens {
     const val MAJOR_EVERY_FINE = 5
     const val MAJOR_EVERY_COARSE = 2
 
-    /** Высота уменьшенного портрета в памяти, px: вдвое больше показанного, чтобы был чётким на экранах с масштабом. */
-    const val PORTRAIT_THUMBNAIL_HEIGHT = 104
+    /** Высота уменьшенного портрета в памяти, px: вдвое больше карточки персонажа, чтобы был чётким на экранах с масштабом. */
+    const val PORTRAIT_THUMBNAIL_HEIGHT = 390
 
     /** Высота букв надписи под слотом — доля высоты её полосы. */
     const val MEMO_TEXT_SHARE = 0.85f

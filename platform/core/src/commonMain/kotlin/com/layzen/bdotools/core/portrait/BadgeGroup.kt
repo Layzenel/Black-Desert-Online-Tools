@@ -1,4 +1,4 @@
-package com.layzen.bdotools.feature.portraitconstructor.domain.decoration
+package com.layzen.bdotools.core.portrait
 
 import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.core.game.LifeSkill

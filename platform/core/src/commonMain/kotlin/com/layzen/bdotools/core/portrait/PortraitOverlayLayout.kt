@@ -1,6 +1,5 @@
-package com.layzen.bdotools.feature.portraitconstructor.domain.decoration
+package com.layzen.bdotools.core.portrait
 
-import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitTexture
 
 /**
  * Где на портрете 624×804 рисуются надпись и значок, в пикселях текстуры.
