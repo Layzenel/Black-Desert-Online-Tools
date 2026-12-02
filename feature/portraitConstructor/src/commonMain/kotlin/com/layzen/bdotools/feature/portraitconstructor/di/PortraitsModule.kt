@@ -1,6 +1,9 @@
 package com.layzen.bdotools.feature.portraitconstructor.di
 
 import com.layzen.bdotools.feature.portraitconstructor.data.CharacterMemosRepositoryImpl
+import com.layzen.bdotools.feature.portraitconstructor.data.CharactersRepositoryImpl
+import com.layzen.bdotools.feature.portraitconstructor.domain.character.CharactersInteractor
+import com.layzen.bdotools.feature.portraitconstructor.domain.character.CharactersRepository
 import com.layzen.bdotools.feature.portraitconstructor.data.PortraitsRepositoryImpl
 import com.layzen.bdotools.feature.portraitconstructor.data.PortraitsStorage
 import com.layzen.bdotools.feature.portraitconstructor.data.createGameFiles
@@ -27,9 +30,11 @@ val portraitsModule = module {
     single { createGameFiles() } binds arrayOf(PortraitsStorage::class, ImageSource::class)
     singleOf(::PortraitsRepositoryImpl) bind PortraitsRepository::class
     singleOf(::CharacterMemosRepositoryImpl) bind CharacterMemosRepository::class
+    single<CharactersRepository> { CharactersRepositoryImpl(get()) }
     factoryOf(::PortraitsInteractor)
     factoryOf(::BackupsInteractor)
     factoryOf(::FavoritesInteractor)
     factoryOf(::MemosInteractor)
+    factoryOf(::CharactersInteractor)
     viewModelOf(::PortraitsViewModel)
 }

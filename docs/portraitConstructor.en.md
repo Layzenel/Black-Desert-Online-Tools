@@ -18,6 +18,7 @@ Your own images instead of the portraits in the character selection window.
 - A memo on the portrait — up to 24 characters.
 - A character class badge or a functional badge (world boss, professions). The badge list has search at the top —
   just start typing; left click sets the badge, right click sets the badge and puts its name in the memo.
+- In the Windows app the "Memo and badges" window shows the character name under the portrait (from the client cache in the game install folder); the button next to it puts the name into the memo.
 - Icon, memo and shade colors — for one portrait in its "Memo and badges" window, for all at once with the "Memo, badge and shade colors of all portraits" icon next to the title.
 
   ![Memo and badges](screenshots/portraitConstructor-decoration.en.png)
@@ -26,7 +27,9 @@ Your own images instead of the portraits in the character selection window.
 
 **Order and sets**
 
-- "Order" — swaps portraits two at a time until you turn the mode off with "Cancel" or Esc.
-  Memos and badges stay in place.
+- "Order" — swaps portraits two at a time until you turn the mode off with "Cancel" or Esc. Hover the button to pick:
+  - "Character order" — the characters swap places in the character selection window, the background stays put, memos
+    and badges move with the characters. Only with the game closed: the order is written to the game files (backed up first);
+  - "Background order" — the portraits swap pictures, memos, badges and the character order stay in place.
 - "Favorites" — saves all portraits as a set and brings it back in one click.
 - Backups — a portrait can be restored to what it was before a replacement.

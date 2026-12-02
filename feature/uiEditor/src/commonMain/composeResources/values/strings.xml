@@ -48,6 +48,7 @@
     <string name="slots_character_item">%1$s\nнавыков: %2$d</string>
     <string name="slots_character_item_memo">%1$s (%2$s)\nнавыков: %3$d</string>
     <string name="slots_character_class_unknown">не определён</string>
+    <string name="slots_character_skills">Навыков в слотах: %1$d</string>
     <string name="slots_skills_unavailable">Справочник навыков не загрузился — проверьте интернет. Без него навыки видны только номерами.</string>
     <string name="slots_skill_names_language">ru</string>
     <string name="slots_skill_number">SkillNo %1$d</string>

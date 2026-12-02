@@ -3,6 +3,7 @@ package com.layzen.bdotools.feature.portraitconstructor.presentation.event
 import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.DecorationStyle
 import com.layzen.bdotools.feature.portraitconstructor.domain.decoration.SlotIcon
 import com.layzen.bdotools.feature.portraitconstructor.presentation.render.PortraitDecorator
+import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderMode
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReplaceTarget
 
 /** Действия пользователя на странице портретов. */
@@ -62,7 +63,10 @@ sealed interface PortraitsEvent {
     data object CancelDeleteBackups : PortraitsEvent
     data object ConfirmDeleteBackups : PortraitsEvent
 
-    data object StartReorder : PortraitsEvent
+    data class StartReorder(val mode: ReorderMode) : PortraitsEvent
+
+    /** Открыли меню порядка: проверить, закрыта ли игра (менять персонажей можно только при закрытой). */
+    data object CheckGameRunning : PortraitsEvent
     data class PickReorderPortrait(val characterId: String) : PortraitsEvent
     data object CancelReorder : PortraitsEvent
 

@@ -1,10 +1,10 @@
 package com.layzen.bdotools.feature.portraitconstructor.presentation.state
 
 /**
- * Режим изменения порядка на сетке портретов: [first] — уже выбранный портрет.
+ * Режим изменения порядка на сетке портретов: [mode] — что меняется местами, [first] — уже выбранный портрет.
  * Как только выбран второй, два портрета меняются местами и выбор начинается заново.
  */
-data class ReorderState(val first: String? = null) {
+data class ReorderState(val mode: ReorderMode = ReorderMode.Background, val first: String? = null) {
 
     /** Пара для обмена, если [characterId] — второй выбранный портрет. */
     fun pairWith(characterId: String): Pair<String, String>? =

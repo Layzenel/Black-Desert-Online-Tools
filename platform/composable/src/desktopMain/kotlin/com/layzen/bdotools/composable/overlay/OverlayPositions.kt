@@ -75,6 +75,12 @@ internal fun savedPanelPosition(): DpOffset {
     return DpOffset(x, button.y + OverlayDimens.menuButton + OverlayDimens.menuGap)
 }
 
+/** Забывает места всех окон оверлея: в узле только они. */
+internal fun clearSavedPositions() {
+    preferences.clear()
+    preferences.flush()
+}
+
 /** Запоминает место окна [id] после перетаскивания. */
 internal fun savePosition(id: String, x: Dp, y: Dp) {
     val (xKey, yKey) = keys(id)

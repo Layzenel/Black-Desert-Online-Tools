@@ -2,6 +2,7 @@ package com.layzen.bdotools.feature.screenshoteditor.presentation.alert
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.layzen.bdotools.composable.overlay.OverlayOptions
 import com.layzen.bdotools.feature.screenshoteditor.domain.file.ScreenshotEntry
 import com.layzen.bdotools.feature.screenshoteditor.domain.file.ScreenshotException
 import com.layzen.bdotools.feature.screenshoteditor.domain.file.ScreenshotInteractor
@@ -17,6 +18,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -48,8 +51,10 @@ class ScreenshotAlertViewModel(
     init {
         if (watch.supported) {
             viewModelScope.launch {
-                _state.distinctUntilChangedBy { it.enabled }
-                    .flatMapLatest { if (it.enabled) watch.newScreenshots() else emptyFlow() }
+                // уведомление — окно оверлея: выключенный оверлей за скриншотами не следит
+                combine(_state.distinctUntilChangedBy { it.enabled }, OverlayOptions.enabled) { state, overlay -> state.enabled && overlay }
+                    .distinctUntilChanged()
+                    .flatMapLatest { if (it) watch.newScreenshots() else emptyFlow() }
                     .collect(::show)
             }
         }

@@ -25,4 +25,8 @@ It works on the website and in the app, and the choice is remembered between lau
 
 ## Overlay
 
-This section has no settings yet.
+Windows app only.
+
+- "Enable overlay" — on by default. A disabled overlay is not drawn at all and does not watch the game: no screen reading, no ping or FPS measuring, no waiting for new screenshots.
+- "Button size" (50–200 %) and "Button look" — classic, square or a glyph without background.
+- "Reset overlay" — all overlay windows and its button go back to their default places.

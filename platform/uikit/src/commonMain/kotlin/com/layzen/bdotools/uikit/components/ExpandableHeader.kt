@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -32,11 +33,13 @@ fun ExpandableHeader(title: String, open: Boolean, onToggle: () -> Unit, descrip
     }
 }
 
-/** Треугольник раскрытия: вправо — свёрнуто, вниз — раскрыто. Нарисован: символов ▸ ▾ в шрифте сайта нет. */
+/**
+ * Треугольник раскрытия: вправо — свёрнуто, вниз — раскрыто. Нарисован: символов ▸ ▾ в шрифте сайта нет.
+ * Для своих сворачиваемых строк (класс в списке комбо); заголовок раздела меню — [ExpandableHeader].
+ */
 @Composable
-private fun ExpandArrow(open: Boolean) {
-    val color = AppTheme.colors.textBeige
-    Canvas(Modifier.size(AppTheme.dimens.expandArrowSize)) {
+fun ExpandArrow(open: Boolean, color: Color = AppTheme.colors.textBeige, modifier: Modifier = Modifier.size(AppTheme.dimens.expandArrowSize)) {
+    Canvas(modifier) {
         val path = Path().apply {
             if (open) {
                 moveTo(0f, size.height * ARROW_INSET)

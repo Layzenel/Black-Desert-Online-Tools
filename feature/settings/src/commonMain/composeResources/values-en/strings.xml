@@ -34,5 +34,5 @@
     <string name="settings_key_text_rmb_short">R</string>
     <string name="settings_key_style_icon">Icon</string>
     <string name="settings_overlay_title">Overlay</string>
-    <string name="settings_overlay_soon">Overlay settings will appear here later.</string>
+    <string name="settings_overlay_desktop_only">The overlay is only in the desktop version.</string>
 </resources>

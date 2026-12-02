@@ -5,8 +5,6 @@ import androidx.compose.ui.unit.dp
 
 /** Размеры пинга и сетки поверх игры. */
 internal object GameInfoDimens {
-    val pingIcon = 20.dp
-    val pingBarGap = 2.dp
     val frame = 2.dp
     val pingWindow = DpSize(140.dp, 48.dp)
     val frameGraphHeight = 28.dp

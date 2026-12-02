@@ -2,6 +2,7 @@ package com.layzen.bdotools.feature.portraitconstructor.presentation
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.layzen.bdotools.feature.portraitconstructor.domain.backup.BackupsInteractor
+import com.layzen.bdotools.feature.portraitconstructor.domain.character.CharactersInteractor
 import com.layzen.bdotools.feature.portraitconstructor.domain.favorite.FavoritesInteractor
 import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitWrite
 import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.PortraitsInteractor
@@ -37,6 +38,7 @@ internal class PortraitsContext(
     val portraits: PortraitsInteractor,
     val backups: BackupsInteractor,
     val favorites: FavoritesInteractor,
+    val characters: CharactersInteractor,
     val images: PortraitImages,
 ) {
     private val _state = MutableStateFlow(PortraitsState())

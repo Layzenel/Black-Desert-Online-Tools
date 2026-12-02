@@ -59,7 +59,7 @@ fun PortraitsScreen(state: PortraitsState, onEvent: (PortraitsEvent) -> Unit) {
 
     state.sourceDialog?.let { SourceDialog(it, onEvent) }
     state.editor?.let { MaskEditor(it, onEvent) }
-    state.decorationDialog?.let { DecorationDialog(it, decorator, onEvent) }
+    state.decorationDialog?.let { DecorationDialog(it, state.names[it.characterId], decorator, onEvent) }
     state.decorationColors?.let { DecorationColorsDialog(it, decorator, onEvent) }
     state.restoreDialog?.let { RestoreDialog(it, state.portraits, onEvent) }
     state.favoritesDialog?.let { FavoritesDialog(it, onEvent) }

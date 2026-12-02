@@ -31,11 +31,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Надпись и значки одного портрета — прямо на живом предпросмотре: надпись редактируется на своём месте
- * и выглядит как в игре, «+» на местах значков. Под предпросмотром — цвета иконки, заметки и затенения. Клик мимо надписи убирает курсор.
+ * и выглядит как в игре, «+» на местах значков. Под предпросмотром — имя персонажа [name] с кнопкой «Использовать как
+ * заметку» и цвета иконки, заметки и затенения. Клик мимо надписи убирает курсор.
  */
 @Composable
 internal fun DecorationDialog(
     state: DecorationDialogState,
+    name: String?,
     decorator: PortraitDecorator,
     onEvent: (PortraitsEvent) -> Unit,
 ) {
@@ -68,6 +70,8 @@ internal fun DecorationDialog(
                 BadgeOverlay(state.draft.badge, onEvent)
                 CaptionOverlay(state.draft.caption, state.draft.style.captionColor, hint, decorator, onEvent)
             }
+            // имя из кэша клиента — только в настольной версии и если папку установки игры нашли
+            name?.let { characterName -> CharacterNameRow(characterName) { onEvent(PortraitsEvent.CaptionChanged(characterName)) } }
             DecorationColorsPicker(state.draft.style, decorator) { onEvent(PortraitsEvent.StyleChanged(it)) }
             DescriptionText(stringResource(Res.string.portraits_decoration_hint))
             DescriptionText(stringResource(Res.string.portraits_caption_description))

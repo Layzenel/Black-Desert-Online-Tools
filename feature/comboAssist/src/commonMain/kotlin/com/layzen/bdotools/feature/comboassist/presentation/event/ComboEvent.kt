@@ -36,6 +36,9 @@ sealed interface ComboEvent {
     /** Переставить сохранённое комбо с места [from] на место [to] (перетаскивание в списке). */
     data class MoveCombo(val from: Int, val to: Int) : ComboEvent
 
+    /** Переставить класс со всеми его комбо с места [from] на место [to] (номера классов в сгруппированном списке). */
+    data class MoveClassGroup(val from: Int, val to: Int) : ComboEvent
+
     /** Сбросить все несохранённые правки открытого комбо: вернуть сохранённую версию (новое — пустым). */
     data object Discard : ComboEvent
 

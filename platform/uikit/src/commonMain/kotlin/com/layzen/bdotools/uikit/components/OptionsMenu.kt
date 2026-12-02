@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.ui.Alignment
@@ -31,6 +32,11 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * С [query] набор тоже ловится сразу, но строку поиска показывает и варианты фильтрует сам вызывающий (поле поиска над
  * списком): набранное уходит в [onQueryChange].
  * С [onMove] пункты можно переставлять мышью за значок [DragHandle] слева (пока строка поиска пуста).
+ * С [groupOf] варианты (уже упорядоченные по группам) разбиты на группы: перед первым вариантом группы стоит
+ * [groupHeader] (первый вариант группы, раскрыта ли она) — содержимое строки-заголовка, например [ListGroupHeader] с классом
+ * персонажа. Группы свёрнуты, пока их не раскроют кликом по заголовку; во время поиска раскрыты все. С [onMoveGroup]
+ * группы целиком переставляются за ⠿ у заголовка (номера групп — в порядке списка). [hoverCard] — карточка варианта (`null` — нет)
+ * справа от списка при наведении на пункт.
  */
 @Composable
 fun <T> OptionsMenu(
@@ -47,6 +53,10 @@ fun <T> OptionsMenu(
     query: String? = null,
     onQueryChange: (String) -> Unit = {},
     onMove: ((from: Int, to: Int) -> Unit)? = null,
+    groupOf: ((T) -> Any?)? = null,
+    groupHeader: @Composable (first: T, open: Boolean) -> Unit = { _, _ -> },
+    onMoveGroup: ((from: Int, to: Int) -> Unit)? = null,
+    hoverCard: ((T) -> (@Composable () -> Unit)?)? = null,
 ) {
     val scroll = rememberScrollState()
     var ownQuery by remember(expanded) { mutableStateOf("") }
@@ -56,7 +66,19 @@ fun <T> OptionsMenu(
         query != null -> TypeToSearch(expanded, query, onQueryChange, onEscape = onDismissRequest)
         searchPlaceholder != null -> TypeToSearch(expanded, ownQuery, { ownQuery = it }, onEscape = onDismissRequest)
     }
-    val reorder = rememberReorderState { from, to -> onMove?.invoke(from, to) }
+    // группы свёрнуты, пока их не раскрыли кликом по заголовку; при поиске видны все совпадения
+    var openGroups by remember(expanded) { mutableStateOf(emptySet<Any?>()) }
+    val searching = text.isNotEmpty() || !query.isNullOrBlank()
+    // группы целиком тоже переставляются за ⠿ у заголовка (номера групп — по порядку в списке)
+    val groups = if (groupOf == null) emptyList() else options.map(groupOf).distinct()
+    val groupReorder = rememberReorderState { from, to -> onMoveGroup?.invoke(from, to) }
+    val groupsMovable = onMoveGroup != null && !searching
+    // пока тянут группу, все свёрнуты: в столбце остаются одни заголовки, и группа едет между ними
+    val draggingGroup = groupReorder.dragged != null
+    val isOpen = { group: Any? -> !draggingGroup && (searching || group in openGroups) }
+    val visible = if (groupOf == null) shown else shown.filter { isOpen(groupOf(it)) }
+    // номера перестановки — среди видимых пунктов, наружу — в общем списке [options]
+    val reorder = rememberReorderState { from, to -> onMove?.invoke(options.indexOf(visible[from]), options.indexOf(visible[to])) }
     val movable = onMove != null && text.isEmpty()
     val dimens = AppTheme.dimens
     // Конец пункта — так, чтобы середина элемента справа совпала с серединой стрелки поля
@@ -73,23 +95,58 @@ fun <T> OptionsMenu(
         if (query == null && searchPlaceholder != null) {
             MenuSearchLine(ownQuery, searchPlaceholder, Modifier.fillMaxWidth(), onClear = { ownQuery = "" })
         }
-        shown.forEachIndexed { index, option ->
-            MenuOption(
-                text = { MenuOptionText(label(option), highlighted = option == selected) },
-                modifier = if (movable) Modifier.reorderItem(reorder, index) else Modifier,
-                leadingIcon = when {
-                    movable -> { { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.spaceS)) { DragHandle(reorder, index); icon?.invoke(option) } } }
-                    else -> icon?.let { { it(option) } }
-                },
-                trailingIcon = trailing?.let {
-                    { Box(Modifier.width(dimens.menuTrailingWidth), contentAlignment = Alignment.Center) { it(option) } }
-                },
-                contentPadding = if (trailing == null) MenuDefaults.DropdownMenuItemContentPadding else trailingPadding,
-                onClick = {
-                    onDismissRequest()
-                    onSelect(option)
-                },
-            )
+        shown.forEachIndexed { shownIndex, option ->
+            val group = groupOf?.invoke(option)
+            if (groupOf != null && (shownIndex == 0 || groupOf(shown[shownIndex - 1]) != group)) {
+                val groupIndex = groups.indexOf(group)
+                // заголовок группы — такой же пункт списка: вся строка нажимается и подсвечивается
+                MenuOption(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.spaceS)) {
+                            if (groupsMovable) DragHandle(groupReorder, groupIndex)
+                            groupHeader(option, isOpen(group))
+                        }
+                    },
+                    modifier = if (groupsMovable) Modifier.reorderItem(groupReorder, groupIndex) else Modifier,
+                    onClick = { openGroups = if (group in openGroups) openGroups - group else openGroups + group },
+                )
+            }
+            val index = visible.indexOf(option)
+            if (index < 0) return@forEachIndexed
+            // без иконки ⠿ стоит прямо перед названием: в слоте иконки он отстоял бы от него далеко; пункты группы — с отступом
+            val handleInText = movable && icon == null
+            val row = @Composable {
+                MenuOption(
+                    text = {
+                        Row(
+                            if (groupOf != null) Modifier.padding(start = dimens.spaceL) else Modifier,
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(dimens.spaceS),
+                        ) {
+                            if (handleInText) DragHandle(reorder, index)
+                            MenuOptionText(label(option), highlighted = option == selected)
+                        }
+                    },
+                    modifier = if (movable) Modifier.reorderItem(reorder, index) else Modifier,
+                    leadingIcon = when {
+                        handleInText -> null
+                        movable -> { { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.spaceS)) { DragHandle(reorder, index); icon?.invoke(option) } } }
+                        else -> icon?.let { { it(option) } }
+                    },
+                    trailingIcon = trailing?.let {
+                        { Box(Modifier.width(dimens.menuTrailingWidth), contentAlignment = Alignment.Center) { it(option) } }
+                    },
+                    contentPadding = if (trailing == null) MenuDefaults.DropdownMenuItemContentPadding else trailingPadding,
+                    onClick = {
+                        onDismissRequest()
+                        onSelect(option)
+                    },
+                )
+            }
+            // карточка варианта справа от списка, пока курсор над пунктом
+            // у варианта без карточки (`null`) — ни подсказки, ни пустой рамки
+            val card = hoverCard?.invoke(option)
+            if (card != null) HoverTooltip(tooltip = card, modifier = Modifier.fillMaxWidth(), beside = true) { row() } else row()
         }
     }
 }

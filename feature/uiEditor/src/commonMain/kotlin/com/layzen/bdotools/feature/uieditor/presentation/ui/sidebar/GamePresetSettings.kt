@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.layzen.bdotools.feature.uieditor.presentation.event.SlotsEvent
-import com.layzen.bdotools.feature.uieditor.presentation.ui.SlotsDimens
 import com.layzen.bdotools.feature.uieditor.presentation.state.SlotsState
 import com.layzen.bdotools.feature.uieditor.presentation.ui.gamePresetTitle
 import com.layzen.bdotools.feature.uieditor.resources.Res
@@ -29,7 +28,6 @@ internal fun GamePresetSettings(state: SlotsState, onEvent: (SlotsEvent) -> Unit
             label = { gamePresetTitle(it) },
             modifier = Modifier.fillMaxWidth(),
             fieldText = stringResource(Res.string.slots_game_preset),
-            minHeight = SlotsDimens.sidebarSelectHeight,
         )
     }
 }

@@ -23,7 +23,7 @@ import com.layzen.bdotools.uikit.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Пинг игры на тёмной подложке: значок связи и миллисекунды, оба цвета качества — до 60 мс зелёный, до 120
+ * Пинг игры на тёмной подложке: миллисекунды цвета качества — до 60 мс зелёный, до 120
  * золотой, до 200 оранжевый, дальше красный; `null` — пинг не узнать (игра не запущена). Справа — FPS ([fps]), если его
  * показывают; без пинга ([showPing] = `false`) на подложке один FPS. В подробном виде ([fpsStyle]) под строкой —
  * график времени кадра шириной со строку. [showTime] — в конце строки время ПК.
@@ -45,12 +45,11 @@ internal fun PingBadge(ping: Int?, showPing: Boolean, fps: FrameStats?, showFps:
     }
 }
 
-/** Значок связи и миллисекунды цвета качества пинга. */
+/** Миллисекунды цвета качества пинга. */
 @Composable
 private fun PingValue(ping: Int?) {
     val quality = pingQuality(ping)
     val color = qualityColor(quality)
-    PingIcon(quality, color)
     // ширина — под трёхзначный пинг, чтобы панель не прыгала
     FixedWidthText(
         if (ping != null) stringResource(Res.string.game_info_ping_ms, ping) else stringResource(Res.string.game_info_ping_unknown),

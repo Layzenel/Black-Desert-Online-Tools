@@ -16,7 +16,6 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import com.layzen.bdotools.feature.uieditor.domain.preset.BuiltInLayout
 import com.layzen.bdotools.feature.uieditor.presentation.event.SlotsEvent
-import com.layzen.bdotools.feature.uieditor.presentation.ui.SlotsDimens
 import com.layzen.bdotools.feature.uieditor.presentation.state.PresetRef
 import com.layzen.bdotools.feature.uieditor.presentation.state.SlotsState
 import com.layzen.bdotools.feature.uieditor.presentation.ui.editor.title
@@ -60,7 +59,6 @@ internal fun PresetList(state: SlotsState, onEvent: (SlotsEvent) -> Unit) {
             label = { it },
             modifier = Modifier.fillMaxWidth(),
             fieldText = stringResource(Res.string.slots_user_presets),
-            minHeight = SlotsDimens.sidebarSelectHeight,
             trailing = { name -> DeleteButton { onEvent(SlotsEvent.RequestDelete(name)) } },
             onMove = { from, to -> onEvent(SlotsEvent.MoveUserPreset(from, to)) },
         )
@@ -97,7 +95,6 @@ private fun BuiltInPresets(onEvent: (SlotsEvent) -> Unit) {
             label = { ref -> stringResource(if (ref is PresetRef.BuiltIn) ref.layout.title else Res.string.slots_preset_game) },
             modifier = Modifier.fillMaxWidth(),
             fieldText = stringResource(Res.string.slots_presets),
-            minHeight = SlotsDimens.sidebarSelectHeight,
         )
     }
 }

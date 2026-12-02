@@ -26,7 +26,7 @@ editing game files by hand and combo hints on top of the game. Runs in the brows
 | **[Combo Assist](docs/comboAssist.en.md)** | Your own class combo with forks and fillers, training and an in-game hint showing which skill to press next. Windows app only. |
 | **[Screenshot Editor](docs/screenshotEditor.en.md)** | A gallery of game screenshots, crop, pixelate or blur names and chat, arrows, shapes, brush, captions and numbers, retouch and filters, rotation, a PNG or JPG copy. In the app, right after a screenshot over the game — "Edit", "Copy" and "Crop" to the clipboard. |
 | **[Overlay](docs/overlay.en.md)** | Windows app windows on top of the game: the combo hint, skill details over cooldown slots, the ping and FPS, an offer to edit a new screenshot. |
-| **[Settings](docs/settings.en.md)** | Launch with Windows, in the tray and as administrator, skill key labels, an interface theme like the game's. |
+| **[Settings](docs/settings.en.md)** | Launch with Windows, in the tray and as administrator, skill key labels, an interface theme like the game's, the overlay: turn it on or off, reset window places, button size and look. |
 | **[Several accounts](docs/accounts.en.md)** | Picking an account if several have played on this PC, and where BDO Tools keeps its files. |
 
 Interface language — Russian or English, the `RU` / `EN` button in the top bar.

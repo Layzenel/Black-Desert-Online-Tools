@@ -37,7 +37,7 @@ While the game hides the cursor (combat mode), the button and windows pass click
 **"Combo"** — saved combos: "Show combo" (the schema of the combo under the cursor appears next to the menu), "Hide
 combo" (game watching stops too) and "Edit combo" (opens the app). In the right half of the screen the menu opens to
 the left, and overlay windows stay inside the screen.
-The menu lets you pick any combo, even one that does not fit the character's class, and combos can be reordered by dragging.
+Combos are grouped by class (classes without combos are hidden). The menu lets you pick any combo, even one that does not fit the character's class, and combos can be reordered by dragging.
 How to build a combo — [Combo Assist](comboAssist.en.md).
 
 - "Tracker" — the style: "Next" or "Focus".

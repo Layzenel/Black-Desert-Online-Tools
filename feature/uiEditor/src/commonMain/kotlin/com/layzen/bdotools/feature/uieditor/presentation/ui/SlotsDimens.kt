@@ -28,8 +28,9 @@ internal object SlotsDimens {
     val portraitWidth = 40.dp
     val portraitHeight = 52.dp
 
-    /** Высота списков в меню (пресеты, персонаж): как у текста в две-три строки, влезает портрет персонажа. */
-    val sidebarSelectHeight = 56.dp
+    /** Портрет в карточке персонажа при наведении на выбор персонажа. */
+    val cardPortraitWidth = 150.dp
+    val cardPortraitHeight = 195.dp
     val skillIcon = 32.dp
 
     /** Значок эффекта защиты или контроля на плашке навыка и в подсказке слота. */

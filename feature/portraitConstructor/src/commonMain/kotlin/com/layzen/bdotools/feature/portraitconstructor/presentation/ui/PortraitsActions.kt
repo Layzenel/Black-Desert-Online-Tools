@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -12,9 +14,12 @@ import com.layzen.bdotools.feature.portraitconstructor.presentation.drawable
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.PortraitsState
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderState
+import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderMode
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReplaceTarget
 import com.layzen.bdotools.feature.portraitconstructor.resources.Res
 import com.layzen.bdotools.feature.portraitconstructor.resources.menu_backups
+import com.layzen.bdotools.feature.portraitconstructor.resources.menu_order_background
+import com.layzen.bdotools.feature.portraitconstructor.resources.menu_order_characters
 import com.layzen.bdotools.feature.portraitconstructor.resources.menu_favorites
 import com.layzen.bdotools.feature.portraitconstructor.resources.menu_notes
 import com.layzen.bdotools.feature.portraitconstructor.resources.menu_reorder
@@ -24,18 +29,26 @@ import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_favor
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_button
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_hint
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_button
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_background
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_background_tooltip
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_characters
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_characters_tooltip
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_game_running
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_cancel
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_cancel_hint
-import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_hint
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_hotkey
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_restore_button
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_restore_hint
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_upload
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_upload_hint
 import com.layzen.bdotools.uikit.components.HoverTooltip
+import com.layzen.bdotools.uikit.components.ActionMenuItem
+import com.layzen.bdotools.uikit.components.HoverMenuBox
+import com.layzen.bdotools.uikit.components.WarningText
 import com.layzen.bdotools.uikit.components.ActionButton
 import com.layzen.bdotools.uikit.components.ActionButtonState
 import com.layzen.bdotools.uikit.theme.AppTheme
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,17 +62,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PortraitsActions(state: PortraitsState, onEvent: (PortraitsEvent) -> Unit) {
     val idle = state.loading == null
     val hasPortraits = idle && state.portraits.isNotEmpty()
-    val reordering = state.reorder != null
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceXs)) {
-        HintedAction(
-            hint = stringResource(if (reordering) Res.string.portraits_reorder_cancel_hint else Res.string.portraits_reorder_hint),
-            text = stringResource(if (reordering) Res.string.portraits_reorder_cancel else Res.string.portraits_reorder_button),
-            icon = painterResource(Res.drawable.menu_reorder),
-            enabled = reordering || idle && state.portraits.size >= ReorderState.SWAP_SIZE,
-            hotkey = if (reordering) stringResource(Res.string.portraits_reorder_hotkey) else null,
-            selected = reordering,
-            onClick = { onEvent(if (reordering) PortraitsEvent.CancelReorder else PortraitsEvent.StartReorder) },
-        )
+        ReorderAction(state, idle, onEvent)
         HintedAction(
             hint = stringResource(Res.string.portraits_restore_hint),
             text = stringResource(Res.string.portraits_restore_button),
@@ -88,6 +92,70 @@ internal fun PortraitsActions(state: PortraitsState, onEvent: (PortraitsEvent) -
             enabled = hasPortraits,
             onClick = { onEvent(PortraitsEvent.OpenSource(ReplaceTarget.All)) },
         )
+    }
+}
+
+/**
+ * «Порядок»: по наведению — меню «Поменять персонажей» (только при закрытой игре и известном аккаунте) и «Поменять фон»,
+ * клик без выбора — «Поменять фон», как раньше. В режиме изменения порядка кнопка его выключает, меню нет.
+ */
+@Composable
+private fun RowScope.ReorderAction(state: PortraitsState, idle: Boolean, onEvent: (PortraitsEvent) -> Unit) {
+    val reordering = state.reorder != null
+    val enabled = reordering || idle && state.portraits.size >= ReorderState.SWAP_SIZE
+    val gameRunning = state.gameRunning == true
+    val button = @Composable {
+        ActionButton(
+            ActionButtonState.Toggle(
+                stringResource(if (reordering) Res.string.portraits_reorder_cancel else Res.string.portraits_reorder_button),
+                reordering,
+                painterResource(Res.drawable.menu_reorder),
+                if (reordering) stringResource(Res.string.portraits_reorder_hotkey) else null,
+                enabled,
+                { onEvent(if (reordering) PortraitsEvent.CancelReorder else PortraitsEvent.StartReorder(ReorderMode.Background)) },
+            ),
+            Modifier.fillMaxWidth(),
+        )
+    }
+    Box(Modifier.weight(1f)) {
+        if (reordering) {
+            HoverTooltip(stringResource(Res.string.portraits_reorder_cancel_hint), content = button)
+            return@Box
+        }
+        HoverMenuBox(
+            items = {
+                // что делает пункт — подсказкой справа; пока игра запущена, у «Порядка персонажей» вместо неё красная причина
+                HoverTooltip(tooltip = { MenuHint(Res.string.portraits_reorder_characters_tooltip, gameRunning) }, beside = true) {
+                    ActionMenuItem(
+                        stringResource(Res.string.portraits_reorder_characters),
+                        { onEvent(PortraitsEvent.StartReorder(ReorderMode.Characters)) },
+                        enabled = !gameRunning && state.accountId != null,
+                        icon = painterResource(Res.drawable.menu_order_characters),
+                    )
+                }
+                HoverTooltip(tooltip = { MenuHint(Res.string.portraits_reorder_background_tooltip, warning = false) }, beside = true) {
+                    ActionMenuItem(
+                        stringResource(Res.string.portraits_reorder_background),
+                        { onEvent(PortraitsEvent.StartReorder(ReorderMode.Background)) },
+                        icon = painterResource(Res.drawable.menu_order_background),
+                    )
+                }
+            },
+            enabled = enabled,
+            onOpen = { onEvent(PortraitsEvent.CheckGameRunning) },
+            content = button,
+        )
+    }
+}
+
+/** Текст подсказки пункта меню «Порядок»: что он делает или, если [warning], красная причина, почему он недоступен. */
+@Composable
+private fun MenuHint(hint: StringResource, warning: Boolean) {
+    val width = Modifier.widthIn(max = AppTheme.dimens.tooltipMaxWidth)
+    if (warning) {
+        WarningText(stringResource(Res.string.portraits_reorder_game_running), width)
+    } else {
+        Text(stringResource(hint), width, style = AppTheme.typography.caption, color = AppTheme.colors.textPrimary)
     }
 }
 

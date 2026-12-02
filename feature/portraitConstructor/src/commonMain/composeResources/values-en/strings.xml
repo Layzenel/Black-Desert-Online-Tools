@@ -209,7 +209,12 @@
     <!-- Hints for the actions under the grid -->
     <string name="portraits_folder_change_hint">Select a different "Documents\\Black Desert" folder.</string>
     <string name="portraits_reload_hint">Re-read the portraits and character order from the game folder.</string>
-    <string name="portraits_reorder_hint">Swap portraits: pick two at a time. Exit with "Cancel" or Esc.</string>
+    <string name="portraits_reorder_characters">Character order</string>
+    <string name="portraits_reorder_characters_tooltip">Swap characters in the character selection window: the background stays, memos and badges move with the characters. Only with the game closed.</string>
+    <string name="portraits_reorder_background">Background order</string>
+    <string name="portraits_reorder_background_tooltip">Swap portrait backgrounds: memos, badges and the character order stay in place.</string>
+    <string name="portraits_reorder_game_running">The game is running: characters can only be swapped with the game closed.</string>
+    <string name="portraits_character_name_use">Use as note</string>
     <string name="portraits_reorder_cancel_hint">Exit reorder mode.</string>
     <string name="portraits_restore_hint">Restore portraits from backups: they are created before each write.</string>
     <string name="portraits_favorites_hint">Save the current portraits as a set or apply a saved set.</string>

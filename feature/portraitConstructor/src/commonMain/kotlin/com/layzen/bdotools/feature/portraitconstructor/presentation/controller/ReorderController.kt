@@ -6,28 +6,42 @@ import com.layzen.bdotools.feature.portraitconstructor.domain.portrait.StoredPor
 import com.layzen.bdotools.feature.portraitconstructor.presentation.PortraitsContext
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.Notice
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.NoticeKind
+import com.layzen.bdotools.feature.portraitconstructor.presentation.state.PortraitItem
+import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderMode
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderState
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.SwapAnimation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 /**
- * Изменение порядка прямо на сетке: портреты затемняются, пользователь выбирает два — и они сразу
- * обмениваются картинками, а заметка и значок остаются на своих местах. Режим не выключается после обмена:
- * можно переставлять дальше, пока не нажмут «Отменить» или Esc. Нужно, когда в окне выбора персонажа игры
- * персонажей переставили и общая картинка на портретах разъехалась. Старые портреты уходят в резервную копию.
- * Запись идёт без окна ожидания сразу после анимации: файлов всего два.
+ * Изменение порядка прямо на сетке: портреты затемняются, пользователь выбирает два — и они сразу меняются местами.
+ * Режим не выключается после обмена: можно переставлять дальше, пока не нажмут «Отменить» или Esc.
+ * - [ReorderMode.Background] — портреты обмениваются картинками, а заметка и значок остаются на своих местах. Нужно,
+ *   когда в окне выбора персонажа игры персонажей переставили и общая картинка на портретах разъехалась.
+ * - [ReorderMode.Characters] — персонажи меняются местами в окне выбора персонажа (порядок в файлах игры, только при
+ *   закрытой игре), а фон остаётся на месте: заметки и значки едут вместе с персонажами.
+ * В обоих случаях каждый из двух персонажей получает чистую основу другого и своё украшение — разница лишь в том,
+ * меняется ли порядок. Старые портреты уходят в резервную копию. Запись идёт без окна ожидания: файлов всего два.
  */
 internal class ReorderController(private val context: PortraitsContext) {
 
     /** Идёт обмен: анимация или запись файлов. */
     private var swapping = false
 
-    /** Включает режим перестановки и показывает подсказку. */
-    fun start() = context.update { it.copy(reorder = ReorderState(), notice = Notice(NoticeKind.ReorderHint)) }
+    /** Включает режим перестановки [mode] и показывает подсказку. */
+    fun start(mode: ReorderMode) {
+        if (mode == ReorderMode.Characters && !canSwapCharacters()) return
+        context.update { it.copy(reorder = ReorderState(mode), notice = Notice(NoticeKind.ReorderHint)) }
+    }
 
     /** Выключает режим перестановки. */
     fun cancel() = context.update { it.copy(reorder = null) }
+
+    /** Узнаёт, запущена ли игра: от этого зависит, можно ли менять персонажей местами. */
+    fun checkGameRunning() = context.launch {
+        val running = context.characters.isGameRunning()
+        context.update { it.copy(gameRunning = running) }
+    }
 
     /** Выбирает портрет [characterId]: первым в паре или вторым — тогда запускает обмен. */
     fun pick(characterId: String) {
@@ -35,23 +49,30 @@ internal class ReorderController(private val context: PortraitsContext) {
         // пока идёт обмен, второй не начинается: он прочитал бы ещё не записанные портреты
         if (swapping) return
         val pair = mode.pairWith(characterId)
-        if (pair == null) context.update { it.copy(reorder = mode.toggled(characterId)) } else swap(pair.first, pair.second)
+        if (pair == null) context.update { it.copy(reorder = mode.toggled(characterId)) } else swap(mode.mode, pair.first, pair.second)
     }
 
-    private fun swap(first: String, second: String) {
+    private fun canSwapCharacters(): Boolean = context.current.accountId != null && context.current.gameRunning != true
+
+    private fun swap(mode: ReorderMode, first: String, second: String) {
         // режим остаётся включённым: можно сразу выбирать следующую пару
-        context.update { state -> state.copy(reorder = state.reorder?.let { ReorderState() }) }
+        context.update { state -> state.copy(reorder = state.reorder?.let { ReorderState(it.mode) }) }
         val previous = context.current.portraits
-            .filter { it.characterId == first || it.characterId == second }
-            .mapNotNull { item -> item.image?.let { item.characterId to it } }
-            .toMap()
         swapping = true
         val job = context.launch {
+            // порядок пишется до анимации: игра запущена или файла нет — на сетке ничего не меняется
+            if (mode == ReorderMode.Characters) {
+                val account = context.current.accountId ?: return@launch
+                context.characters.swapOrder(account, first, second)
+            }
             val (faces, writes) = swappedPortraits(first, second)
             try {
                 setPhase(SwapAnimation(first, second, SwapAnimation.Phase.Out))
                 delay(SwapAnimation.OUT_MS.toLong())
-                context.update { it.withPortraitImages(faces) }
+                context.update { state ->
+                    val swapped = state.withPortraitImages(faces)
+                    if (mode == ReorderMode.Characters) swapped.copy(portraits = swapped.portraits.swapped(first, second)) else swapped
+                }
                 setPhase(SwapAnimation(first, second, SwapAnimation.Phase.In))
                 delay(SwapAnimation.IN_MS.toLong())
                 setPhase(null)
@@ -61,8 +82,8 @@ internal class ReorderController(private val context: PortraitsContext) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // файлы не записаны — картинки на странице возвращаются на свои места
-                context.update { it.withPortraitImages(previous) }
+                // портреты не записаны — сетка возвращается как была
+                context.update { it.copy(portraits = previous) }
                 throw e
             } finally {
                 setPhase(null)
@@ -81,4 +102,12 @@ internal class ReorderController(private val context: PortraitsContext) {
     }
 
     private fun setPhase(animation: SwapAnimation?) = context.update { it.copy(swapAnimation = animation) }
+}
+
+/** Список, где портреты [first] и [second] поменялись местами. */
+private fun List<PortraitItem>.swapped(first: String, second: String): List<PortraitItem> {
+    val a = indexOfFirst { it.characterId == first }
+    val b = indexOfFirst { it.characterId == second }
+    if (a < 0 || b < 0) return this
+    return toMutableList().also { it[a] = this[b]; it[b] = this[a] }
 }

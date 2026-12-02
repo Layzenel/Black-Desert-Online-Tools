@@ -6,13 +6,14 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import com.layzen.bdotools.core.game.CharacterClass
-import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import com.layzen.bdotools.core.skill.domain.SkillDetails
 import com.layzen.bdotools.feature.comboassist.domain.skill.ComboStance
 import com.layzen.bdotools.feature.comboassist.presentation.event.ComboEvent
 import com.layzen.bdotools.feature.comboassist.presentation.state.ComboState
+import com.layzen.bdotools.feature.comboassist.presentation.ui.ComboClassHeader
 import com.layzen.bdotools.feature.comboassist.presentation.ui.ComboDimens
+import com.layzen.bdotools.feature.comboassist.domain.combo.groupedByClass
+import com.layzen.bdotools.feature.comboassist.presentation.ui.groupedMove
 import com.layzen.bdotools.feature.comboassist.presentation.ui.editor.PaletteDrag
 import com.layzen.bdotools.feature.comboassist.resources.Res
 import com.layzen.bdotools.feature.comboassist.resources.combo_name_placeholder
@@ -28,7 +29,6 @@ import com.layzen.bdotools.feature.comboassist.resources.combo_stance_awakening
 import com.layzen.bdotools.feature.comboassist.resources.combo_stance_succession
 import com.layzen.bdotools.feature.comboassist.resources.combo_untitled
 import com.layzen.bdotools.uikit.components.DropdownSelect
-import com.layzen.bdotools.uikit.components.InputField
 import com.layzen.bdotools.uikit.components.ActionButton
 import com.layzen.bdotools.uikit.components.ActionButtonState
 import com.layzen.bdotools.uikit.components.SectionDivider
@@ -49,7 +49,7 @@ internal fun ComboSidebarContent(state: ComboState, onEvent: (ComboEvent) -> Uni
     val stances = ComboStance.of(state.characterClass)
     if (stances.isNotEmpty()) StanceSelect(state, stances, onEvent)
     SectionHeader(stringResource(Res.string.combo_section_combo))
-    SavedCombos(state, onEvent, tint)
+    SavedCombos(state, onEvent)
     // открыто несохранённое новое комбо — второе новое не нужно
     if (state.combo == null || state.combos.any { it.id == state.combo.id }) {
         ActionButton(
@@ -60,9 +60,6 @@ internal fun ComboSidebarContent(state: ComboState, onEvent: (ComboEvent) -> Uni
             Modifier.fillMaxWidth(),
         )
     }
-    state.combo?.let { combo ->
-        InputField(combo.name, { onEvent(ComboEvent.Rename(it)) }, Modifier.fillMaxWidth(), placeholder = stringResource(Res.string.combo_name_placeholder))
-    }
     SectionDivider()
     SkillPalette(state, onEvent, loadDetails, paletteDrag)
     SectionDivider()
@@ -70,25 +67,29 @@ internal fun ComboSidebarContent(state: ComboState, onEvent: (ComboEvent) -> Uni
 }
 
 /**
- * Сохранённые комбо всех классов: выбор открывает комбо и переключает класс и его умения. Открытое комбо ещё
- * не сохранено (новое) — в поле «Новое комбо».
+ * Сохранённые комбо всех классов и название открытого комбо в одном поле: текст поля — название, его правят прямо
+ * в поле (новое комбо — пустое, с подсказкой), треугольник открывает список. Выбор открывает комбо и переключает
+ * класс и его умения. Комбо не открыто — в поле «Нет комбо».
  */
 @Composable
-private fun SavedCombos(state: ComboState, onEvent: (ComboEvent) -> Unit, tint: ColorFilter) {
+private fun SavedCombos(state: ComboState, onEvent: (ComboEvent) -> Unit) {
     val untitled = stringResource(Res.string.combo_untitled)
-    val classOf = { combo: Combo -> CharacterClass.entries.firstOrNull { it.key == combo.classKey } }
     val saved = state.combos.firstOrNull { it.id == state.combo?.id }
+    val grouped = state.combos.groupedByClass()
+    val combo = state.combo
     DropdownSelect(
-        saved, state.combos, { onEvent(ComboEvent.SelectCombo(it.id)) },
-        { combo -> listOfNotNull(combo.name.ifBlank { untitled }, classOf(combo)?.let { stringResource(it.title) }).joinToString(" · ") },
+        saved, grouped, { onEvent(ComboEvent.SelectCombo(it.id)) },
+        // класс — в заголовке группы, в подписи и иконкой не повторяется
+        { option -> option.name.ifBlank { untitled } },
         Modifier.fillMaxWidth(),
-        fieldText = when {
-            saved != null -> null
-            state.combo != null -> stringResource(Res.string.combo_new)
-            else -> stringResource(Res.string.combo_none)
-        },
-        icon = { combo -> classOf(combo)?.let { Image(painterResource(it.icon), null, Modifier.size(ComboDimens.paletteIcon), colorFilter = tint) } },
-        onMove = { from, to -> onEvent(ComboEvent.MoveCombo(from, to)) },
+        fieldText = if (combo == null) stringResource(Res.string.combo_none) else null,
+        editText = combo?.name.orEmpty(),
+        onEditTextChange = combo?.let { { name: String -> onEvent(ComboEvent.Rename(name)) } },
+        editPlaceholder = stringResource(Res.string.combo_name_placeholder),
+        onMove = { from, to -> groupedMove(state.combos, grouped, from, to).let { (a, b) -> onEvent(ComboEvent.MoveCombo(a, b)) } },
+        groupOf = { it.classKey },
+        groupHeader = { combo, open -> ComboClassHeader(combo, open, state.combos.count { it.classKey == combo.classKey }) },
+        onMoveGroup = { from, to -> onEvent(ComboEvent.MoveClassGroup(from, to)) },
     )
 }
 

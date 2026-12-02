@@ -1,6 +1,11 @@
 package com.layzen.bdotools.uikit.showcase
 
 import com.layzen.bdotools.uikit.components.TabBar
+import com.layzen.bdotools.uikit.components.ActionMenuItem
+import com.layzen.bdotools.uikit.components.HoverMenuBox
+import com.layzen.bdotools.uikit.components.ListGroupHeader
+import com.layzen.bdotools.uikit.resources.showcase_hover_menu
+import com.layzen.bdotools.uikit.resources.showcase_hover_menu_tooltip
 import com.layzen.bdotools.uikit.components.DragHandle
 import com.layzen.bdotools.uikit.components.MenuItem
 import com.layzen.bdotools.uikit.components.rememberReorderState
@@ -191,6 +196,14 @@ private fun TabsAndOrderSample() {
     val tabs = listOf(Res.string.showcase_settings_video, Res.string.showcase_settings_audio)
     var tab by remember { mutableStateOf(tabs.first()) }
     TabBar(tabs, tab, { tab = it }, { stringResource(it) })
+    // меню по наведению, как «Порядок» в портретах
+    HoverMenuBox(items = { tabs.forEach { option -> ActionMenuItem(stringResource(option), { tab = option }) } }) {
+        ActionButton(ActionButtonState.Neutral(stringResource(Res.string.showcase_hover_menu), onClick = {}, tooltip = stringResource(Res.string.showcase_hover_menu_tooltip)))
+    }
+    ListGroupHeader(stringResource(tab), open = true)
+    // поле-список с вводом: название правится в поле, треугольник открывает варианты
+    var name by remember { mutableStateOf("") }
+    DropdownSelect(null, tabs, {}, { stringResource(it) }, Modifier.fillMaxWidth(), editText = name, onEditTextChange = { name = it }, editPlaceholder = stringResource(tab))
     var items by remember { mutableStateOf(listOf(Res.string.showcase_menu_recent, Res.string.showcase_menu_game_info, Res.string.showcase_menu_character)) }
     val reorder = rememberReorderState { from, to -> items = items.toMutableList().apply { add(to, removeAt(from)) } }
     Column(Modifier.fillMaxWidth()) {

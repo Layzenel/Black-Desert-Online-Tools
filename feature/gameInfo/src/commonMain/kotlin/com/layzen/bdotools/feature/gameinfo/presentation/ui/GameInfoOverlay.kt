@@ -73,6 +73,7 @@ private fun InfoTab(viewModel: GameInfoViewModel) {
     ToggleSwitch(settings.shown, { onEvent(GameInfoEvent.TogglePing) }, label = stringResource(Res.string.game_info_ping_show))
     // без прав администратора задержку нового подключения игры не собрать: пинг пустой, а почему — здесь
     if (settings.shown && state.needsAdmin) WarningText(stringResource(Res.string.game_info_ping_needs_admin))
+    ToggleSwitch(settings.timeShown, { onEvent(GameInfoEvent.ToggleTime) }, label = stringResource(Res.string.game_info_time_show))
     ToggleSwitch(
         state.fpsShown, { onEvent(GameInfoEvent.ToggleFps) },
         label = stringResource(Res.string.game_info_fps_show), enabled = state.fpsAvailable,
@@ -82,7 +83,6 @@ private fun InfoTab(viewModel: GameInfoViewModel) {
     if (state.fpsShown) {
         OptionGroup(FpsStyle.entries, settings.fpsStyle, { onEvent(GameInfoEvent.SetFpsStyle(it)) }, { stringResource(it.title) }, Modifier.fillMaxWidth())
     }
-    ToggleSwitch(settings.timeShown, { onEvent(GameInfoEvent.ToggleTime) }, label = stringResource(Res.string.game_info_time_show))
     if (!state.windowShown) return
     val scale = settings.scale.coerceIn(OverlayScalePercent)
     SectionHeader(stringResource(Res.string.game_info_ping_scale, scale))

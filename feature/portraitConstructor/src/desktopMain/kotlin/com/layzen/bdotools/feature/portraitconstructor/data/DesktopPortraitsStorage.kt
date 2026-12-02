@@ -18,6 +18,9 @@ private const val GAME_FOLDER = "Black Desert"
 private const val USER_CACHE = "UserCache"
 private const val LOBBY_FILE = "gameVariable_lobby.xml"
 private const val LOBBY_BACKUP_EXTENSION = ".xml"
+
+/** Копии файлов порядка персонажей перед записью. */
+private const val ORDER_BACKUP = "order_backup"
 /**
  * Файлы игры на диске через `java.nio.file` для настольной версии. Папки, имена копий и форматы списков те же,
  * что у моста File System Access API в браузере, поэтому [PortraitsRepository] работает одинаково.
@@ -127,6 +130,21 @@ internal class DesktopPortraitsStorage(
         val name = freshFolderName(folder, LOBBY_BACKUP_EXTENSION) + LOBBY_BACKUP_EXTENSION
         (folder / name).writeBytes(bytes)
         "$TOOLS\\$TOOL\\$account\\$LOBBY_BACKUP\\$name"
+    }
+
+    override suspend fun readUserCacheFile(account: String, name: String): ByteArray? = fileCall {
+        readOrNull(root() / USER_CACHE / account / name)
+    }
+
+    override suspend fun writeUserCacheFile(account: String, name: String, bytes: ByteArray) = fileCall {
+        (root() / USER_CACHE / account / name).writeBytes(bytes)
+    }
+
+    override suspend fun backupUserCacheFile(account: String, name: String, bytes: ByteArray): String = fileCall {
+        val folder = area(ORDER_BACKUP, account).createDirectories()
+        val file = freshFolderName(folder, "_$name") + "_$name"
+        (folder / file).writeBytes(bytes)
+        "$TOOLS\\$TOOL\\$account\\$ORDER_BACKUP\\$file"
     }
 
     override suspend fun isGameRunning(): Boolean = fileCall { isGameProcessRunning() }

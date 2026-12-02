@@ -209,7 +209,12 @@
     <!-- Подсказки к действиям под сеткой -->
     <string name="portraits_folder_change_hint">Выбрать другую папку «Документы\\Black Desert».</string>
     <string name="portraits_reload_hint">Заново прочитать портреты и порядок персонажей из папки игры.</string>
-    <string name="portraits_reorder_hint">Менять портреты местами: выбирайте по два портрета. Выход — «Отменить» или Esc.</string>
+    <string name="portraits_reorder_characters">Порядок персонажей</string>
+    <string name="portraits_reorder_characters_tooltip">Менять персонажей местами в окне выбора персонажа: фон остаётся, заметки и значки переезжают с персонажами. Только при закрытой игре.</string>
+    <string name="portraits_reorder_background">Порядок фона</string>
+    <string name="portraits_reorder_background_tooltip">Менять местами фон портретов: заметки, значки и порядок персонажей остаются на месте.</string>
+    <string name="portraits_reorder_game_running">Игра запущена: менять персонажей местами можно только при закрытой игре.</string>
+    <string name="portraits_character_name_use">Использовать как заметку</string>
     <string name="portraits_reorder_cancel_hint">Выйти из режима изменения порядка.</string>
     <string name="portraits_restore_hint">Вернуть портреты из резервных копий: они создаются перед каждой записью.</string>
     <string name="portraits_favorites_hint">Сохранить текущие портреты набором или применить сохранённый набор.</string>

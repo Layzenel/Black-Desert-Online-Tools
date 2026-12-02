@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
@@ -28,6 +30,7 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * Вкладки, как «Продажа / Покупка» на рынке игры: ряд у левого края, ширина вкладки — по подписи, но не уже
  * `tabMinWidth`; на всю ширину не растягиваются. Невыбранная — тёмная с серой подписью, под курсором светлее
  * с белой подписью, выбранная — светлая графитовая с белой подписью.
+ * Вкладки одного ряда одной ширины — по самой широкой подписи.
  * [fill] — вкладки делят ширину ряда поровну (узкое окно, например меню оверлея); ряду тогда нужна ширина.
  */
 @Composable
@@ -39,8 +42,27 @@ fun <T> TabBar(
     modifier: Modifier = Modifier,
     fill: Boolean = false,
 ) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceXxs)) {
-        tabs.forEach { tab -> TabItem(label(tab), tab == selected, if (fill) Modifier.weight(1f) else Modifier) { onSelect(tab) } }
+    val gap = AppTheme.dimens.spaceXxs
+    if (fill) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap)) {
+            tabs.forEach { tab -> TabItem(label(tab), tab == selected, Modifier.weight(1f)) { onSelect(tab) } }
+        }
+        return
+    }
+    Layout(
+        content = { tabs.forEach { tab -> TabItem(label(tab), tab == selected, Modifier) { onSelect(tab) } } },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        if (measurables.isEmpty()) return@Layout layout(0, 0) {}
+        val gapPx = gap.roundToPx()
+        val widest = measurables.maxOf { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val fit = if (constraints.hasBoundedWidth) (constraints.maxWidth - gapPx * (measurables.size - 1)) / measurables.size else widest
+        val width = minOf(widest, fit).coerceAtLeast(0)
+        val placeables = measurables.map { it.measure(Constraints.fixedWidth(width)) }
+        val step = width + gapPx
+        layout(step * placeables.size - gapPx, placeables.maxOf { it.height }) {
+            placeables.forEachIndexed { index, placeable -> placeable.placeRelative(index * step, 0) }
+        }
     }
 }
 
