@@ -8,7 +8,9 @@ import com.layzen.bdotools.feature.uieditor.domain.layout.SlotId
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotPosition
 import com.layzen.bdotools.feature.uieditor.domain.game.parseGamePresets
 import kotlin.test.Test
+import com.layzen.bdotools.feature.uieditor.domain.screen.ScreenSpace
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlinx.coroutines.test.runTest
 
@@ -25,6 +27,25 @@ class ApplyTargetsTest {
     private val text = GAME_VARIABLE_SAMPLE + presetLines.joinToString("\r\n", postfix = "\r\n")
     private val storage = MemorySlotsStorage(text, mutableMapOf())
     private val repository = SlotsRepositoryImpl(storage)
+
+    @Test
+    fun loadsAndAppliesWithoutResolutionInAccountFile() = runTest {
+        val withoutResolution = text.lineSequence().filterNot { "<Resolution " in it }.joinToString("\r\n")
+        storage.gameVariable = withoutResolution
+        storage.gameOptions = "windowed = 1\r\nwidth = 1920\r\nheight = 1080\r\n"
+
+        val loaded = repository.load(ACCOUNT, GamePreset.Preset1)
+        val expectedScreen = ScreenSpace(1920, 1080, 0.8)
+        assertEquals(expectedScreen, loaded.game.screen)
+        assertEquals(expectedScreen, loaded.presets.getValue(GamePreset.General).screen)
+        assertEquals(withoutResolution, loaded.file.text)
+
+        val layout = loaded.game.layout.withPosition(slot, SlotPosition(100, 100))
+        repository.apply(loaded, layout, setOf(GamePreset.Preset1))
+
+        assertFalse("<Resolution " in storage.gameVariable)
+        assertEquals(SlotPosition(100, 100), repository.load(ACCOUNT, GamePreset.Preset1).game.layout[slot])
+    }
 
     @Test
     fun writesSameLayoutIntoEveryCheckedPreset() = runTest {

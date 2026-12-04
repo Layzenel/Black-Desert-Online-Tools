@@ -78,6 +78,10 @@ internal class DesktopSlotsStorage(
         GameFile(text = file.readBytes().toString(Charsets.ISO_8859_1), modified = file.getLastModifiedTime().toMillis())
     }
 
+    override suspend fun readGameOptions(): String? = fileCall {
+        (root() / "GameOption.txt").takeIf { it.isRegularFile() }?.readBytes()?.decodeToString()
+    }
+
     override suspend fun writeGameVariable(account: String, text: String, expectedModified: Long): String = fileCall {
         val file = accountFile(account)
         if (file.getLastModifiedTime().toMillis() != expectedModified) throw SlotsException(SlotsError.FileChanged)

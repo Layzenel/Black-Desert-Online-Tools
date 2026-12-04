@@ -88,6 +88,8 @@ The "Import", "Export" and "Save as preset" buttons are at the bottom of the lef
 
 ## Applying to the game
 
+If `gamevariable.xml` has no screen resolution, the editor reads it from `GameOption.txt`.
+
 "Apply to game" writes the layout to `gamevariable.xml` and saves a backup. The button shows how many changes are
 not written yet.
 

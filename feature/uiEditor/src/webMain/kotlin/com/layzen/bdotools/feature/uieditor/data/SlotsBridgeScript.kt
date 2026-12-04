@@ -91,6 +91,16 @@ internal const val SLOTS_BRIDGE_SOURCE = """({ savedRoot, child, toBase64, fromB
             }
             return 'OK:' + found.sort((a, b) => b[1] - a[1]).map(f => f[0]).join('\n');
         },
+        async gameOptions() {
+            const root = await savedRoot();
+            try {
+                const handle = await root.getFileHandle('GameOption.txt');
+                return 'OK:' + await (await handle.getFile()).text();
+            } catch (e) {
+                if (e.name === 'NotFoundError' || e.name === 'TypeMismatchError') return 'OK:';
+                throw e;
+            }
+        },
         async read(account) {
             const file = await (await gameFile(account)).getFile();
             return 'OK:' + file.lastModified + '\n' + await readGameText(file);
