@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
+import com.layzen.bdotools.composable.overlay.notifyOverlayWindowShown
 import com.layzen.bdotools.composable.overlay.rememberOverlayShown
 import com.layzen.bdotools.composable.overlay.setClickThrough
 import com.layzen.bdotools.feature.gameinfo.domain.grid.GridStep
@@ -35,7 +36,10 @@ internal actual fun GameGridWindow(step: GridStep, opacity: Int, uiHeight: Doubl
         focusable = false,
         alwaysOnTop = true,
     ) {
-        LaunchedEffect(window) { setClickThrough(window, enabled = true) }
+        LaunchedEffect(window) {
+            setClickThrough(window, enabled = true)
+            notifyOverlayWindowShown()
+        }
         GridLines(step, opacity, uiHeight)
     }
 }
