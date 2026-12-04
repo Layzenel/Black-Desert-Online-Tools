@@ -22,6 +22,9 @@ internal class BrowserSlotsFiles : SlotsFiles {
         return GameFile(text = result.substringAfter('\n'), modified = result.substringBefore('\n').toLong())
     }
 
+    override suspend fun readGameOptions(): String? =
+        slotsBridge.call("gameOptions").ifEmpty { null }
+
     override suspend fun writeGameVariable(account: String, text: String, expectedModified: Long): String =
         slotsBridge.call("write", account, "$expectedModified\n$text")
 

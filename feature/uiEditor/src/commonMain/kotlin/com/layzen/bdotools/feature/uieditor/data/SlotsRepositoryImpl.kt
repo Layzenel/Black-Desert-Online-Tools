@@ -9,7 +9,9 @@ import com.layzen.bdotools.feature.uieditor.domain.game.GamePreset
 import com.layzen.bdotools.feature.uieditor.domain.game.LoadedGame
 import com.layzen.bdotools.feature.uieditor.domain.game.SlotsRepository
 import com.layzen.bdotools.feature.uieditor.domain.game.chatWindowOrder
+import com.layzen.bdotools.feature.uieditor.domain.game.parseGameOptionsResolution
 import com.layzen.bdotools.feature.uieditor.domain.game.parseGamePresets
+import com.layzen.bdotools.feature.uieditor.domain.game.parseGameResolution
 import com.layzen.bdotools.feature.uieditor.domain.game.writeChatVisibility
 import com.layzen.bdotools.feature.uieditor.domain.game.writeChats
 import com.layzen.bdotools.feature.uieditor.domain.game.writeCustomQuickSlots
@@ -51,8 +53,11 @@ class SlotsRepositoryImpl(private val storage: SlotsStorage) : SlotsRepository {
 
     override suspend fun load(account: String, edited: GamePreset): LoadedGame {
         val file = storage.readGameVariable(account)
+        val fallbackResolution = if (parseGameResolution(file.text) == null) {
+            storage.readGameOptions()?.let(::parseGameOptionsResolution)
+        } else null
         val presets = try {
-            parseGamePresets(file.text)
+            parseGamePresets(file.text, fallbackResolution)
         } catch (e: IllegalArgumentException) {
             throw SlotsException(SlotsError.NoGameVariable, e.message)
         }

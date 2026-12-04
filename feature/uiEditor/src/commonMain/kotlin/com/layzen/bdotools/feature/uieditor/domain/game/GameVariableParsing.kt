@@ -32,9 +32,35 @@ private const val CHAT_INDEX = "32"
  * [IllegalArgumentException]: значит, это не тот файл или игра ещё ни разу не сохраняла этот набор.
  */
 fun parseGameVariable(text: String, preset: GamePreset = GamePreset.General): GameVariable {
-    val resolution = requireNotNull(RESOLUTION.find(text)) { "Resolution not found" }.groupValues
+    return parseGameVariable(text, preset, parseScreen(text, null))
+}
+
+/** Первое сохранённое разрешение из файла аккаунта. */
+internal fun parseGameResolution(text: String): Pair<Int, Int>? =
+    RESOLUTION.find(text)?.destructured?.let { (width, height) -> positiveResolution(width, height) }
+
+/** Запасное разрешение из общих настроек клиента. */
+internal fun parseGameOptionsResolution(text: String): Pair<Int, Int>? {
+    val options = text.removePrefix("\uFEFF").lineSequence().mapNotNull { line ->
+        val separator = line.indexOf('=')
+        if (separator < 0) null else line.take(separator).trim() to line.substring(separator + 1).trim()
+    }.toMap()
+    return positiveResolution(options["width"], options["height"])
+}
+
+private fun positiveResolution(width: String?, height: String?): Pair<Int, Int>? {
+    val x = width?.toIntOrNull()?.takeIf { it > 0 } ?: return null
+    val y = height?.toIntOrNull()?.takeIf { it > 0 } ?: return null
+    return x to y
+}
+
+private fun parseScreen(text: String, fallbackResolution: Pair<Int, Int>?): ScreenSpace {
+    val (width, height) = requireNotNull(parseGameResolution(text) ?: fallbackResolution) { "Resolution not found" }
     val uiScale = UI_SCALE.find(text)?.groupValues?.get(1)?.toDoubleOrNull() ?: 1.0
-    val screen = ScreenSpace(resolution[1].toInt(), resolution[2].toInt(), uiScale)
+    return ScreenSpace(width, height, uiScale)
+}
+
+private fun parseGameVariable(text: String, preset: GamePreset, screen: ScreenSpace): GameVariable {
     val entries = Regex("""<${preset.tag}\s[^>]*>""").findAll(text).map { attributesOf(it.value) }.toList()
     val uiData = entries
         .mapNotNull { parseUiData(it) }
@@ -46,11 +72,12 @@ fun parseGameVariable(text: String, preset: GamePreset = GamePreset.General): Ga
     return GameVariable(screen, uiData, customQuickSlots, parseChats(entries, screen), splitHp)
 }
 
-/** Все наборы позиций, которые есть в файле: общий обязателен, пресеты 1–3 — если игра их сохраняла. */
-fun parseGamePresets(text: String): Map<GamePreset, GameVariable> {
-    val general = parseGameVariable(text)
+/** Все сохранённые наборы позиций. Если в файле нет разрешения, используется [fallbackResolution]. */
+fun parseGamePresets(text: String, fallbackResolution: Pair<Int, Int>? = null): Map<GamePreset, GameVariable> {
+    val screen = parseScreen(text, fallbackResolution)
+    val general = parseGameVariable(text, GamePreset.General, screen)
     val presets = GamePreset.entries.drop(1).mapNotNull { preset ->
-        runCatching { parseGameVariable(text, preset) }.getOrNull()?.let { preset to it }
+        runCatching { parseGameVariable(text, preset, screen) }.getOrNull()?.let { preset to it }
     }
     return mapOf(GamePreset.General to general) + presets
 }

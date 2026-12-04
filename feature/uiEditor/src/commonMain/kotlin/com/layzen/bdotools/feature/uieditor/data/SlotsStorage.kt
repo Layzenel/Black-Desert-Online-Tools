@@ -24,6 +24,9 @@ interface SlotsStorage {
     /** Читает общий `gamevariable.xml` аккаунта [account]. */
     suspend fun readGameVariable(account: String): GameFile
 
+    /** Читает общий `GameOption.txt`, если игра его сохранила. */
+    suspend fun readGameOptions(): String?
+
     /**
      * Копирует текущий файл в `<account>\backups` и записывает [text]. Если файл изменился
      * после [expectedModified] — [SlotsError.FileChanged], ничего не записывается. Возвращает путь копии.
