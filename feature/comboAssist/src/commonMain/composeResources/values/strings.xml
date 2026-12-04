@@ -93,7 +93,7 @@
     <string name="combo_note">Пометка</string>
     <string name="combo_note_placeholder">Например: в прыжке, после рывка</string>
     <string name="combo_note_description">Трекер покажет её, когда этот шаг — следующий</string>
-    <string name="combo_warning_empty">Пустых ячеек: %1$d — оверлей их пропускает.</string>
+    <string name="combo_warning_empty">Пустых ячеек: %1$d. Они удалятся при сохранении.</string>
     <string name="combo_warning_chain">Ячейка %1$s: по данным это продолжение связки, а перед ним нет его запуска. Данные бывают неполными — проверь в игре.</string>
     
     

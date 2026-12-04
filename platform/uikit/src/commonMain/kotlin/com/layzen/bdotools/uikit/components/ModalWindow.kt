@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.layzen.bdotools.uikit.theme.AppTheme
@@ -16,7 +17,8 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * Модальное окно поверх страницы: [GameWindow] с крестиком в шапке.
  * Закрывается крестиком, клавишей Esc и кликом мимо окна, если [dismissible].
  * [aside] — панель слева от окна вровень с его верхним краем (описание элемента, на который навели):
- * окно из-за неё не сдвигается.
+ * окно из-за неё не сдвигается. [rightAside] выровнено по верхнему краю окна, справа под него
+ * зарезервирована ширина [rightAsideWidth].
  */
 @Composable
 fun ModalWindow(
@@ -26,6 +28,8 @@ fun ModalWindow(
     dismissible: Boolean = true,
     footer: (@Composable RowScope.() -> Unit)? = null,
     aside: (@Composable () -> Unit)? = null,
+    rightAsideWidth: Dp = Dp.Unspecified,
+    rightAside: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Dialog(
@@ -48,14 +52,36 @@ fun ModalWindow(
                     content = content,
                 )
                 Box { aside?.invoke() }
+                if (rightAside != null) Box { rightAside() }
             },
         ) { measurables, constraints ->
-            val window = measurables[0].measure(constraints)
+            val marginPx = margin.roundToPx()
+            val reserve = if (rightAside != null && rightAsideWidth != Dp.Unspecified) {
+                rightAsideWidth.roundToPx().coerceIn(0, constraints.maxWidth / 2)
+            } else 0
+            val window = measurables[0].measure(constraints.copy(maxWidth = constraints.maxWidth - reserve))
             val side = measurables[1].measure(Constraints())
-            // Размер — только окна: панель рисуется за его краем и не двигает окно по центру
-            layout(window.width, window.height) {
-                window.place(0, 0)
-                side.place(margin.roundToPx() - gap.roundToPx() - side.width, margin.roundToPx())
+            if (rightAside != null) {
+                val right = measurables[2].measure(
+                    Constraints(
+                        maxWidth = reserve,
+                        maxHeight = ((constraints.maxHeight - window.height) / 2 + window.height - marginPx).coerceAtLeast(0),
+                    ),
+                )
+                // Симметричное место сверху и снизу сохраняет центр окна при смене карточки.
+                val top = (right.height + marginPx - window.height).coerceAtLeast(0)
+                val left = (constraints.maxWidth - window.width - reserve).coerceIn(0, reserve)
+                layout(left + window.width + reserve, window.height + top * 2) {
+                    window.place(left, top)
+                    side.place(left + marginPx - gap.roundToPx() - side.width, top + marginPx)
+                    right.place(left + window.width - marginPx, top + marginPx)
+                }
+            } else {
+                // Размер — только окна: панель рисуется за его краем и не двигает окно по центру
+                layout(window.width, window.height) {
+                    window.place(0, 0)
+                    side.place(marginPx - gap.roundToPx() - side.width, marginPx)
+                }
             }
         }
     }

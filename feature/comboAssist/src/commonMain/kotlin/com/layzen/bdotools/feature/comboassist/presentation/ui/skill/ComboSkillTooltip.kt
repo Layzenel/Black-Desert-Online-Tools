@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -31,7 +32,7 @@ import org.jetbrains.compose.resources.stringResource
  * Подсказка с карточкой умения [item] вокруг [content] — тот же тултип, что в редакторе интерфейса
  * ([SkillTooltipContent]): описание, требования, команда и эффекты с цветами справочника. Подробности грузятся
  * при первом наведении, и тултип показывается, когда они пришли: растущая карточка у нижнего края окна
- * перепрыгивала из-под иконки наверх. [beside] — справа от элемента (строки списка в меню). [cell] — что это за ячейка в комбо.
+ * перепрыгивала из-под иконки наверх. [beside] — справа от элемента (строки списка в меню). [cell] — что это за ячейка в комбо. [fixed] подключает отдельную панель списка.
  */
 @Composable
 internal fun SkillHover(
@@ -39,11 +40,22 @@ internal fun SkillHover(
     loadDetails: suspend (Int) -> SkillDetails?,
     beside: Boolean = false,
     cell: CellNote? = null,
+    fixed: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     if (item == null) return content()
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val editorPreview = if (fixed) LocalEditorSkillPreview.current else null
+    if (editorPreview != null) {
+        val preview = remember(item, cell, loadDetails) { EditorSkillPreview(item, cell, loadDetails) }
+        DisposableEffect(hovered, preview, editorPreview) {
+            if (hovered) editorPreview.value = preview
+            onDispose { if (editorPreview.value === preview) editorPreview.value = null }
+        }
+        Box(Modifier.hoverable(interaction)) { content() }
+        return
+    }
     // null — ещё не грузили; загружено, но без текста — подробностей нет
     var details by remember(item.skillNo) { mutableStateOf<Result<SkillDetails?>?>(null) }
     LaunchedEffect(hovered, item.skillNo) { if (hovered && details == null) details = Result.success(loadDetails(item.skillNo)) }
@@ -57,11 +69,11 @@ internal fun SkillHover(
 
 /** Карточка умения [item] с загруженными подробностями [details] (`null` — подробностей нет). */
 @Composable
-internal fun SkillTooltipCard(item: SkillItem, details: SkillDetails?, cell: CellNote?) {
+internal fun SkillTooltipCard(item: SkillItem, details: SkillDetails?, cell: CellNote?, loading: Boolean = false) {
     val language = stringResource(Res.string.combo_names_language)
     val text = details?.text(language)
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceS)) {
-        SkillTooltipContent(item.skill.name(language), item.icon, text, KeyBindings.Default, failed = text == null)
+        SkillTooltipContent(item.skill.name(language), item.icon, text, KeyBindings.Default, failed = !loading && text == null)
         cell?.let { CellLine(it) }
     }
 }

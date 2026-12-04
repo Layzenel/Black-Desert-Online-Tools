@@ -6,6 +6,7 @@ import com.layzen.bdotools.composable.overlay.OverlayOptions
 import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.core.skill.domain.SkillDetails
 import com.layzen.bdotools.feature.comboassist.domain.combo.CellAt
+import com.layzen.bdotools.feature.comboassist.domain.combo.withoutEmptyCells
 import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboInteractor
 import com.layzen.bdotools.feature.comboassist.domain.combo.withClassGroupMoved
@@ -423,9 +424,20 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
 
     private fun save() = viewModelScope.launch {
         val combo = mutableState.value.combo ?: return@launch
-        interactor.save(combo)
+        val saved = combo.withoutEmptyCells()
+        interactor.save(saved)
         val combos = interactor.combos()
-        mutableState.update { it.copy(combos = combos, dirty = false) }
+        mutableState.update { state ->
+            if (state.combo != combo) return@update state.copy(combos = combos)
+            val columnsChanged = state.edited?.columns != saved.part(state.rageEdited)?.columns
+            editor.refresh(
+                state.copy(combo = saved, combos = combos, dirty = false, selection = state.selection.takeUnless { columnsChanged }),
+                skills,
+            )
+        }
+        if (saved != combo && mutableState.value.combo == saved) {
+            if (watcher?.isActive == true) restartWatching() else restartTraining()
+        }
     }
 
     /** Комбо из файла — в сохранённые, и первое из них открывается; не файл комбо — предупреждение в меню. */
