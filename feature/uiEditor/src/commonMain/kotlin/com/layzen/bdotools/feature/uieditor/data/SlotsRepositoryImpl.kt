@@ -1,6 +1,8 @@
 package com.layzen.bdotools.feature.uieditor.data
 
 import com.layzen.bdotools.core.folder.FolderAccess
+import com.layzen.bdotools.core.game.parseGameOptionsResolution
+import com.layzen.bdotools.core.game.parseGameResolution
 import com.layzen.bdotools.feature.uieditor.domain.error.SlotsError
 import com.layzen.bdotools.feature.uieditor.domain.error.SlotsException
 import com.layzen.bdotools.feature.uieditor.domain.file.LayoutCodec
@@ -9,9 +11,7 @@ import com.layzen.bdotools.feature.uieditor.domain.game.GamePreset
 import com.layzen.bdotools.feature.uieditor.domain.game.LoadedGame
 import com.layzen.bdotools.feature.uieditor.domain.game.SlotsRepository
 import com.layzen.bdotools.feature.uieditor.domain.game.chatWindowOrder
-import com.layzen.bdotools.feature.uieditor.domain.game.parseGameOptionsResolution
 import com.layzen.bdotools.feature.uieditor.domain.game.parseGamePresets
-import com.layzen.bdotools.feature.uieditor.domain.game.parseGameResolution
 import com.layzen.bdotools.feature.uieditor.domain.game.writeChatVisibility
 import com.layzen.bdotools.feature.uieditor.domain.game.writeChats
 import com.layzen.bdotools.feature.uieditor.domain.game.writeCustomQuickSlots

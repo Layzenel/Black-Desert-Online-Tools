@@ -16,7 +16,7 @@
     <string name="game_info_grid_show">Show grid</string>
     <string name="game_info_grid_step">Grid step (game UI units)</string>
     <string name="game_info_grid_opacity">Grid opacity: %1$d %</string>
-    <string name="game_info_grid_unreadable">Could not read the game resolution and interface size from gamevariable.xml, so the grid is hidden. Pick an account in the app.</string>
+    <string name="game_info_grid_unreadable">Could not read the game's display settings. Check the selected account and make sure gamevariable.xml and GameOption.txt are present.</string>
 
     <!-- Ping over the game -->
     <string name="game_info_ping_ms">%1$d ms</string>
