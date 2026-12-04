@@ -5,12 +5,12 @@ import com.layzen.bdotools.feature.gameinfo.domain.grid.GameScreenSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Размер экрана игры по файлу выбранного аккаунта в папке `Black Desert` ([accountText], [parseUiHeight]). */
+/** Размер экрана игры по файлу выбранного аккаунта в папке `Black Desert` ([readUiHeight]). */
 internal class DesktopGameScreenSource : GameScreenSource {
     override suspend fun uiHeight(): Double? = withContext(Dispatchers.IO) {
         runCatching {
             val settings = GameFolderSettings()
-            settings.folder?.let { accountText(it, settings.account) }?.let(::parseUiHeight)
+            settings.folder?.let { readUiHeight(it, settings.account) }
         }.getOrNull()
     }
 }

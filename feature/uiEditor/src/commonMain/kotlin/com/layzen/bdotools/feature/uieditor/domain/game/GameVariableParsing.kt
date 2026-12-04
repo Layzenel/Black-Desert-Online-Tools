@@ -1,5 +1,6 @@
 package com.layzen.bdotools.feature.uieditor.domain.game
 
+import com.layzen.bdotools.core.game.parseGameResolution
 import com.layzen.bdotools.core.xml.attributesOf
 import com.layzen.bdotools.feature.uieditor.domain.layout.ChatWindow
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotGroup
@@ -7,7 +8,6 @@ import com.layzen.bdotools.feature.uieditor.domain.layout.SlotPosition
 import com.layzen.bdotools.feature.uieditor.domain.screen.ScreenSpace
 import kotlin.math.roundToInt
 
-private val RESOLUTION = Regex("""<Resolution\s+Width="(\d+)"\s+Height="(\d+)"""")
 private val UI_SCALE = Regex("""<UiScale\s+Value="([\d.]+)"""")
 
 /** «Настройка быстрых слотов» — `<Bool Index="1">` в `<UIValue>` файла аккаунта; найдено сравнением файла до и после переключения. */
@@ -33,25 +33,6 @@ private const val CHAT_INDEX = "32"
  */
 fun parseGameVariable(text: String, preset: GamePreset = GamePreset.General): GameVariable {
     return parseGameVariable(text, preset, parseScreen(text, null))
-}
-
-/** Первое сохранённое разрешение из файла аккаунта. */
-internal fun parseGameResolution(text: String): Pair<Int, Int>? =
-    RESOLUTION.find(text)?.destructured?.let { (width, height) -> positiveResolution(width, height) }
-
-/** Запасное разрешение из общих настроек клиента. */
-internal fun parseGameOptionsResolution(text: String): Pair<Int, Int>? {
-    val options = text.removePrefix("\uFEFF").lineSequence().mapNotNull { line ->
-        val separator = line.indexOf('=')
-        if (separator < 0) null else line.take(separator).trim() to line.substring(separator + 1).trim()
-    }.toMap()
-    return positiveResolution(options["width"], options["height"])
-}
-
-private fun positiveResolution(width: String?, height: String?): Pair<Int, Int>? {
-    val x = width?.toIntOrNull()?.takeIf { it > 0 } ?: return null
-    val y = height?.toIntOrNull()?.takeIf { it > 0 } ?: return null
-    return x to y
 }
 
 private fun parseScreen(text: String, fallbackResolution: Pair<Int, Int>?): ScreenSpace {

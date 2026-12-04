@@ -32,7 +32,7 @@ While the game hides the cursor (combat mode), the button and windows pass click
 - "Crowd controls on slots" — crowd control icons (stun, knockdown and so on) at the
   bottom of the icon, as in game. Crowd controls against monsters only are not shown; they hide together with the shields.
 
-- "Show grid" and "Grid step (game UI units)" (10, 25 or 50) and a "Grid opacity" slider (20 to 100 %) — a grid over the game screen to line windows up, measured from the crosshair (the screen center). It assumes the game is fullscreen or windowed fullscreen on the primary monitor; the resolution and interface size come from `gamevariable.xml`.
+- "Show grid" and "Grid step (game UI units)" (10, 25 or 50) and a "Grid opacity" slider (20 to 100 %) — a grid over the game screen to line windows up, measured from the crosshair (the screen center). It assumes the game is fullscreen or windowed fullscreen on the primary monitor; the resolution and interface size come from `gamevariable.xml`. If that file omits the resolution, the grid reads it from `GameOption.txt`.
 
 **"Combo"** — saved combos: "Show combo" (the schema of the combo under the cursor appears next to the menu), "Hide
 combo" (game watching stops too) and "Edit combo" (opens the app). In the right half of the screen the menu opens to

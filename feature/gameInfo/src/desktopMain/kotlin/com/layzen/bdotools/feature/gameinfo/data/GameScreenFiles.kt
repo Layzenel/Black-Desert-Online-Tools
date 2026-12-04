@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.gameinfo.data
 
+import com.layzen.bdotools.core.game.parseGameOptionsResolution
+import com.layzen.bdotools.core.game.parseGameResolution
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
@@ -8,17 +10,25 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 
-private val RESOLUTION_HEIGHT = Regex("""<Resolution\s+Width="\d+"\s+Height="(\d+)"""")
 private val UI_SCALE = Regex("""<UiScale\s+Value="([\d.]+)"""")
 
 /**
  * Высота экрана игры в UI-px по тексту файла аккаунта: высота разрешения, делённая на «Размер интерфейса»
- * (2560×1440 при 0,8 — 1800); `null`, если разрешения нет. Нет масштаба — интерфейс 100 %.
+ * (2560×1440 при 0,8 — 1800). Если в файле аккаунта нет разрешения, берёт [fallbackHeight].
  */
-internal fun parseUiHeight(accountText: String): Double? {
-    val height = RESOLUTION_HEIGHT.find(accountText)?.groupValues?.get(1)?.toDoubleOrNull() ?: return null
+internal fun parseUiHeight(accountText: String, fallbackHeight: () -> Int? = { null }): Double? {
+    val height = parseGameResolution(accountText)?.second ?: fallbackHeight() ?: return null
     val scale = UI_SCALE.find(accountText)?.groupValues?.get(1)?.toDoubleOrNull()?.takeIf { it > 0 } ?: 1.0
     return height / scale
+}
+
+/** Читает высоту экрана для сетки, используя общие настройки клиента как запасной источник разрешения. */
+internal fun readUiHeight(folder: Path, account: String?): Double? {
+    val text = accountText(folder, account) ?: return null
+    return parseUiHeight(text) {
+        val options = folder.resolve("GameOption.txt").takeIf { Files.isRegularFile(it) }
+        options?.let { parseGameOptionsResolution(Files.readAllBytes(it).decodeToString())?.second }
+    }
 }
 
 /**

@@ -16,7 +16,7 @@
     <string name="game_info_grid_show">Показать сетку</string>
     <string name="game_info_grid_step">Шаг сетки (единицы интерфейса игры)</string>
     <string name="game_info_grid_opacity">Непрозрачность сетки: %1$d %</string>
-    <string name="game_info_grid_unreadable">Не удалось прочитать разрешение и размер интерфейса игры из gamevariable.xml, сетка не показывается. Выберите аккаунт в программе.</string>
+    <string name="game_info_grid_unreadable">Не удалось прочитать настройки экрана игры. Проверьте выбранный аккаунт и наличие gamevariable.xml и GameOption.txt.</string>
 
     <!-- Пинг поверх игры -->
     <string name="game_info_ping_ms">%1$d мс</string>
