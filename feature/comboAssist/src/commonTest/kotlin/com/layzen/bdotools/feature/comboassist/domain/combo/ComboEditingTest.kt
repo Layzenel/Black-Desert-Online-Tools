@@ -48,6 +48,28 @@ class ComboEditingTest {
         assertEquals(listOf(ComboColumn.Single(ComboCell(1)), ComboColumn.Single(ComboCell(2))), result.columns)
     }
 
+    @Test
+    fun savingCompactsNormalAndRageColumns() {
+        val blank = ComboCell()
+        val first = ComboCell(1, note = "keep")
+        val second = ComboCell(2, chain = true)
+        val third = ComboCell(3)
+        val combo = empty.copy(
+            columns = listOf(
+                ComboColumn.Single(blank),
+                ComboColumn.Fork(listOf(listOf(first, blank, second), listOf(blank), listOf(third, blank))),
+                ComboColumn.Fork(listOf(listOf(blank), listOf(blank))),
+            ),
+            rage = ComboRage(listOf(ComboColumn.Fork(listOf(listOf(blank), listOf(third, blank)))), pool = listOf(4)),
+        )
+
+        val saved = combo.withoutEmptyCells()
+
+        assertEquals(listOf(ComboColumn.Fork(listOf(listOf(first, second), listOf(third)))), saved.columns)
+        assertEquals(ComboRage(listOf(ComboColumn.Single(third)), pool = listOf(4)), saved.rage)
+        assertEquals(emptyList(), empty.withoutEmptyCells().columns)
+    }
+
     private fun row(vararg skills: Int) = Combo("c", "c", "striker", skills.map { ComboColumn.Single(ComboCell(it)) })
 
     private fun Combo.skillRows() = columns.map { column -> column.lanes.map { lane -> lane.map { it.skillNo } } }

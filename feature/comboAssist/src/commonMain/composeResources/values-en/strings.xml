@@ -93,7 +93,7 @@
     <string name="combo_note">Note</string>
     <string name="combo_note_placeholder">For example: while jumping, after a dash</string>
     <string name="combo_note_description">The tracker shows it when this step is next</string>
-    <string name="combo_warning_empty">Empty cells: %1$d. The overlay skips them.</string>
+    <string name="combo_warning_empty">Empty cells: %1$d. Saving removes them.</string>
     <string name="combo_warning_chain">Cell %1$s: the data says this is a chain follow-up, but its launcher is not before it. The data can be incomplete, so check in game.</string>
     
     

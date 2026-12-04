@@ -43,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Меню слева: комбо и его класс, список умений, филлеры. Комбо всегда повторяется с первой ячейки. */
 @Composable
-internal fun ComboSidebarContent(state: ComboState, onEvent: (ComboEvent) -> Unit, loadDetails: suspend (Int) -> SkillDetails?, paletteDrag: PaletteDrag) {
+internal fun ComboSidebarContent(state: ComboState, onEvent: (ComboEvent) -> Unit, loadDetails: suspend (Int) -> SkillDetails?, paletteDrag: PaletteDrag, skillListModifier: Modifier) {
     val tint = ColorFilter.tint(AppTheme.colors.textBeige)
     SectionHeader(stringResource(Res.string.combo_section_class))
     ClassSelect(state.characterClass, { onEvent(ComboEvent.SelectClass(it)) }, tint)
@@ -63,7 +63,7 @@ internal fun ComboSidebarContent(state: ComboState, onEvent: (ComboEvent) -> Uni
         )
     }
     SectionDivider()
-    SkillPalette(state, onEvent, loadDetails, paletteDrag)
+    SkillPalette(state, onEvent, loadDetails, paletteDrag, skillListModifier)
     SectionDivider()
     FillersSection(state, onEvent, loadDetails)
 }

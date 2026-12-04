@@ -97,15 +97,26 @@ fun Combo.removeCell(at: CellAt): ComboEdit {
         is ComboColumn.Fork -> {
             val lanes = column.lanes.mapIndexed { i, cells -> if (i == at.lane) cells.filterIndexed { j, _ -> j != at.index } else cells }
                 .filter { it.isNotEmpty() }
-            val replacement = when (lanes.size) {
-                0 -> emptyList()
-                1 -> lanes.single().map { ComboColumn.Single(it) }
-                else -> listOf(column.copy(lanes = lanes))
-            }
-            columns.take(at.column) + replacement + columns.drop(at.column + 1)
+            columns.take(at.column) + columnsForLanes(lanes) + columns.drop(at.column + 1)
         }
     }
     return ComboEdit(copy(columns = result), null)
+}
+
+private fun columnsForLanes(lanes: List<List<ComboCell>>): List<ComboColumn> = when (lanes.size) {
+    0 -> emptyList()
+    1 -> lanes.single().map { ComboColumn.Single(it) }
+    else -> listOf(ComboColumn.Fork(lanes))
+}
+
+/** Убирает пустые ячейки из обычного комбо и варианта под гневом, сохраняя порядок умений. */
+fun Combo.withoutEmptyCells(): Combo = copy(
+    columns = columns.withoutEmptyCells(),
+    rage = rage?.let { it.copy(columns = it.columns.withoutEmptyCells()) },
+)
+
+private fun List<ComboColumn>.withoutEmptyCells(): List<ComboColumn> = flatMap { column ->
+    columnsForLanes(column.lanes.map { cells -> cells.filter { it.skillNo != null } }.filter { it.isNotEmpty() })
 }
 
 /**

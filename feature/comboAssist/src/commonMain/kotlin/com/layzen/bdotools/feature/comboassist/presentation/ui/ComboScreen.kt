@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.focusable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -45,6 +47,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Box
 import com.layzen.bdotools.feature.comboassist.presentation.ui.editor.OptionalSkillsEditor
 import com.layzen.bdotools.feature.comboassist.presentation.ui.sidebar.ComboSidebarContent
+import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.EditorSkillPreview
+import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.EditorSkillPreviewPanel
+import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.LocalEditorSkillPreview
 import com.layzen.bdotools.feature.comboassist.presentation.ui.overlaysettings.OverlaySettingsPanel
 import com.layzen.bdotools.feature.comboassist.resources.Res
 import com.layzen.bdotools.feature.comboassist.resources.combo_delete
@@ -118,6 +123,8 @@ fun ComboScreen(state: ComboState, canWatchGame: Boolean, onEvent: (ComboEvent) 
     // начало страницы в окне: иконка перетаскиваемого умения рисуется поверх неё в координатах окна
     var origin by remember { mutableStateOf(Offset.Zero) }
     Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
+    val preview = remember(state.mode) { mutableStateOf<EditorSkillPreview?>(null) }
+    var skillListTop by remember { mutableStateOf(0f) }
     ToolPage(
         modifier = Modifier.fillMaxSize().focusRequester(focus).onKeyEvent { event ->
             // Ctrl+Z — отменить, Ctrl+Y и Ctrl+Shift+Z — повторить, как в редакторе интерфейса
@@ -132,7 +139,14 @@ fun ComboScreen(state: ComboState, canWatchGame: Boolean, onEvent: (ComboEvent) 
             action != null
         }.focusable(),
         sidebarWidth = ComboDimens.sidebarWidth,
-        sidebar = { ComboSidebarContent(state, onEvent, loadDetails, paletteDrag) },
+        sidebar = {
+            CompositionLocalProvider(LocalEditorSkillPreview provides preview.takeIf { state.mode == ComboMode.Editor }) {
+                ComboSidebarContent(
+                    state, onEvent, loadDetails, paletteDrag,
+                    Modifier.onGloballyPositioned { skillListTop = it.positionInRoot().y },
+                )
+            }
+        },
         sidebarFooter = {
             val unnamed = needsName(state.combo?.name.orEmpty())
             if (state.importFailed) WarningText(stringResource(Res.string.combo_import_failed))
@@ -187,6 +201,12 @@ fun ComboScreen(state: ComboState, canWatchGame: Boolean, onEvent: (ComboEvent) 
                 if (state.mode == ComboMode.Overlay && canWatchGame) OverlaySettingsPanel(state, onEvent, loadDetails)
                 else EditorContent(state, onEvent, loadDetails, paletteDrag)
             }
+        }
+        if (state.mode == ComboMode.Editor) {
+            EditorSkillPreviewPanel(
+                preview.value,
+                Modifier.padding(top = with(LocalDensity.current) { (skillListTop - origin.y).coerceAtLeast(0f).toDp() }),
+            )
         }
     }
     PaletteDragGhost(paletteDrag, origin) { state.skills[it]?.icon }
