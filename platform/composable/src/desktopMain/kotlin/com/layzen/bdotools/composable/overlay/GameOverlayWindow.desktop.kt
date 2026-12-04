@@ -30,7 +30,7 @@ actual fun GameOverlayWindow(id: String, anchor: OverlayAnchor, size: DpSize, co
     val state = rememberWindowState(position = remember { savedPosition(id, anchor, size) }, size = size)
     val shown by rememberOverlayShown()
     // кнопка меню поднимается над окном после каждого его появления
-    LaunchedEffect(shown) { if (shown) OverlayLayers.overlayShown++ }
+    LaunchedEffect(shown) { if (shown) notifyOverlayWindowShown() }
     // скрытое окно не держим: у каждого окна своя поверхность отрисовки в памяти; место и размер — в state выше
     if (!shown) return
     Window(

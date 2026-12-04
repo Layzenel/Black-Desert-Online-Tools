@@ -4,6 +4,7 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.layzen.bdotools.uikit.components.windowDecorationHeight
 import com.layzen.bdotools.uikit.theme.AppTheme
 import kotlinx.coroutines.delay
@@ -44,6 +46,7 @@ internal actual fun OverlayPanelWindow(open: Boolean, aside: (@Composable () -> 
     val state = rememberWindowState(position = WindowPosition(panel.x, panel.y), size = measured)
     // скрытое окно не держим: у каждого окна своя поверхность отрисовки в памяти; место и размер — в state выше
     if (!shown) return
+    val viewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)
     Window(
         onCloseRequest = {},
         state = state,
@@ -80,7 +83,10 @@ internal actual fun OverlayPanelWindow(open: Boolean, aside: (@Composable () -> 
             panel = DpOffset(panel.x + dx.dp, panel.y + dy.dp)
             savePosition(PANEL_ID, panel.x, panel.y)
         }
-        Box(fit) { content(drag) }
+        // Compose назначает окну своего владельца. Настройки меню должны менять ViewModel окон оверлея.
+        CompositionLocalProvider(LocalViewModelStoreOwner provides viewModelStoreOwner) {
+            Box(fit) { content(drag) }
+        }
     }
     aside?.let { AsideWindow(panel, it) }
 }
