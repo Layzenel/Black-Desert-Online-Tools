@@ -194,10 +194,9 @@
     <string name="portraits_notes_where_window">"Account Character Overview"</string>
     <string name="portraits_notes_warning">Close the game before syncing: while it is running, on character switch, teleport or exit it will overwrite the file with the memos from its memory. The website can't check whether the game is running.</string>
     <string name="portraits_notes_game_closed">Game is closed</string>
-    <string name="portraits_notes_game_running">The game is running. Close it and click "Check again": while it is running, on character switch, teleport or exit it will overwrite the file with the memos from its memory.</string>
-    <string name="portraits_notes_recheck">Check again</string>
-    <string name="portraits_notes_recheck_tooltip">Check the notes again</string>
-    <string name="portraits_error_game_running">The game is running, memos were not written. Close the game and sync again.</string>
+    <string name="portraits_notes_game_running">The game is running. Close it to sync memos. The game overwrites this file when you switch characters, teleport, or exit.</string>
+    <string name="portraits_game_status_unknown">Waiting to confirm that the game is closed.</string>
+    <string name="portraits_error_game_running">The game is running. Close it to save your changes.</string>
     <string name="portraits_notes_changes">Memos to change (%1$d)</string>
     <string name="portraits_notes_added">new memo</string>
     <string name="portraits_notes_none">The memos in the game file already match the memos on the portraits.</string>

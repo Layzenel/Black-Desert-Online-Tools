@@ -194,10 +194,9 @@
     <string name="portraits_notes_where_window">«Просмотр персонажей аккаунта»</string>
     <string name="portraits_notes_warning">Закройте игру перед синхронизацией: пока она запущена, при смене персонажа, телепорте или выходе она перезапишет файл заметками из своей памяти. Сайт не может проверить, запущена ли игра.</string>
     <string name="portraits_notes_game_closed">Игра закрыта</string>
-    <string name="portraits_notes_game_running">Игра запущена. Закройте её и нажмите «Проверить снова»: пока она работает, при смене персонажа, телепорте или выходе она перезапишет файл заметками из своей памяти.</string>
-    <string name="portraits_notes_recheck">Проверить снова</string>
-    <string name="portraits_notes_recheck_tooltip">Проверить заметки ещё раз</string>
-    <string name="portraits_error_game_running">Игра запущена, заметки не записаны. Закройте игру и синхронизируйте снова.</string>
+    <string name="portraits_notes_game_running">Игра запущена. Закройте её, чтобы синхронизировать заметки. Игра перезаписывает этот файл при смене персонажа, телепорте или выходе.</string>
+    <string name="portraits_game_status_unknown">Ожидание подтверждения, что игра закрыта.</string>
+    <string name="portraits_error_game_running">Игра запущена. Закройте её, чтобы записать изменения.</string>
     <string name="portraits_notes_changes">Изменятся заметки (%1$d)</string>
     <string name="portraits_notes_added">новая заметка</string>
     <string name="portraits_notes_none">Заметки в файле игры уже совпадают с заметками на портретах.</string>

@@ -1,6 +1,8 @@
 package com.layzen.bdotools.feature.uieditor.presentation.ui.dialog
 
 import androidx.compose.runtime.Composable
+import com.layzen.bdotools.composable.game.LocalGameRunning
+import com.layzen.bdotools.core.game.canDetectGameProcess
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotGroup
 import com.layzen.bdotools.feature.uieditor.presentation.event.SlotsEvent
 import com.layzen.bdotools.feature.uieditor.presentation.state.SlotsDialog
@@ -29,7 +31,9 @@ internal fun SlotsDialogs(state: SlotsState, onEvent: (SlotsEvent) -> Unit) {
         is SlotsDialog.Preview -> state.loaded?.game?.screen?.let {
             LayoutPreviewDialog(dialog, state.skills, it, state.background, state.backgroundShown, state.backgroundDim, onEvent)
         }
-        is SlotsDialog.ConfirmApply -> ApplyDialog(dialog, state.loaded?.presets?.keys?.sorted().orEmpty(), state.layout, state.skills, onEvent)
+        is SlotsDialog.ConfirmApply -> ApplyDialog(
+            dialog, state.loaded?.presets?.keys?.sorted().orEmpty(), state.layout, state.skills, state.busy, onEvent,
+        )
         is SlotsDialog.EditMemo -> {
             val language = stringResource(Res.string.slots_skill_names_language)
             val name = state.skills.skill(dialog.skillNo)?.name(language) ?: stringResource(Res.string.slots_skill_number, dialog.skillNo)
@@ -53,6 +57,7 @@ internal fun SlotsDialogs(state: SlotsState, onEvent: (SlotsEvent) -> Unit) {
             confirm = stringResource(Res.string.slots_undo_apply_confirm),
             onCancel = close,
             onConfirm = { onEvent(SlotsEvent.ConfirmUndoApply) },
+            confirmEnabled = !state.busy && (!canDetectGameProcess || LocalGameRunning.current == false),
         )
     }
 }

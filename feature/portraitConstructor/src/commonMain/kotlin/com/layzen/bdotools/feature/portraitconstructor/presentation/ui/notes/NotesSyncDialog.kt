@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import com.layzen.bdotools.core.game.canDetectGameProcess
 import com.layzen.bdotools.feature.portraitconstructor.domain.memo.MemoChange
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.NotesSyncDialogState
@@ -30,11 +31,10 @@ import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_description
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_game_closed
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_game_running
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_game_status_unknown
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_loading
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_none
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_none_hint
-import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_recheck
-import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_recheck_tooltip
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_title
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_notes_warning
 import com.layzen.bdotools.uikit.components.ActionButton
@@ -53,7 +53,12 @@ import org.jetbrains.compose.resources.stringResource
  * и список заметок, которые изменятся. «Синхронизировать» есть, только когда менять что-то нужно.
  */
 @Composable
-internal fun NotesSyncDialog(state: NotesSyncDialogState, portraits: List<PortraitItem>, onEvent: (PortraitsEvent) -> Unit) {
+internal fun NotesSyncDialog(
+    state: NotesSyncDialogState,
+    gameRunning: Boolean?,
+    portraits: List<PortraitItem>,
+    onEvent: (PortraitsEvent) -> Unit,
+) {
     val changes = state.changes
     val close = { onEvent(PortraitsEvent.CloseNotesSync) }
     ModalWindow(
@@ -62,13 +67,11 @@ internal fun NotesSyncDialog(state: NotesSyncDialogState, portraits: List<Portra
         modifier = Modifier.width(PortraitsDimens.notesDialogWidth),
         footer = {
             ActionButton(ActionButtonState.Neutral(stringResource(Res.string.portraits_cancel), onClick = close, tooltip = stringResource(Res.string.portraits_cancel_tooltip)))
-            when {
-                state.gameRunning == true ->
-                    ActionButton(ActionButtonState.Neutral(stringResource(Res.string.portraits_notes_recheck), onClick = { onEvent(PortraitsEvent.OpenNotesSync) }, tooltip = stringResource(Res.string.portraits_notes_recheck_tooltip)))
-                !changes.isNullOrEmpty() -> ActionButton(
+            if (!changes.isNullOrEmpty()) {
+                ActionButton(
                     ActionButtonState.Positive(
                         stringResource(Res.string.portraits_notes_apply),
-                        enabled = state.canApply,
+                        enabled = state.canApply(gameRunning),
                         onClick = { onEvent(PortraitsEvent.ApplyNotesSync) },
                         tooltip = stringResource(Res.string.portraits_notes_apply_tooltip),
                     ),
@@ -82,12 +85,12 @@ internal fun NotesSyncDialog(state: NotesSyncDialogState, portraits: List<Portra
         ) {
             DescriptionText(stringResource(Res.string.portraits_notes_description))
             GameWindowHint()
-            if (changes != null) GameStatus(state, onEvent)
+            if (changes != null) GameStatus(gameRunning, state, onEvent)
             when {
                 changes == null -> LoadingRow(stringResource(Res.string.portraits_notes_loading))
                 changes.isEmpty() -> {
                     DescriptionText(stringResource(Res.string.portraits_notes_none))
-                    if (state.gameRunning != false) DescriptionText(stringResource(Res.string.portraits_notes_none_hint))
+                    if (!canDetectGameProcess) DescriptionText(stringResource(Res.string.portraits_notes_none_hint))
                 }
                 else -> {
                     ChangeList(changes, portraits)
@@ -103,11 +106,15 @@ internal fun NotesSyncDialog(state: NotesSyncDialogState, portraits: List<Portra
  * поэтому просит подтвердить галочкой.
  */
 @Composable
-private fun GameStatus(state: NotesSyncDialogState, onEvent: (PortraitsEvent) -> Unit) {
-    when (state.gameRunning) {
+private fun GameStatus(gameRunning: Boolean?, state: NotesSyncDialogState, onEvent: (PortraitsEvent) -> Unit) {
+    when (gameRunning) {
         true -> WarningText(stringResource(Res.string.portraits_notes_game_running))
         false -> Unit
         null -> {
+            if (canDetectGameProcess) {
+                WarningText(stringResource(Res.string.portraits_game_status_unknown))
+                return
+            }
             WarningText(stringResource(Res.string.portraits_notes_warning))
             val toggle = { onEvent(PortraitsEvent.ConfirmGameClosed(!state.gameClosedConfirmed)) }
             Row(

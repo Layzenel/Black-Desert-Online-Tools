@@ -2,6 +2,7 @@ package com.layzen.bdotools.feature.portraitconstructor.presentation.state
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.layzen.bdotools.core.folder.FolderAccess
+import com.layzen.bdotools.core.game.canDetectGameProcess
 import com.layzen.bdotools.feature.portraitconstructor.domain.backup.BackupInfo
 import com.layzen.bdotools.core.portrait.PortraitDecoration
 
@@ -16,7 +17,7 @@ data class PortraitsState(
     val names: Map<String, String> = emptyMap(),
     /** Показывать ли имена [names] под портретами сетки. */
     val namesShown: Boolean = false,
-    /** Запущена ли игра (проверяется, когда открывают меню порядка); `null` — платформа не знает (сайт). */
+    /** Состояние процесса игры. `null`, пока проверка недоступна. */
     val gameRunning: Boolean? = null,
     /** Идёт чтение портретов; `null`, когда все прочитаны. */
     val loading: LoadProgress? = null,
@@ -36,6 +37,10 @@ data class PortraitsState(
     val busy: Busy? = null,
     val notice: Notice? = null,
 ) {
+    /** Разрешено ли менять порядок персонажей в файлах выбранного аккаунта. */
+    val canReorderCharacters: Boolean
+        get() = accountId != null && (!canDetectGameProcess || gameRunning == false)
+
     /** Есть ли хотя бы одна копия с портретом [characterId]. */
     fun hasBackups(characterId: String) = backups.any { characterId in it.characterIds }
 

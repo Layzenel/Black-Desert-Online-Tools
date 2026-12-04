@@ -60,11 +60,10 @@ sealed interface SlotsDialog {
     }
 
     /**
-     * Подтверждение записи в файл игры: игра должна быть закрыта. [target] — в какой набор позиций писать,
+     * Подтверждение записи в файл игры: игра должна быть закрыта. [targets] — в какие наборы позиций писать,
      * [skipped] — персонажи (`CharacterNo`), с которых сняли отметку: их навыки и надписи не запишутся.
-     * [gameRunning] — игра запущена (видно только на Desktop): запись не начнётся, пока её не закроют.
      */
-    data class ConfirmApply(val targets: Set<GamePreset>, val skipped: Set<String> = emptySet(), val gameRunning: Boolean = false) : SlotsDialog
+    data class ConfirmApply(val targets: Set<GamePreset>, val skipped: Set<String> = emptySet()) : SlotsDialog
 
     data class ConfirmDelete(val name: String) : SlotsDialog
 

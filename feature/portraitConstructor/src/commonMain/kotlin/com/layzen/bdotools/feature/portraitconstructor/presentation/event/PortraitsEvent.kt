@@ -67,8 +67,8 @@ sealed interface PortraitsEvent {
 
     data class StartReorder(val mode: ReorderMode) : PortraitsEvent
 
-    /** Открыли меню порядка: проверить, закрыта ли игра (менять персонажей можно только при закрытой). */
-    data object CheckGameRunning : PortraitsEvent
+    /** Изменилось состояние процесса игры. */
+    data class GameRunningChanged(val running: Boolean?) : PortraitsEvent
     data class PickReorderPortrait(val characterId: String) : PortraitsEvent
     data object CancelReorder : PortraitsEvent
 
@@ -87,7 +87,7 @@ sealed interface PortraitsEvent {
     data object CancelReplaceFavorite : PortraitsEvent
     data object ConfirmReplaceFavorite : PortraitsEvent
 
-    /** Открывает окно синхронизации или проверяет заново заметки и то, закрыта ли игра. */
+    /** Открывает окно синхронизации заметок. */
     data object OpenNotesSync : PortraitsEvent
     data class ConfirmGameClosed(val checked: Boolean) : PortraitsEvent
     data object CloseNotesSync : PortraitsEvent

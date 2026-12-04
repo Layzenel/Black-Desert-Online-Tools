@@ -24,12 +24,15 @@ Your own images instead of the portraits in the character selection window.
   ![Memo and badges](screenshots/portraitConstructor-decoration.en.png)
 
 - "Sync memos" — memos from the portraits go to the character memos in the "Account Character Overview" window.
+  In the Windows app, writing memos becomes available once the app detects that the game is closed.
 
 **Order and sets**
 
 - "Order" — swaps portraits two at a time until you turn the mode off with "Cancel" or Esc. Hover the button to pick:
   - "Character order" — the characters swap places in the character selection window, the background stays put, memos
-    and badges move with the characters. Only with the game closed: the order is written to the game files (backed up first);
+    and badges move with the characters. In the Windows app, the option becomes available once the app detects
+    that the game is closed. On the website, close the game before swapping characters. The app backs up the game
+    files before writing the new order.
   - "Background order" — the portraits swap pictures, memos, badges and the character order stay in place.
 - "Favorites" — saves all portraits as a set and brings it back in one click.
 - Backups — a portrait can be restored to what it was before a replacement.

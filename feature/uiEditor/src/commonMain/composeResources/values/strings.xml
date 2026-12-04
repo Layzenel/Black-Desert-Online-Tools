@@ -313,6 +313,6 @@
     <string name="slots_notice_layout_copied">Раскладка скопирована. Вставьте её в чат — другой игрок вставит текст в «Импорт».</string>
 
     <!-- Применение при запущенной игре -->
-    <string name="slots_apply_game_running">Игра запущена. Полностью закройте её и нажмите кнопку ещё раз: иначе она перезапишет файл.</string>
+    <string name="slots_apply_game_running">Чтобы изменить файлы игры, полностью закройте её.</string>
     <string name="slots_apply_archive_hint">Чтобы вернуть интерфейс как было и без BDO Tools, заранее сохраните его в игре: Настройки → Архив настроек → Сохранить.</string>
 </resources>

@@ -2,6 +2,7 @@ package com.layzen.bdotools.feature.portraitconstructor.data
 
 import com.layzen.bdotools.core.folder.FolderAccess
 import com.layzen.bdotools.core.folder.GameFolderSettings
+import com.layzen.bdotools.core.game.isGameRunning as detectGameRunning
 import com.layzen.bdotools.feature.portraitconstructor.domain.error.PortraitsError
 import com.layzen.bdotools.feature.portraitconstructor.domain.error.PortraitsException
 import java.nio.file.Path
@@ -147,7 +148,9 @@ internal class DesktopPortraitsStorage(
         "$TOOLS\\$TOOL\\$account\\$ORDER_BACKUP\\$file"
     }
 
-    override suspend fun isGameRunning(): Boolean = fileCall { isGameProcessRunning() }
+    override suspend fun isGameRunning(): Boolean = fileCall {
+        detectGameRunning() ?: throw PortraitsException(PortraitsError.Unknown)
+    }
 
     /** Папка [name] (копии, избранное, текущие портреты) в `BDO Tools\portraitConstructor\<account>`; без аккаунта — без его папки. */
     private fun area(name: String, account: String?): Path =

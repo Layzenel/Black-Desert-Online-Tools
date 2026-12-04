@@ -10,9 +10,6 @@ interface CharacterMemosRepository {
     /** Текущие заметки аккаунта: ID персонажа → заметка. */
     suspend fun memos(account: String): Map<String, String>
 
-    /** Запущена ли игра; `null`, если платформа не умеет это узнать (сайт). */
-    suspend fun isGameRunning(): Boolean?
-
     /**
      * Сохраняет копию файла, затем записывает в него [changes]. Файл перечитывается, чтобы не затереть свежие заметки.
      * Запущенная игра — [PortraitsError.GameRunning]: она всё равно перезаписала бы файл при смене персонажа,

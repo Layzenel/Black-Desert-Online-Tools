@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.layzen.bdotools.core.folder.FolderAccess
 import com.layzen.bdotools.feature.portraitconstructor.presentation.PortraitsViewModel
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
+import com.layzen.bdotools.composable.game.LocalGameRunning
 import com.layzen.bdotools.composable.portrait.rememberPortraitDecorator
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.PortraitsState
 import com.layzen.bdotools.feature.portraitconstructor.presentation.ui.decoration.DecorationColorsDialog
@@ -36,6 +37,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun PortraitsRoute(viewModel: PortraitsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val gameRunning = LocalGameRunning.current
+    LaunchedEffect(viewModel, gameRunning) { viewModel.onEvent(PortraitsEvent.GameRunningChanged(gameRunning)) }
     PortraitsScreen(state, viewModel::onEvent)
 }
 
@@ -63,7 +66,7 @@ fun PortraitsScreen(state: PortraitsState, onEvent: (PortraitsEvent) -> Unit) {
     state.decorationColors?.let { DecorationColorsDialog(it, decorator, onEvent) }
     state.restoreDialog?.let { RestoreDialog(it, state.portraits, onEvent) }
     state.favoritesDialog?.let { FavoritesDialog(it, onEvent) }
-    state.notesSyncDialog?.let { NotesSyncDialog(it, state.portraits, onEvent) }
+    state.notesSyncDialog?.let { NotesSyncDialog(it, state.gameRunning, state.portraits, onEvent) }
     state.busy?.let { BusyIndicator(it) }
     val notice = state.notice
     Toast(

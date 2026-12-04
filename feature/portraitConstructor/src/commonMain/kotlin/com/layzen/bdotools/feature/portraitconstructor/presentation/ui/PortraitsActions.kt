@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import com.layzen.bdotools.composable.portrait.drawable
+import com.layzen.bdotools.core.game.canDetectGameProcess
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.PortraitsState
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderState
@@ -34,6 +35,7 @@ import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reord
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_characters
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_characters_tooltip
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_game_running
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_game_status_unknown
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_cancel
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_cancel_hint
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_hotkey
@@ -103,7 +105,11 @@ internal fun PortraitsActions(state: PortraitsState, onEvent: (PortraitsEvent) -
 private fun RowScope.ReorderAction(state: PortraitsState, idle: Boolean, onEvent: (PortraitsEvent) -> Unit) {
     val reordering = state.reorder != null
     val enabled = reordering || idle && state.portraits.size >= ReorderState.SWAP_SIZE
-    val gameRunning = state.gameRunning == true
+    val reorderWarning = when {
+        state.gameRunning == true -> Res.string.portraits_reorder_game_running
+        canDetectGameProcess && state.gameRunning == null -> Res.string.portraits_game_status_unknown
+        else -> null
+    }
     val button = @Composable {
         ActionButton(
             ActionButtonState.Toggle(
@@ -125,15 +131,15 @@ private fun RowScope.ReorderAction(state: PortraitsState, idle: Boolean, onEvent
         HoverMenuBox(
             items = {
                 // что делает пункт — подсказкой справа; пока игра запущена, у «Порядка персонажей» вместо неё красная причина
-                HoverTooltip(tooltip = { MenuHint(Res.string.portraits_reorder_characters_tooltip, gameRunning) }, beside = true) {
+                HoverTooltip(tooltip = { MenuHint(Res.string.portraits_reorder_characters_tooltip, reorderWarning) }, beside = true) {
                     ActionMenuItem(
                         stringResource(Res.string.portraits_reorder_characters),
                         { onEvent(PortraitsEvent.StartReorder(ReorderMode.Characters)) },
-                        enabled = !gameRunning && state.accountId != null,
+                        enabled = state.canReorderCharacters,
                         icon = painterResource(Res.drawable.menu_order_characters),
                     )
                 }
-                HoverTooltip(tooltip = { MenuHint(Res.string.portraits_reorder_background_tooltip, warning = false) }, beside = true) {
+                HoverTooltip(tooltip = { MenuHint(Res.string.portraits_reorder_background_tooltip) }, beside = true) {
                     ActionMenuItem(
                         stringResource(Res.string.portraits_reorder_background),
                         { onEvent(PortraitsEvent.StartReorder(ReorderMode.Background)) },
@@ -142,7 +148,6 @@ private fun RowScope.ReorderAction(state: PortraitsState, idle: Boolean, onEvent
                 }
             },
             enabled = enabled,
-            onOpen = { onEvent(PortraitsEvent.CheckGameRunning) },
             content = button,
         )
     }
@@ -150,10 +155,10 @@ private fun RowScope.ReorderAction(state: PortraitsState, idle: Boolean, onEvent
 
 /** Текст подсказки пункта меню «Порядок»: что он делает или, если [warning], красная причина, почему он недоступен. */
 @Composable
-private fun MenuHint(hint: StringResource, warning: Boolean) {
+private fun MenuHint(hint: StringResource, warning: StringResource? = null) {
     val width = Modifier.widthIn(max = AppTheme.dimens.tooltipMaxWidth)
-    if (warning) {
-        WarningText(stringResource(Res.string.portraits_reorder_game_running), width)
+    if (warning != null) {
+        WarningText(stringResource(warning), width)
     } else {
         Text(stringResource(hint), width, style = AppTheme.typography.caption, color = AppTheme.colors.textPrimary)
     }

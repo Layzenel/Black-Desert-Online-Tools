@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.layzen.bdotools.account.AccountPicker
 import com.layzen.bdotools.account.AccountSwitcher
+import com.layzen.bdotools.composable.game.GameProcessEnvironment
 import com.layzen.bdotools.core.account.GameAccounts
 import com.layzen.bdotools.core.account.accountsModule
 import com.layzen.bdotools.core.language.AppLanguages
@@ -112,7 +113,9 @@ fun AppRoot(backStack: SnapshotStateList<Destination>, content: @Composable () -
             val language by languages.selected.collectAsState()
             // смена языка не возвращает на первую вкладку и не сбивает адрес
             PlatformNavigation(backStack)
-            LanguageEnvironment(language) { content() }
+            GameProcessEnvironment {
+                LanguageEnvironment(language) { content() }
+            }
         }
     }
 }
