@@ -15,8 +15,6 @@ class CharacterMemosRepositoryImpl(private val storage: PortraitsStorage) : Char
 
     override suspend fun memos(account: String): Map<String, String> = parseCharacterMemos(readLobby(account))
 
-    override suspend fun isGameRunning(): Boolean? = storage.isGameRunning()
-
     override suspend fun write(account: String, changes: List<MemoChange>): String {
         if (storage.isGameRunning() == true) throw PortraitsException(PortraitsError.GameRunning)
         val file = readLobby(account)

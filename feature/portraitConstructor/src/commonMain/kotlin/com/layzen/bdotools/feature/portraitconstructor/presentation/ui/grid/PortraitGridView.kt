@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.PortraitsState
+import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderMode
 import com.layzen.bdotools.uikit.components.HoverActionsBox
 
 /**
@@ -16,6 +17,7 @@ import com.layzen.bdotools.uikit.components.HoverActionsBox
 internal fun PortraitGridView(state: PortraitsState, onEvent: (PortraitsEvent) -> Unit) {
     val reorder = state.reorder
     val loading = state.loading != null
+    val canPickPortrait = reorder?.mode != ReorderMode.Characters || state.canReorderCharacters
     PortraitGridLayout(state.portraits) { portrait ->
         val id = portrait.characterId
         val name = state.names[id]?.takeIf { state.namesShown }
@@ -32,7 +34,7 @@ internal fun PortraitGridView(state: PortraitsState, onEvent: (PortraitsEvent) -
                     name = name,
                     selected = picked,
                     dimmed = !picked && swapPhase == null,
-                    onClick = { onEvent(PortraitsEvent.PickReorderPortrait(id)) },
+                    onClick = if (canPickPortrait) ({ onEvent(PortraitsEvent.PickReorderPortrait(id)) }) else null,
                 )
             }
             else -> {

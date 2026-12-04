@@ -17,9 +17,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.layzen.bdotools.feature.portraitconstructor.presentation.event.PortraitsEvent
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.PortraitsState
+import com.layzen.bdotools.feature.portraitconstructor.presentation.state.ReorderMode
 import com.layzen.bdotools.feature.portraitconstructor.resources.Res
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_grid_description
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_grid_title
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_game_status_unknown
+import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_game_running
 import com.layzen.bdotools.feature.portraitconstructor.resources.portraits_reorder_description
 import com.layzen.bdotools.uikit.components.ContentFrame
 import com.layzen.bdotools.uikit.components.SectionHeader
@@ -35,6 +38,12 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PortraitsPage(state: PortraitsState, onEvent: (PortraitsEvent) -> Unit) {
     val focus = remember { FocusRequester() }
     val reordering = state.reorder != null
+    val description = when {
+        state.reorder?.mode == ReorderMode.Characters && !state.canReorderCharacters ->
+            if (state.gameRunning == true) Res.string.portraits_reorder_game_running else Res.string.portraits_game_status_unknown
+        reordering -> Res.string.portraits_reorder_description
+        else -> Res.string.portraits_grid_description
+    }
     LaunchedEffect(reordering) { if (reordering) focus.requestFocus() }
     ContentFrame(
         Modifier
@@ -51,7 +60,7 @@ internal fun PortraitsPage(state: PortraitsState, onEvent: (PortraitsEvent) -> U
             SectionHeader(
                 stringResource(Res.string.portraits_grid_title, state.portraits.size),
                 Modifier.weight(1f),
-                description = stringResource(if (reordering) Res.string.portraits_reorder_description else Res.string.portraits_grid_description),
+                description = stringResource(description),
             )
             PortraitsFolderTools(state, onEvent)
         }

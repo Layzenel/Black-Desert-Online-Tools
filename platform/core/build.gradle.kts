@@ -23,6 +23,11 @@ kotlin {
             api(libs.koin.core)
             implementation(libs.kotlinx.serialization.json)
         }
+        val desktopMain by getting {
+            dependencies {
+                implementation(libs.jna.platform)
+            }
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)

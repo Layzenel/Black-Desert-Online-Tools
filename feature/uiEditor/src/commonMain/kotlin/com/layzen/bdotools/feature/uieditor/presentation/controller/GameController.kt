@@ -1,6 +1,7 @@
 package com.layzen.bdotools.feature.uieditor.presentation.controller
 
 import com.layzen.bdotools.core.account.GameAccounts
+import com.layzen.bdotools.core.game.canDetectGameProcess
 import com.layzen.bdotools.core.game.isGameRunning
 import com.layzen.bdotools.feature.uieditor.domain.error.SlotsError
 import com.layzen.bdotools.feature.uieditor.domain.error.SlotsException
@@ -11,6 +12,8 @@ import com.layzen.bdotools.feature.uieditor.presentation.SlotsContext
 import com.layzen.bdotools.feature.uieditor.presentation.state.PresetRef
 import com.layzen.bdotools.feature.uieditor.presentation.state.SlotsDialog
 import com.layzen.bdotools.feature.uieditor.presentation.state.SlotsNotice
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /** Чтение и запись `gamevariable.xml`, выбор аккаунта и подложка редактора. */
@@ -54,7 +57,7 @@ internal class GameController(
     /** По умолчанию раскладка пишется в тот набор, который открыт в редакторе. */
     fun openApply() {
         val edited = context.current.loaded?.edited ?: return
-        context.update { it.copy(dialog = SlotsDialog.ConfirmApply(setOf(edited), gameRunning = isGameRunning() == true)) }
+        context.update { it.copy(dialog = SlotsDialog.ConfirmApply(setOf(edited))) }
     }
 
     /** Ставит или снимает в диалоге применения отметку набора [preset], в который запишется раскладка. */
@@ -72,14 +75,10 @@ internal class GameController(
      * файл, ничего не пишется: перечитываем файл, но оставляем раскладку — её можно применить ещё раз, закрыв игру.
      */
     fun confirmApply() = context.launch(busy = true) {
+        if (!canWriteGameFiles()) return@launch
         val loaded = context.current.loaded ?: return@launch
         val dialog = context.current.dialog as? SlotsDialog.ConfirmApply ?: return@launch
-        if (isGameRunning() == true) {
-            // Игра перезапишет файл при выходе: окно остаётся открытым с предупреждением, пока её не закроют
-            context.update { it.copy(dialog = dialog.copy(gameRunning = true)) }
-            return@launch
-        }
-        val targets = dialog.targets
+        val targets = dialog.targets.takeIf { it.isNotEmpty() } ?: return@launch
         context.update { it.copy(dialog = null) }
         try {
             val backup = interactor.apply(loaded, context.current.layout, targets)
@@ -97,16 +96,22 @@ internal class GameController(
      * остаётся, её можно применить снова.
      */
     fun confirmUndoApply() = context.launch(busy = true) {
+        if (!canWriteGameFiles()) return@launch
+        if (context.current.dialog != SlotsDialog.ConfirmUndoApply || !context.current.canUndoApply) return@launch
         val loaded = context.current.loaded ?: return@launch
         context.update { it.copy(dialog = null) }
-        if (isGameRunning() == true) {
-            context.update { it.copy(notice = SlotsNotice.GameRunning) }
-            return@launch
-        }
         interactor.undoLastApply(loaded.account)
         refresh(loaded.account, loaded.edited)
         skills.load(loaded.account)
         context.update { it.copy(canUndoApply = false, notice = SlotsNotice.ApplyUndone) }
+    }
+
+    /** Повторно проверяет процесс перед записью: состояние кнопок может отставать от запуска игры. */
+    private suspend fun canWriteGameFiles(): Boolean {
+        if (!canDetectGameProcess) return true
+        if (withContext(Dispatchers.Default) { isGameRunning() } == false) return true
+        context.update { it.copy(notice = SlotsNotice.GameMustBeClosed) }
+        return false
     }
 
     /** Даёт выбрать картинку-подложку, сохраняет её для аккаунта и показывает на холсте. */

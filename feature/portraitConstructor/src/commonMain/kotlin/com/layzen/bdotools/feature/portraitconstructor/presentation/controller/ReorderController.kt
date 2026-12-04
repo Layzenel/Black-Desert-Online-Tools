@@ -30,29 +30,28 @@ internal class ReorderController(private val context: PortraitsContext) {
 
     /** Включает режим перестановки [mode] и показывает подсказку. */
     fun start(mode: ReorderMode) {
-        if (mode == ReorderMode.Characters && !canSwapCharacters()) return
+        if (mode == ReorderMode.Characters && !context.current.canReorderCharacters) return
         context.update { it.copy(reorder = ReorderState(mode), notice = Notice(NoticeKind.ReorderHint)) }
     }
 
     /** Выключает режим перестановки. */
     fun cancel() = context.update { it.copy(reorder = null) }
 
-    /** Узнаёт, запущена ли игра: от этого зависит, можно ли менять персонажей местами. */
-    fun checkGameRunning() = context.launch {
-        val running = context.characters.isGameRunning()
-        context.update { it.copy(gameRunning = running) }
+    /** Сбрасывает выбор пары, если игра уже может перезаписать порядок персонажей. */
+    fun onGameRunningChanged() {
+        val state = context.current
+        if (state.reorder?.mode != ReorderMode.Characters || state.canReorderCharacters) return
+        context.update { it.copy(reorder = state.reorder.copy(first = null)) }
     }
 
     /** Выбирает портрет [characterId]: первым в паре или вторым — тогда запускает обмен. */
     fun pick(characterId: String) {
         val mode = context.current.reorder ?: return
         // пока идёт обмен, второй не начинается: он прочитал бы ещё не записанные портреты
-        if (swapping) return
+        if (swapping || mode.mode == ReorderMode.Characters && !context.current.canReorderCharacters) return
         val pair = mode.pairWith(characterId)
         if (pair == null) context.update { it.copy(reorder = mode.toggled(characterId)) } else swap(mode.mode, pair.first, pair.second)
     }
-
-    private fun canSwapCharacters(): Boolean = context.current.accountId != null && context.current.gameRunning != true
 
     private fun swap(mode: ReorderMode, first: String, second: String) {
         // режим остаётся включённым: можно сразу выбирать следующую пару

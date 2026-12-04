@@ -18,8 +18,6 @@ internal class CharactersRepositoryImpl(
     override suspend fun names(characterIds: Collection<String>): Map<String, String> =
         readNames(characterIds)
 
-    override suspend fun isGameRunning(): Boolean? = storage.isGameRunning()
-
     override suspend fun swapOrder(account: String, first: String, second: String): String {
         if (storage.isGameRunning() == true) throw PortraitsException(PortraitsError.GameRunning)
         val variables = storage.readUserCacheFile(account, GAME_VARIABLE) ?: throw PortraitsException(PortraitsError.Unknown)

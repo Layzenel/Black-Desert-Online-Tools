@@ -313,6 +313,6 @@
     <string name="slots_notice_layout_copied">Layout copied. Paste it in chat; the other player pastes the text into Import.</string>
 
     <!-- Applying while the game is running -->
-    <string name="slots_apply_game_running">The game is running. Close it completely and press the button again, otherwise it will overwrite the file.</string>
+    <string name="slots_apply_game_running">Close the game completely before changing its files.</string>
     <string name="slots_apply_archive_hint">To restore your interface without BDO Tools, save it in the game first: Settings → Settings Archive → Save.</string>
 </resources>

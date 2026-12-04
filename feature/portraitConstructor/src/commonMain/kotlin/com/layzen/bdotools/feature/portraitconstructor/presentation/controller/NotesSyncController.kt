@@ -7,6 +7,7 @@ import com.layzen.bdotools.feature.portraitconstructor.presentation.state.NotesS
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.Notice
 import com.layzen.bdotools.feature.portraitconstructor.presentation.state.NoticeKind
 import com.layzen.bdotools.feature.portraitconstructor.presentation.toNotice
+import kotlinx.coroutines.Job
 
 /**
  * Синхронизация надписей портретов с заметками окна «Просмотр персонажей аккаунта» игры: окно показывает, какие
@@ -17,17 +18,19 @@ internal class NotesSyncController(
     private val context: PortraitsContext,
     private val memos: MemosInteractor,
 ) {
-    /** Открывает окно или перечитывает его: заметки и то, запущена ли игра. */
+    private var readingNotes: Job? = null
+
+    /** Открывает окно или перечитывает заметки. */
     fun open() {
         val account = context.current.accountId ?: return
         val confirmed = context.current.notesSyncDialog?.gameClosedConfirmed == true
         context.update { it.copy(notesSyncDialog = NotesSyncDialogState(gameClosedConfirmed = confirmed)) }
-        context.launch(onError = { e -> close().also { context.showNotice(e.toNotice()) } }) {
-            val running = memos.isGameRunning()
+        readingNotes?.cancel()
+        readingNotes = context.launch(onError = { e -> close().also { context.showNotice(e.toNotice()) } }) {
             val current = memos.memos(account)
             val state = context.current
             val captions = state.portraits.map { it.characterId to state.decorationOf(it.characterId).caption }
-            updateDialog { it.copy(changes = memoChanges(captions, current), gameRunning = running) }
+            updateDialog { it.copy(changes = memoChanges(captions, current)) }
         }
     }
 
@@ -35,14 +38,17 @@ internal class NotesSyncController(
     fun confirmGameClosed(checked: Boolean) = updateDialog { it.copy(gameClosedConfirmed = checked) }
 
     /** Закрывает окно без записи. */
-    fun close() = context.update { it.copy(notesSyncDialog = null) }
+    fun close() {
+        readingNotes?.cancel()
+        context.update { it.copy(notesSyncDialog = null) }
+    }
 
     /** Записывает показанные изменения заметок, если [NotesSyncDialogState.canApply], и закрывает окно. */
     fun apply() {
         val account = context.current.accountId ?: return
         val dialog = context.current.notesSyncDialog ?: return
         val changes = dialog.changes.orEmpty()
-        if (!dialog.canApply) return
+        if (!dialog.canApply(context.current.gameRunning)) return
         close()
         context.launch { context.showNotice(Notice(NoticeKind.NotesSynced, memos.write(account, changes))) }
     }

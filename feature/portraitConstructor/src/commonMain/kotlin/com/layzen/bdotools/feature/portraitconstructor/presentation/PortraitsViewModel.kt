@@ -123,7 +123,7 @@ class PortraitsViewModel(
             PortraitsEvent.CancelDeleteBackups -> restore.cancelDelete()
             PortraitsEvent.ConfirmDeleteBackups -> restore.deleteMarked()
             is PortraitsEvent.StartReorder -> reorder.start(event.mode)
-            PortraitsEvent.CheckGameRunning -> reorder.checkGameRunning()
+            is PortraitsEvent.GameRunningChanged -> updateGameRunning(event.running)
             is PortraitsEvent.PickReorderPortrait -> reorder.pick(event.characterId)
             PortraitsEvent.CancelReorder -> reorder.cancel()
             PortraitsEvent.OpenFavorites -> favorites.open()
@@ -145,6 +145,13 @@ class PortraitsViewModel(
             PortraitsEvent.CloseNotesSync -> notesSync.close()
             PortraitsEvent.ApplyNotesSync -> notesSync.apply()
         }
+    }
+
+    private fun updateGameRunning(running: Boolean?) {
+        val previous = context.current.gameRunning
+        context.update { it.copy(gameRunning = running) }
+        reorder.onGameRunningChanged()
+        if (previous != false && running == false && context.current.notesSyncDialog != null) notesSync.open()
     }
 
     private suspend fun onAccessGranted(access: FolderAccess.Granted) {
@@ -172,8 +179,7 @@ class PortraitsViewModel(
                 )
             }
             val names = context.characters.names(ids)
-            val gameRunning = context.characters.isGameRunning()
-            context.update { it.copy(names = names, gameRunning = gameRunning) }
+            context.update { it.copy(names = names) }
             ids.forEachIndexed { index, id ->
                 val image = context.images.decode(portraits.readPortrait(id))
                 context.update { it.withPortraitImages(mapOf(id to image)).copy(loading = LoadProgress(index + 1, ids.size)) }

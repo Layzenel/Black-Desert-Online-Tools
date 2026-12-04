@@ -13,8 +13,8 @@ sealed interface SlotsNotice {
 
     data object LayoutCopied : SlotsNotice
 
-    /** Откат не начался: игра запущена и перезапишет файлы. */
-    data object GameRunning : SlotsNotice {
+    /** Запись не началась: не удалось подтвердить, что игра закрыта. */
+    data object GameMustBeClosed : SlotsNotice {
         override val isError: Boolean get() = true
     }
 

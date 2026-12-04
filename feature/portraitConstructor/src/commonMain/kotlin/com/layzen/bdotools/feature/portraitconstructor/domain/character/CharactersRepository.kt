@@ -8,9 +8,6 @@ interface CharactersRepository {
      */
     suspend fun names(characterIds: Collection<String>): Map<String, String>
 
-    /** Запущена ли игра; `null`, если платформа не умеет это узнать (сайт). */
-    suspend fun isGameRunning(): Boolean?
-
     /**
      * Меняет местами места персонажей [first] и [second] в окне выбора персонажа: порядок в файле аккаунта
      * `gamevariable.xml` (только его: игра берёт порядок оттуда), перед записью — копия. Запущенная игра —

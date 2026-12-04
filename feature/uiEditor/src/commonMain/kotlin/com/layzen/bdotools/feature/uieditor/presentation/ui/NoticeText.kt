@@ -36,7 +36,7 @@ internal fun noticeText(notice: SlotsNotice): String = when (notice) {
     is SlotsNotice.Applied -> stringResource(Res.string.slots_notice_applied, notice.backupPath)
     SlotsNotice.ApplyUndone -> stringResource(Res.string.slots_notice_apply_undone)
     SlotsNotice.LayoutCopied -> stringResource(Res.string.slots_notice_layout_copied)
-    SlotsNotice.GameRunning -> stringResource(Res.string.slots_apply_game_running)
+    SlotsNotice.GameMustBeClosed -> stringResource(Res.string.slots_apply_game_running)
     is SlotsNotice.PresetSaved -> stringResource(Res.string.slots_notice_saved, notice.name)
     is SlotsNotice.PresetDeleted -> stringResource(Res.string.slots_notice_deleted, notice.name)
     is SlotsNotice.Imported -> importedText(notice)

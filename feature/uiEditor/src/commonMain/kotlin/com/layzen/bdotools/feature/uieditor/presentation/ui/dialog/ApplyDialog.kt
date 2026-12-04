@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.layzen.bdotools.composable.game.LocalGameRunning
+import com.layzen.bdotools.core.game.canDetectGameProcess
 import com.layzen.bdotools.feature.uieditor.domain.game.GamePreset
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotLayout
 import com.layzen.bdotools.feature.uieditor.domain.skill.CharacterSkills
@@ -55,10 +57,12 @@ internal fun ApplyDialog(
     presets: List<GamePreset>,
     layout: SlotLayout,
     skills: SkillsState,
+    busy: Boolean,
     onEvent: (SlotsEvent) -> Unit,
 ) {
     val close = { onEvent(SlotsEvent.CloseDialog) }
     val skillTargets = skills.skillTargets(layout)
+    val waitingForClosedGame = canDetectGameProcess && LocalGameRunning.current != false
     ModalWindow(
         title = stringResource(Res.string.slots_apply_title),
         onDismissRequest = close,
@@ -68,7 +72,7 @@ internal fun ApplyDialog(
             ActionButton(
                 ActionButtonState.Positive(
                     stringResource(Res.string.slots_apply_confirm),
-                    enabled = dialog.targets.isNotEmpty(),
+                    enabled = dialog.targets.isNotEmpty() && !busy && !waitingForClosedGame,
                     onClick = { onEvent(SlotsEvent.ConfirmApply) },
                     tooltip = stringResource(Res.string.slots_apply_confirm_tooltip),
                 ),
@@ -89,7 +93,7 @@ internal fun ApplyDialog(
             // замочек чата игра хранит не в текстовых настройках (2026-11-25: gamevariable.xml аккаунта, персонажа,
             // лобби и корня при снятии не меняются) — снять его программа не может, только предупредить
             WarningText(stringResource(Res.string.slots_apply_chat_lock))
-            if (dialog.gameRunning) WarningText(stringResource(Res.string.slots_apply_game_running))
+            if (waitingForClosedGame) WarningText(stringResource(Res.string.slots_apply_game_running))
             WarningText(stringResource(Res.string.slots_apply_description))
             DescriptionText(stringResource(Res.string.slots_apply_archive_hint))
         }

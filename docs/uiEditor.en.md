@@ -98,6 +98,6 @@ not written yet.
 - You can choose where to write, several at once: the general set and "Preset 1–3".
 - If skills or labels in slots changed, the window shows which characters change and what exactly.
   Uncheck a character to leave their file as it is.
-- The Windows program detects a running game and won't write until you close it.
+- In the Windows app, the apply and undo buttons become available once the app detects that the game is closed.
 - **"Undo apply"** — restores the game files to how they were before the last apply (while the page stays open);
   the layout stays in the editor.
