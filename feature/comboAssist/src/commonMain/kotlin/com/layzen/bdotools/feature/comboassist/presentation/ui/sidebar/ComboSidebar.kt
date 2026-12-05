@@ -64,8 +64,6 @@ internal fun ComboSidebarContent(state: ComboState, onEvent: (ComboEvent) -> Uni
     }
     SectionDivider()
     SkillPalette(state, onEvent, loadDetails, paletteDrag, skillListModifier)
-    SectionDivider()
-    FillersSection(state, onEvent, loadDetails)
 }
 
 /**

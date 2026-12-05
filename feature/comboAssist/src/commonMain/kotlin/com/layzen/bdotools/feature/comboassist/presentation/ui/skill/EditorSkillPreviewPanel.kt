@@ -57,4 +57,4 @@ internal fun EditorSkillPreviewPanel(target: EditorSkillPreview?, modifier: Modi
 }
 
 // Даём перевести курсор с умения на карточку, прежде чем скрыть её.
-private const val PREVIEW_HIDE_DELAY_MS = 650L
+private const val PREVIEW_HIDE_DELAY_MS = 250L

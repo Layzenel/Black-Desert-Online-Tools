@@ -22,7 +22,7 @@ import com.layzen.bdotools.uikit.theme.AppTheme
 
 /**
  * Страница тулзы без шапки окна: меню слева во всю высоту и содержимое справа на всё оставшееся место.
- * Меню [sidebar] прокручивается само, а [sidebarFooter] прижат к низу меню и не прокручивается — туда ставятся
+ * Меню [sidebar] прокручивается само при [scrollSidebar], а [sidebarFooter] прижат к низу меню и не прокручивается — туда ставятся
  * главные действия, которые всегда должны быть под рукой. Содержимое [content] прокручивает себя само, если нужно.
  * Подходит и для большого модального окна: тогда страница лежит внутри [ModalWindow].
  */
@@ -32,10 +32,11 @@ fun ToolPage(
     modifier: Modifier = Modifier,
     sidebarWidth: Dp = AppTheme.dimens.sidebarWidth,
     sidebarFooter: (@Composable ColumnScope.() -> Unit)? = null,
+    scrollSidebar: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Row(modifier.background(AppTheme.colors.backgroundDeep)) {
-        Sidebar(sidebar, sidebarFooter, Modifier.width(sidebarWidth).fillMaxHeight())
+        Sidebar(sidebar, sidebarFooter, Modifier.width(sidebarWidth).fillMaxHeight(), scrollSidebar)
         Box(Modifier.weight(1f).fillMaxHeight(), content = content)
     }
 }
@@ -45,6 +46,7 @@ private fun Sidebar(
     sidebar: @Composable ColumnScope.() -> Unit,
     footer: (@Composable ColumnScope.() -> Unit)?,
     modifier: Modifier,
+    scrollSidebar: Boolean,
 ) {
     val colors = AppTheme.colors
     val dimens = AppTheme.dimens
@@ -60,8 +62,7 @@ private fun Sidebar(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScrollbar(scroll)
-                .verticalScroll(scroll)
+                .then(if (scrollSidebar) Modifier.verticalScrollbar(scroll).verticalScroll(scroll) else Modifier)
                 .padding(dimens.spaceL),
             verticalArrangement = Arrangement.spacedBy(dimens.spaceM),
             content = sidebar,

@@ -45,7 +45,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Box
-import com.layzen.bdotools.feature.comboassist.presentation.ui.editor.OptionalSkillsEditor
+import com.layzen.bdotools.feature.comboassist.presentation.ui.editor.ExtraSkillsEditor
 import com.layzen.bdotools.feature.comboassist.presentation.ui.sidebar.ComboSidebarContent
 import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.EditorSkillPreview
 import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.EditorSkillPreviewPanel
@@ -79,6 +79,7 @@ import com.layzen.bdotools.feature.comboassist.resources.menu_import
 import com.layzen.bdotools.feature.comboassist.resources.menu_save
 import com.layzen.bdotools.feature.comboassist.resources.combo_import
 import com.layzen.bdotools.feature.comboassist.resources.combo_import_failed
+import com.layzen.bdotools.feature.comboassist.resources.combo_editor_title
 import com.layzen.bdotools.feature.comboassist.resources.combo_empty_hint
 import com.layzen.bdotools.feature.comboassist.resources.combo_mode_editor
 import com.layzen.bdotools.feature.comboassist.resources.combo_mode_overlay
@@ -91,7 +92,7 @@ import com.layzen.bdotools.feature.comboassist.resources.combo_warning_empty
 import com.layzen.bdotools.uikit.components.ActionBar
 import com.layzen.bdotools.uikit.components.ActionButton
 import com.layzen.bdotools.uikit.components.ActionButtonState
-import com.layzen.bdotools.uikit.components.DescriptionText
+import com.layzen.bdotools.uikit.components.SectionHeader
 import com.layzen.bdotools.uikit.components.TabBar
 import com.layzen.bdotools.uikit.components.ToolPage
 import com.layzen.bdotools.uikit.components.WarningText
@@ -139,11 +140,12 @@ fun ComboScreen(state: ComboState, canWatchGame: Boolean, onEvent: (ComboEvent) 
             action != null
         }.focusable(),
         sidebarWidth = ComboDimens.sidebarWidth,
+        scrollSidebar = false,
         sidebar = {
             CompositionLocalProvider(LocalEditorSkillPreview provides preview.takeIf { state.mode == ComboMode.Editor }) {
                 ComboSidebarContent(
                     state, onEvent, loadDetails, paletteDrag,
-                    Modifier.onGloballyPositioned { skillListTop = it.positionInRoot().y },
+                    Modifier.weight(1f).onGloballyPositioned { skillListTop = it.positionInRoot().y },
                 )
             }
         },
@@ -247,7 +249,7 @@ private fun EditorTools(state: ComboState, onEvent: (ComboEvent) -> Unit) {
 private fun EditorContent(state: ComboState, onEvent: (ComboEvent) -> Unit, loadDetails: suspend (Int) -> SkillDetails?, paletteDrag: PaletteDrag) {
     val combo = state.edited ?: return
     ComboParts(state, onEvent)
-    DescriptionText(stringResource(Res.string.combo_empty_hint))
+    SectionHeader(stringResource(Res.string.combo_editor_title), description = stringResource(Res.string.combo_empty_hint))
     // Esc снимает выбор ячейки: холст берёт фокус, когда ячейку выбрали, иначе клавиши до него не дойдут
     val focus = remember { FocusRequester() }
     LaunchedEffect(state.selection) { if (state.selection != null) focus.requestFocus() }
@@ -262,5 +264,5 @@ private fun EditorContent(state: ComboState, onEvent: (ComboEvent) -> Unit, load
     CellPanel(state, onEvent, loadDetails)
     if (state.emptyCells > 0) WarningText(stringResource(Res.string.combo_warning_empty, state.emptyCells))
     state.problems.forEach { WarningText(stringResource(Res.string.combo_warning_chain, combo.label(it))) }
-    OptionalSkillsEditor(state, onEvent, loadDetails)
+    ExtraSkillsEditor(state, onEvent, loadDetails, paletteDrag)
 }

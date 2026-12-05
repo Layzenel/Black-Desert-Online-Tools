@@ -156,10 +156,12 @@ class ComboInteractor(
      */
     // shortcut: урон по тексту тултипа; если начнёт ошибаться — флаг урона в справочнике bdo-tools-data
     suspend fun skillTraits(skillNo: Int): SkillTraits? {
-        val text = catalog.details(skillNo)?.text(COOLDOWN_LANGUAGE) ?: return null
+        val details = catalog.details(skillNo) ?: return null
+        val text = details.text(COOLDOWN_LANGUAGE) ?: details.texts.values.firstOrNull() ?: return null
         val effects = text.effects.flatten()
         val damage = effects.any { DAMAGE.containsMatchIn(it) }
-        return SkillTraits(damage, KEY_BIND.findAll(text.command).map { it.groupValues[1] }.toSet(), skillProtections(effects), CrowdControl.pvpOf(text.effects.map { it.joinToString("") }))
+        val variants = details.texts.values.flatMap { keyVariants(it.command) }.distinct()
+        return SkillTraits(damage, variants, skillProtections(effects), CrowdControl.pvpOf(text.effects.map { it.joinToString("") }))
     }
 
     private companion object {
@@ -172,9 +174,6 @@ class ComboInteractor(
          * shortcut: порог в единицах ресурса, а не в доле полоски — у классов с большим запасом может быть мал; уточнить по `watch.log`.
          */
         const val VISIBLE_SPEND = 20
-
-        /** Клавиша в команде умения: `{KeyBind:Attack1}`. */
-        val KEY_BIND = Regex("""\{KeyBind:(\w+)\}""")
 
         /** Строка урона тултипа: проценты с числом ударов или «damage … x множитель», теги цвета между ними. */
         val DAMAGE = Regex("""\d%\s*x\s*\d|damage.{0,80}x\s*[\d.]+""", RegexOption.IGNORE_CASE)

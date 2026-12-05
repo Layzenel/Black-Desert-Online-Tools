@@ -12,22 +12,25 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Поиск умения по строке [query]: по названию или по клавишам активации («shift лкм», «W+C»). Клавиши — те же
  * подписи, что в тултипе, и их другие написания языка интерфейса ([keyAliases]: «шифт», «lmb», «ку»); каждое слово
- * запроса должно быть началом одной из клавиш умения. Пустой запрос — все.
+ * запроса должно быть началом одной из клавиш одного сочетания. [recordedActions] сверяются с командой целиком.
  */
 @Composable
-internal fun rememberSkillSearch(query: String): (SkillItem) -> Boolean {
+internal fun rememberSkillSearch(query: String, recordedActions: Set<String> = emptySet()): (SkillItem) -> Boolean {
     val language = stringResource(Res.string.combo_names_language)
     val keyLabel = rememberKeyLabel(KeyBindings.Default)
     val aliases = keyAliases(stringResource(Res.string.combo_key_aliases))
     val text = query.trim()
     val words = text.lowercase().split(' ', '+').filter { it.isNotBlank() }
+    if (recordedActions.isNotEmpty()) return { item -> recordedActions in item.traits?.keyVariants.orEmpty() }
     return { item ->
-        val keys = item.traits?.keyActions.orEmpty().flatMap { action ->
-            val label = keyLabel(action).lowercase()
-            listOf(label) + aliases[label].orEmpty()
-        }
         text.isEmpty() || item.skill.name(language).contains(text, ignoreCase = true) ||
-            (keys.isNotEmpty() && words.all { word -> keys.any { it.startsWith(word) } })
+            (words.isNotEmpty() && item.traits?.keyVariants.orEmpty().any { variant ->
+                val labels = variant.flatMap { action ->
+                    val label = keyLabel(action).lowercase()
+                    listOf(label) + aliases[label].orEmpty()
+                }
+                words.all { word -> labels.any { it.startsWith(word) } }
+            })
     }
 }
 

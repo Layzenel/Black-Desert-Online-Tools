@@ -38,11 +38,13 @@
     <string name="combo_key_aliases"></string>
     <string name="combo_suggest_title">Can follow</string>
     <string name="combo_suggest_chain">chain</string>
-    <string name="combo_section_fillers_count">Fillers: %1$d</string>
-    <string name="combo_fillers_description">The overlay suggests them while the next step is on cooldown.</string>
-    <string name="combo_fillers_search">Search fillers</string>
+    <string name="combo_fillers_title">Fillers</string>
+    <string name="combo_fillers_description">The tracker suggests these while the next step is on cooldown. Shift-click a skill in the list on the left or drag it into this row.</string>
+    <string name="combo_fillers_add">Add a filler</string>
+    <string name="combo_extra_skill_unavailable">This skill is unavailable for this row. Select “+” to see eligible skills.</string>
+    <string name="combo_picker_no_matches">No matching skills</string>
     <string name="combo_optional_title">Optional skills</string>
-    <string name="combo_optional_description">The tracker always shows them, apart from the steps and in this order: a ready skill has a gold frame, one on cooldown shows seconds. For protection, buffs, dodges: what you use as the fight goes.</string>
+    <string name="combo_optional_description">The tracker always shows these separately from combo steps. Right-click a skill in the list on the left or drag it into this row.</string>
     <string name="combo_optional_search">Search skills</string>
     <string name="combo_optional_add">Add an optional skill</string>
     <string name="combo_save">Save</string>
@@ -70,7 +72,8 @@
     <string name="combo_add_lane_action">Add branch</string>
     <string name="combo_add_cell">Add a cell at the end</string>
     <string name="combo_grow_lane">Extend branch</string>
-    <string name="combo_empty_hint">Select a cell and click a skill in the menu on the left: a new cell appears after it, and the list shows what usually follows. Drag an icon to an edge of another cell: left or right puts it before or after, top or bottom makes a new branch. Right-click a cell to delete it.</string>
+    <string name="combo_editor_title">Combo</string>
+    <string name="combo_empty_hint">Select a cell and left-click a skill in the list on the left, or drag a skill onto the combo diagram.</string>
     <string name="combo_cell">Cell %1$s</string>
     <string name="combo_cell_empty">Empty cell</string>
     <string name="combo_remove">Delete cell</string>

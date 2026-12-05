@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -104,13 +105,12 @@ private fun AsideWindow(panel: DpOffset, content: @Composable () -> Unit) {
     fun left(width: Dp) = if (alignEnd) panel.x - gap - width else panel.x + OverlayDimens.panelWidth + gap
     val start = DpSize(OverlayDimens.panelWidth, OverlayDimens.panelWidth)
     val state = rememberWindowState(position = WindowPosition(left(start.width), top), size = start)
-    // окно показывается, когда замерено и встало на место; размер содержимого — для перестановки, если меню сдвинули
+    // У скрытого окна Compose не запускает замер. До размещения скрываем только содержимое.
     var placed by remember { mutableStateOf(false) }
     var measured by remember { mutableStateOf(start) }
     Window(
         onCloseRequest = {},
         state = state,
-        visible = placed,
         undecorated = true,
         transparent = true,
         resizable = false,
@@ -119,8 +119,7 @@ private fun AsideWindow(panel: DpOffset, content: @Composable () -> Unit) {
     ) {
         LaunchedEffect(window) { setClickThrough(window, enabled = true) }
         // схема дорастает, пока грузятся иконки и клавиши: размер и место — одним setBounds, как у окна меню (через
-        // state окно отставало от содержимого, и схема обрезалась у края меню). Прямо в замере, а не в эффекте: у скрытого
-        // окна эффекты не запускаются, и окно так и не показывалось
+        // state окно отставало от содержимого, и схема обрезалась у края меню).
         fun place(size: DpSize) {
             val x = left(size.width)
             window.setBounds(x.value.roundToInt(), top.value.roundToInt(), size.width.value.roundToInt(), size.height.value.roundToInt())
@@ -130,12 +129,14 @@ private fun AsideWindow(panel: DpOffset, content: @Composable () -> Unit) {
         LaunchedEffect(panel, alignEnd) { if (placed) place(measured) }
         val density = LocalDensity.current
         Box(
-            Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).onSizeChanged {
-                if (it.width == 0 || it.height == 0) return@onSizeChanged
-                measured = with(density) { DpSize(it.width.toDp(), it.height.toDp()) }
-                place(measured)
-                placed = true
-            },
+            Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
+                .alpha(if (placed) 1f else 0f)
+                .onSizeChanged {
+                    if (it.width == 0 || it.height == 0) return@onSizeChanged
+                    measured = with(density) { DpSize(it.width.toDp(), it.height.toDp()) }
+                    place(measured)
+                    placed = true
+                },
         ) { content() }
     }
 }

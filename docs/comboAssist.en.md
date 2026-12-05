@@ -22,8 +22,8 @@ The tool is in the Windows app only; the website does not have it. For the in-ga
   app was opened mid-Rage, it waits for the next one. The timer is read in the Russian game client.
 - The keyboard button in the skill search ("Search by keys") records a key combination, for example Shift + F, and finds skills with those keys.
 - A skill from the list can be dragged onto the combo canvas.
-- Select a cell and click a skill on the left: a new cell appears after it, and "Can follow" above the list shows
-  what usually comes next, with chains marked.
+- Select a cell and left-click a skill in the list on the left. A new step appears, and "Can follow" above the list
+  suggests follow-up skills and marks chains.
 - Drag an icon to an edge of another cell: the left or right edge puts the skill before or after it, the top or
   bottom edge makes it a new fork branch above or below. A blue line shows where it goes.
   Drop a branch cell to the left or right of itself to take it out of the fork; a two-branch fork closes. Right-click a cell for "Delete cell", "Insert left",
@@ -34,9 +34,11 @@ The tool is in the Windows app only; the website does not have it. For the in-ga
   branches are ready at about the same time it takes them in turn: 1.1, then 1.2, then 1.3.
 - The sidebar tooltip aligns with the top of the skill list. In the optional skill picker, it opens to the right of the window, aligned with the title bar.
   Long descriptions scroll. On the canvas, the tooltip opens next to the skill icon.
-- **"Fillers"** — skills the overlay suggests while the next step is on cooldown.
+- **"Fillers"** are suggested while the next step is on cooldown. To add a filler, Shift-click a skill in the list
+  on the left or drag it into the filler row. The "+" button opens a search by name or activation keys.
 - **"Optional skills"** — below the cell editing: skills the tracker always shows, apart from the steps (protection, buffs,
-  dodges — what you use as the fight goes), in the order you set: "+" opens search by name or activation keys.
+  dodges — what you use as the fight goes), in the order you set. To add a skill, right-click it in the list on the left
+  or drag it into the optional skills row. The "+" button opens a search by name or activation keys.
   Use "Start input" to record a keyboard and mouse combination. Drag to reorder, or use the corner cross or right-click to remove a skill. A ready skill has a
   gold frame, one on cooldown shows seconds. Optional cells of older combos move here on their own.
 - The editor warns about empty cells and about a chain continuation without its starter. Saving removes empty cells.

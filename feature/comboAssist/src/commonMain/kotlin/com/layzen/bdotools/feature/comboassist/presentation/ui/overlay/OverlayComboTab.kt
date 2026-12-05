@@ -10,18 +10,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import com.layzen.bdotools.composable.overlay.OverlayScalePercent
 import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
 import com.layzen.bdotools.feature.comboassist.presentation.event.ComboEvent
@@ -177,13 +179,21 @@ private fun ComboList(state: ComboState, onEvent: (ComboEvent) -> Unit, onHover:
 /** Строка комбо в раскрытом классе: [index] — среди видимых строк, [onOver] — курсор над строкой или ушёл с неё. */
 @Composable
 private fun ComboRow(state: ComboState, combo: Combo, index: Int, reorder: ReorderState, untitled: String, onEvent: (ComboEvent) -> Unit, onOver: (Boolean) -> Unit) {
-    val hover = remember { MutableInteractionSource() }
-    val over by hover.collectIsHoveredAsState()
-    LaunchedEffect(over) { onOver(over) }
+    val updateHover by rememberUpdatedState(onOver)
+    DisposableEffect(combo.id) { onDispose { updateHover(false) } }
     // ⠿ на плашке, с отступом — под стрелкой заголовка класса
     MenuItem(
         combo.name.ifBlank { untitled }, { onEvent(ComboEvent.ShowCombo(combo.id)) },
-        Modifier.fillMaxWidth().reorderItem(reorder, index).hoverable(hover),
+        Modifier.fillMaxWidth().reorderItem(reorder, index).pointerInput(combo.id) {
+            awaitPointerEventScope {
+                while (true) {
+                    when (awaitPointerEvent(PointerEventPass.Initial).type) {
+                        PointerEventType.Enter, PointerEventType.Move -> updateHover(true)
+                        PointerEventType.Exit -> updateHover(false)
+                    }
+                }
+            }
+        },
         accentHover = true,
         icon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
