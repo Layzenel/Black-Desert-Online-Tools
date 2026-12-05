@@ -81,12 +81,16 @@ internal fun ComboCanvas(state: ComboState, onEvent: (ComboEvent) -> Unit, loadD
     val slop = with(LocalDensity.current) { ComboDimens.dropSlop.toPx() }
     val cellTarget = drag?.let { d -> CellDrop.find(bounds, d.from, combo.columns[d.from.column] is ComboColumn.Fork, d.pointer, slop) }
     // умение из списка: ячейки-источника нет, поэтому любая ячейка под курсором — цель
-    val paletteTarget = paletteDrag.skillNo?.let { CellDrop.find(bounds, NO_CELL, false, paletteDrag.pointer, slop) }
+    val paletteTarget = paletteDrag.skillNo?.takeIf { paletteDrag.extraTarget == null }?.let { CellDrop.find(bounds, NO_CELL, false, paletteDrag.pointer, slop) }
     val dragTarget = cellTarget ?: paletteTarget
     LaunchedEffect(paletteDrag.released) {
         if (!paletteDrag.released) return@LaunchedEffect
         val skillNo = paletteDrag.skillNo
-        if (skillNo != null && paletteTarget != null) onEvent(ComboEvent.DropSkill(skillNo, paletteTarget.at, paletteTarget.side))
+        val extraTarget = paletteDrag.extraTarget
+        if (skillNo != null) {
+            if (extraTarget != null) onEvent(extraTarget.add(skillNo))
+            else if (paletteTarget != null) onEvent(ComboEvent.DropSkill(skillNo, paletteTarget.at, paletteTarget.side))
+        }
         paletteDrag.clear()
     }
     val dragging = CanvasDrag(

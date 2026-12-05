@@ -1,9 +1,12 @@
 package com.layzen.bdotools.feature.comboassist.presentation.ui.editor
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import com.layzen.bdotools.feature.comboassist.presentation.state.ExtraSkillTarget
 
 /**
  * Перетаскивание умения из списка на холст. Список сообщает, какое умение тянут и где курсор ([move]), холст по этому
@@ -15,6 +18,22 @@ import androidx.compose.ui.geometry.Offset
  * @property released кнопку отпустили: холст должен вставить умение
  */
 internal class PaletteDrag {
+    private val extraBounds = mutableStateMapOf<ExtraSkillTarget, Rect>()
+
+    /** Ряд опциональных умений или филлеров под курсором. */
+    val extraTarget: ExtraSkillTarget?
+        get() = extraBounds.entries.firstOrNull { it.value.contains(pointer) }?.key
+
+    /** Границы ряда в координатах холста. */
+    fun placeExtra(target: ExtraSkillTarget, bounds: Rect) {
+        extraBounds[target] = bounds
+    }
+
+    /** Убирает границы ряда после его выхода из композиции. */
+    fun removeExtra(target: ExtraSkillTarget) {
+        extraBounds.remove(target)
+    }
+
     var skillNo by mutableStateOf<Int?>(null)
         private set
     var pointer by mutableStateOf(Offset.Zero)

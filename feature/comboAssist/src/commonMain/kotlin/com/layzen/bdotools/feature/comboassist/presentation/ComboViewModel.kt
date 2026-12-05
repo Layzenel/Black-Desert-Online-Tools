@@ -111,16 +111,16 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
     suspend fun previewSkills(combo: Combo): Map<Int, SkillItem> {
         val needed = combo.parts().flatMap { part -> part.cells().mapNotNull { it.second.skillNo } }.toSet()
         previews.remove(needed)?.let { previews[needed] = it; return it }
-        val loaded = mutableState.value.skills
         val items = coroutineScope {
-            interactor.classSkills(combo.classKey, stance = null).filterKeys { it in needed }.map { (no, skill) ->
+            needed.map { no ->
                 async {
-                    val icon = loaded[no]?.icon ?: interactor.icon(skill)?.let { bytes -> runCatching { bytes.decodeToImageBitmap() }.getOrNull() }
+                    val skill = interactor.skill(no) ?: return@async null
+                    val icon = interactor.icon(skill)?.let { bytes -> runCatching { bytes.decodeToImageBitmap() }.getOrNull() }
                     no to SkillItem(no, skill, icon)
                 }
-            }.awaitAll().toMap()
+            }.awaitAll().filterNotNull().toMap()
         }
-        previews[needed] = items
+        if (items.size == needed.size && items.values.all { it.icon != null }) previews[needed] = items
         while (previews.size > PREVIEW_LIMIT) previews.remove(previews.keys.first())
         return items
     }

@@ -18,6 +18,7 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.toFork
 import com.layzen.bdotools.feature.comboassist.domain.skill.ComboSkills
 import com.layzen.bdotools.feature.comboassist.presentation.event.ComboEvent
 import com.layzen.bdotools.feature.comboassist.presentation.state.ComboState
+import com.layzen.bdotools.feature.comboassist.presentation.state.ExtraSkillTarget
 
 /** Правка колонок комбо: событие редактора → новое состояние. Сохранение — в ViewModel. */
 internal class EditorController {
@@ -48,9 +49,15 @@ internal class EditorController {
             is ComboEvent.RemoveAt -> combo.removeCell(event.at)
             is ComboEvent.DropSkill -> combo.insertSkill(event.at, event.side, event.skillNo, skills)
             is ComboEvent.MoveCell -> combo.moveCell(event.from, event.to, event.side)
-            is ComboEvent.AddFiller -> ComboEdit(combo.copy(fillers = (combo.fillers + event.skillNo).distinct()), at)
+            is ComboEvent.AddFiller -> {
+                if (ExtraSkillTarget.Filler.candidates(state).none { it.skillNo == event.skillNo }) return state
+                ComboEdit(combo.copy(fillers = combo.fillers + event.skillNo), at)
+            }
             is ComboEvent.RemoveFiller -> ComboEdit(combo.copy(fillers = combo.fillers - event.skillNo), at)
-            is ComboEvent.AddPool -> ComboEdit(combo.copy(pool = (combo.pool + event.skillNo).distinct()), at)
+            is ComboEvent.AddPool -> {
+                if (ExtraSkillTarget.Optional.candidates(state).none { it.skillNo == event.skillNo }) return state
+                ComboEdit(combo.copy(pool = combo.pool + event.skillNo), at)
+            }
             is ComboEvent.RemovePool -> ComboEdit(combo.copy(pool = combo.pool - event.skillNo), at)
             is ComboEvent.MovePool -> {
                 val from = combo.pool.indexOf(event.skillNo)

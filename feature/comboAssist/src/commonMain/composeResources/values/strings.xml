@@ -38,11 +38,13 @@
     <string name="combo_key_aliases">лкм=lmb;пкм=rmb;shift=шифт;пробел=space;q=ку;e=е;f=ф;x=х;c=с</string>
     <string name="combo_suggest_title">Дальше можно</string>
     <string name="combo_suggest_chain">связка</string>
-    <string name="combo_section_fillers_count">Филлеры: %1$d</string>
-    <string name="combo_fillers_description">Оверлей предлагает их, пока ждёт перезарядку следующего шага.</string>
-    <string name="combo_fillers_search">Поиск филлера</string>
+    <string name="combo_fillers_title">Филлеры</string>
+    <string name="combo_fillers_description">Трекер предлагает их, пока следующий шаг на перезарядке. Добавить: Shift + ЛКМ по умению в списке слева или перетащить его в этот ряд.</string>
+    <string name="combo_fillers_add">Добавить филлер</string>
+    <string name="combo_extra_skill_unavailable">Умение недоступно для этого ряда. Через «+» можно посмотреть подходящие умения.</string>
+    <string name="combo_picker_no_matches">Подходящих умений нет</string>
     <string name="combo_optional_title">Опциональные умения</string>
-    <string name="combo_optional_description">Трекер показывает их всегда, отдельно от шагов и в этом порядке: готовое — в золотой рамке, на перезарядке — с секундами. Для защиты, бафов, отскоков — что жмёшь по ситуации.</string>
+    <string name="combo_optional_description">Трекер всегда показывает их отдельно от шагов. Добавить: ПКМ по умению в списке слева или перетащить его в этот ряд.</string>
     <string name="combo_optional_search">Поиск умения</string>
     <string name="combo_optional_add">Добавить опциональное умение</string>
     <string name="combo_save">Сохранить</string>
@@ -70,7 +72,8 @@
     <string name="combo_add_lane_action">Добавить ветку</string>
     <string name="combo_add_cell">Добавить ячейку в конец</string>
     <string name="combo_grow_lane">Удлинить ветку</string>
-    <string name="combo_empty_hint">Выбери ячейку и кликни умение в меню слева: после него появится новая ячейка, а над списком — что обычно идёт дальше. Перетащи иконку к краю другой ячейки: слева или справа — встанет перед ней или после, сверху или снизу — новой веткой. ПКМ по ячейке — удалить её.</string>
+    <string name="combo_editor_title">Комбо</string>
+    <string name="combo_empty_hint">Выбери ячейку и нажми ЛКМ по умению в списке слева или перетащи умение на схему.</string>
     <string name="combo_cell">Ячейка %1$s</string>
     <string name="combo_cell_empty">Пустая ячейка</string>
     <string name="combo_remove">Удалить ячейку</string>
