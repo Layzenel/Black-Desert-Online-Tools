@@ -100,7 +100,9 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
         val accountDir = folder?.let { SlotLayoutFiles.accountDir(it, settings.account) }
         val accountText = accountDir?.let(SlotLayoutFiles::accountText)
         val geometry = HistoryGeometry.forScreen(accountText?.let(HistoryPlace::parse))
-        val slots = CooldownSlotWatch({ accountDir?.let(SlotLayoutFiles::readAll).orEmpty() }, matcher, log, icons.keys)
+        val slots = CooldownSlotWatch({
+            if (folder != null && accountDir != null) SlotLayoutFiles.readAll(folder, accountDir) else emptyMap()
+        }, matcher, log, icons.keys)
         val merge = HistoryMerge()
         val keys = KeyStepWatch(log)
         val resource = ResourceWatch.of(accountText, log)
@@ -184,7 +186,9 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
         // игра не на переднем плане — программа за ней не следит: ни снимков экрана, ни чтения файлов, ни загрузки иконок
         if (!isGameForeground()) return@withContext null
         val settings = GameFolderSettings()
-        val layouts = settings.folder?.let { SlotLayoutFiles.accountDir(it, settings.account) }?.let(SlotLayoutFiles::readAll).orEmpty()
+        val folder = settings.folder ?: return@withContext null
+        val accountDir = SlotLayoutFiles.accountDir(folder, settings.account) ?: return@withContext null
+        val layouts = SlotLayoutFiles.readAll(folder, accountDir)
         val skills = layouts.values.flatMap { layout -> layout.slots.map { it.skillNo } }.toSet()
         // иконки скачиваются один раз и лежат в памяти: проверка повторяется, пока программа следит за игрой
         val missing = skills - triedIcons

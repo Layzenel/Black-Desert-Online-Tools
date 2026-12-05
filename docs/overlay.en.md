@@ -8,6 +8,7 @@ Windows app only.
 
 - The overlay shows only while the game is in front. Use Windowed Fullscreen.
 - Clicks on the combo hint and skill details go through to the game, and overlay windows never take focus.
+- If the account file has no screen resolution, the overlay reads it from `GameOption.txt` for cooldown slots.
 - The app only reads the screen and the cursor position: it never touches the game and never presses keys.
 
 ## Button and menu
