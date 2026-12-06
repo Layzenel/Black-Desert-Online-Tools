@@ -42,10 +42,10 @@ internal fun EditorSkillPreviewPanel(target: EditorSkillPreview?, modifier: Modi
                         value = Result.success(preview.loadDetails(preview.item.skillNo))
                     }
                     val scroll = rememberScrollState()
-                    TooltipPanel {
+                    TooltipPanel(framed = false) {
                         Box(Modifier.verticalScrollbar(scroll).verticalScroll(scroll)) {
                             SkillTooltipCard(
-                                preview.item, details?.getOrNull(), preview.cell,
+                                preview.item, details?.getOrNull(),
                                 loading = details == null,
                             )
                         }

@@ -49,7 +49,6 @@ import com.layzen.bdotools.feature.comboassist.presentation.ui.common.ForkIcon
 import com.layzen.bdotools.feature.comboassist.presentation.ui.common.PlusIcon
 import com.layzen.bdotools.feature.comboassist.presentation.ui.common.CrossIcon
 import com.layzen.bdotools.feature.comboassist.presentation.ui.common.StepArrow
-import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.CellNote
 import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.SkillHover
 import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.SkillIconView
 import com.layzen.bdotools.feature.comboassist.resources.Res
@@ -180,7 +179,7 @@ private fun EditorCell(
     // тянущая — под остальными ячейками, цель — поверх соседей: её указатель места стоит снаружи ячейки
     Box(Modifier.zIndex(if (dragged) DRAGGED_LAYER else if (drag.target?.at == at) TARGET_LAYER else 0f)) {
         val item = cell.skillNo?.let { state.skills[it] }
-        SkillHover(item, loadDetails, cell = CellNote(combo.label(at), cell.chain)) {
+        SkillHover(item, loadDetails) {
             SkillIconView(
                 item?.icon, ComboDimens.editorIcon,
                 Modifier

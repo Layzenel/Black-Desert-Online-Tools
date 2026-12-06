@@ -110,8 +110,6 @@
     
     
     
-    <string name="combo_tooltip_cell">Ячейка %1$s</string>
-    <string name="combo_tooltip_cell_chain">связка с предыдущим</string>
 
     <!-- Оверлей -->
     <string name="combo_next_now">Сейчас</string>

@@ -88,7 +88,12 @@ internal fun SlotFrame(
             .size(iconWidth, with(density) { ((id.height + id.popupHeight) * scale).toDp() }),
     ) {
         // Подсказка есть у каждой рамки и только выключается: иначе при её появлении рамка пересоздаётся и рвёт жест
-        HoverTooltip(tooltip = { skillTooltip?.invoke() }, modifier = Modifier.fillMaxSize(), enabled = skillTooltip != null) {
+        HoverTooltip(
+            tooltip = { skillTooltip?.invoke() },
+            modifier = Modifier.fillMaxSize(),
+            enabled = skillTooltip != null,
+            framed = false,
+        ) {
             Box(
                 Modifier
                     .fillMaxSize()

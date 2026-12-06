@@ -110,8 +110,6 @@
     
     
     
-    <string name="combo_tooltip_cell">Cell %1$s</string>
-    <string name="combo_tooltip_cell_chain">chained to the previous</string>
 
     <!-- Overlay -->
     <string name="combo_next_now">Now</string>

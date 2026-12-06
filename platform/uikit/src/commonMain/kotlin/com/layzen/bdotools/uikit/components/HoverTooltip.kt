@@ -44,6 +44,7 @@ private fun HintText(text: String) {
  * [enabled] = `false` прячет подсказку, а [content] остаётся тем же: её можно выключать посреди жеста
  * или по клавише-модификатору, не пересоздавая элемент. [beside] — справа от элемента, а не под ним
  * (строки списка в меню: подсказка встаёт справа от меню и не закрывает соседние строки).
+ * [framed] управляет внешней рамкой панели.
  */
 @Composable
 fun HoverTooltip(
@@ -51,6 +52,7 @@ fun HoverTooltip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     beside: Boolean = false,
+    framed: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -75,7 +77,7 @@ fun HoverTooltip(
             val gap = with(LocalDensity.current) { AppTheme.dimens.spaceXs.roundToPx() }
             val position = remember(gap, beside) { if (beside) EndAnchorPositionProvider(gap) else BelowAnchorPositionProvider(gap) }
             Popup(popupPositionProvider = position, properties = PopupProperties(focusable = false)) {
-                TooltipPanel(tooltip)
+                TooltipPanel(framed = framed, content = tooltip)
             }
         }
     }
