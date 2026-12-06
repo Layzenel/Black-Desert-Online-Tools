@@ -98,7 +98,7 @@ internal actual fun SlotTooltipWindow(
         ) {
             // карточка — когда подробности пришли: окно тултипа подстраивается под неё один раз
             val details by produceState<Result<SkillDetails?>?>(null, item.skillNo) { value = Result.success(loadDetails(item.skillNo)) }
-            details?.let { loaded -> TooltipPanel { SkillTooltipCard(item, loaded.getOrNull(), null) } }
+            details?.let { loaded -> TooltipPanel(framed = false) { SkillTooltipCard(item, loaded.getOrNull()) } }
         }
     }
 }

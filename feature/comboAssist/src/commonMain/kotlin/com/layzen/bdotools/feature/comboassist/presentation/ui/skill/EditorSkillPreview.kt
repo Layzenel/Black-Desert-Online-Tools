@@ -8,7 +8,6 @@ import com.layzen.bdotools.feature.comboassist.presentation.state.SkillItem
 /** Источник карточки и способ загрузить её подробности. */
 internal class EditorSkillPreview(
     val item: SkillItem,
-    val cell: CellNote?,
     val loadDetails: suspend (Int) -> SkillDetails?,
 )
 

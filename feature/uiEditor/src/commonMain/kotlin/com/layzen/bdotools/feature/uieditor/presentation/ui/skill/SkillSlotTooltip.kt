@@ -3,10 +3,12 @@ package com.layzen.bdotools.feature.uieditor.presentation.ui.skill
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.layzen.bdotools.feature.uieditor.presentation.event.SlotsEvent
 import com.layzen.bdotools.feature.uieditor.presentation.state.SkillsState
 import com.layzen.bdotools.feature.uieditor.presentation.ui.SlotsDimens
@@ -34,7 +36,7 @@ internal fun SkillSlotTooltip(skillNo: Int, skills: SkillsState, onEvent: (Slots
     val effects = skills.effectsOf(skillNo)
     val defenses = effects?.defenses.orEmpty()
     val controls = effects?.pvpControls.orEmpty()
-    Column {
+    Column(Modifier.padding(horizontal = AppTheme.dimens.spaceS, vertical = AppTheme.dimens.spaceXs)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SlotsDimens.effectPlatePadding)) {
             Text(skill.name(language), style = AppTheme.typography.bodyBold, color = AppTheme.colors.textPrimary)
             if (defenses.isNotEmpty()) {

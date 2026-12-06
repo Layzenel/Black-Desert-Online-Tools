@@ -39,7 +39,6 @@ import com.layzen.bdotools.feature.comboassist.presentation.ui.ComboDimens
 import com.layzen.bdotools.feature.comboassist.presentation.ui.common.ChainLink
 import com.layzen.bdotools.feature.comboassist.presentation.ui.common.ForkBracket
 import com.layzen.bdotools.feature.comboassist.presentation.ui.common.StepArrow
-import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.CellNote
 import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.SkillHover
 import com.layzen.bdotools.feature.comboassist.presentation.ui.skill.SkillIconView
 import com.layzen.bdotools.uikit.theme.AppTheme
@@ -81,7 +80,7 @@ internal fun ComboSchema(
                             cells.forEachIndexed { index, cell ->
                                 if (cell.skillNo == null) return@forEachIndexed
                                 if (index > 0) Connector(cell.chain, vertical)
-                                SchemaCell(combo, CellAt(column, lane, index), cell.skillNo, cell.chain, overlay, skills, loadDetails, onPress, tooltips, keys)
+                                SchemaCell(combo, CellAt(column, lane, index), cell.skillNo, overlay, skills, loadDetails, onPress, tooltips, keys)
                             }
                         }
                     }
@@ -116,7 +115,6 @@ private fun SchemaCell(
     combo: Combo,
     at: CellAt,
     skillNo: Int,
-    chain: Boolean,
     overlay: OverlayState,
     skills: Map<Int, SkillItem>,
     loadDetails: suspend (Int) -> SkillDetails?,
@@ -156,7 +154,7 @@ private fun SchemaCell(
             crossed = id in overlay.burned,
         )
     }
-    val hovered: @Composable () -> Unit = { if (tooltips) SkillHover(item, loadDetails, cell = CellNote(combo.label(at), chain)) { icon() } else icon() }
+    val hovered: @Composable () -> Unit = { if (tooltips) SkillHover(item, loadDetails) { icon() } else icon() }
     if (!keys) { hovered(); return }
     if (combo.vertical) {
         // столбцом: клавиши под иконкой, ячейка по центру — вертикальные стрелки встают по оси иконки
