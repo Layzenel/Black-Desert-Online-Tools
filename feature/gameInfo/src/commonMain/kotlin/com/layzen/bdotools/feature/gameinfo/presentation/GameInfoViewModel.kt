@@ -50,7 +50,7 @@ class GameInfoViewModel(private val interactor: PingInteractor) : ViewModel() {
             GameInfoEvent.ToggleFps -> if (interactor.fpsAvailable) {
                 change(save = true) { it.copy(fpsShown = !it.fpsShown) }.also { updateWatching() }
             }
-            is GameInfoEvent.SetFpsStyle -> change(save = true) { it.copy(fpsStyle = event.style) }
+            GameInfoEvent.ToggleGameTime -> change(save = true) { it.copy(gameTimeShown = !it.gameTimeShown) }
             GameInfoEvent.ToggleTime -> change(save = true) { it.copy(timeShown = !it.timeShown) }
             GameInfoEvent.ToggleGrid -> {
                 change(save = true) { it.copy(gridShown = !it.gridShown) }

@@ -1,6 +1,5 @@
 package com.layzen.bdotools.feature.gameinfo.data
 
-import com.layzen.bdotools.feature.gameinfo.domain.fps.FpsStyle
 import com.layzen.bdotools.feature.gameinfo.domain.grid.GridStep
 import com.layzen.bdotools.feature.gameinfo.domain.ping.PingSettings
 import kotlinx.coroutines.test.runTest
@@ -17,13 +16,26 @@ class PingSettingsRepositoryImplTest {
     @Test
     fun savedSettingsReadBack() = runTest {
         val repository = PingSettingsRepositoryImpl(MemoryStorage())
-        repository.save(PingSettings(true, 150, 70, true, FpsStyle.Detailed, gridShown = true, gridStep = GridStep.Game, timeShown = true))
-        assertEquals(PingSettings(true, 150, 70, true, FpsStyle.Detailed, true, GridStep.Game, timeShown = true), repository.settings())
+        val settings = PingSettings(
+            shown = true, scale = 150, opacity = 70, fpsShown = true,
+            gridShown = true, gridStep = GridStep.Game, timeShown = true, gameTimeShown = true,
+        )
+        repository.save(settings)
+        assertEquals(settings, repository.settings())
     }
 
     @Test
     fun settingsSavedBeforeFpsReadWithFpsOff() = runTest {
         assertEquals(PingSettings(true, 80, 60, fpsShown = false), PingSettingsRepositoryImpl(MemoryStorage("true,80,60")).settings())
+    }
+
+    @Test
+    fun legacyFpsStyleDoesNotShiftSettings() = runTest {
+        val storage = MemoryStorage("true,150,70,true,Detailed,true,Game,85,true")
+        assertEquals(
+            PingSettings(true, 150, 70, true, true, GridStep.Game, 85, timeShown = true),
+            PingSettingsRepositoryImpl(storage).settings(),
+        )
     }
 
     @Test

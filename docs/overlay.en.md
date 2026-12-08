@@ -45,11 +45,9 @@ How to build a combo — [Combo Assist](comboAssist.en.md).
 - "Combo layout" — "Show layout", "Vertical" and "Show skill activation keys" on the layout. The orientation applies to the layout and to the combo preview on hover.
 - "Overlay size" (20 to 100 %) and "Overlay opacity" — for the tracker and the layout.
 
-**"Info"** — "Show game ping", "Show FPS" (style "Compact" or "Detailed"), "Show time" (the PC time at the end of the panel), "Info panel size" (20 to 100 %) and "Info panel opacity".
+**"Info"** — "Show game ping", "Show FPS", "Show time" (the PC time), "Show day/night cycle" (current and upcoming phases with emoji and an HH:MM:SS countdown based on the Moscow time schedule), "Info panel size" (20 to 100 %) and "Info panel opacity".
 
 ## Ping
-
-The info panel (ping, FPS, "1%", freezes, time) has a fixed width.
 
 Latency to the game server in milliseconds, as in Windows Resource Monitor. The server is looked up again when you
 change channel or reconnect.
@@ -63,11 +61,7 @@ change channel or reconnect.
 How many frames per second the game puts on screen — to the right of the ping, in the same window. The app counts
 frames by Windows system events about frame output, like Xbox Game Bar, and does not touch the game.
 
-- **"Compact"** — FPS over the last second and "1%" (1% low): the FPS you would get if the whole second ran as slowly
-  as the worst 1 % of frames over the last 5 seconds. The closer it is to FPS, the smoother the game.
-- **"Detailed"** — also "freezes" (frames longer than twice the average over 5 seconds, orange when there were any)
-  and a frame time graph below the line: a flat line is smooth, a spike up is a stutter. The dashed line is the
-  average frame time.
+The panel shows the number of frames over the last second.
 
 > [!IMPORTANT]
 > Windows shares these events with administrators only, so "Show FPS" can be turned on only when BDO Tools runs as

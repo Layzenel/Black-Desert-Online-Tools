@@ -15,12 +15,12 @@ import kotlinx.coroutines.flow.flowOn
 internal class DesktopGameFpsSource : GameFpsSource {
     override val available: Boolean = System.getProperty("os.name").orEmpty().startsWith("Windows") && isRunningAsAdmin()
 
-    override fun watch(): Flow<List<Double>?> = flow {
+    override fun watch(): Flow<Int?> = flow {
         val trace = PresentTrace.start()
         try {
             while (true) {
                 trace?.processId = runCatching { gameProcessId() }.getOrNull()
-                emit(trace?.frames())
+                emit(trace?.fps())
                 delay(CHECK_MS)
             }
         } finally {

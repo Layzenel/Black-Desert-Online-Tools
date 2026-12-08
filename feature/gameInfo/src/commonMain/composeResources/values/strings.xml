@@ -8,8 +8,6 @@
     <string name="game_info_ping_opacity">Непрозрачность информационной панели: %1$d %</string>
     <string name="game_info_fps_show">Показать FPS</string>
     <string name="game_info_time_show">Показать время</string>
-    <string name="game_info_fps_style_compact">Компактно</string>
-    <string name="game_info_fps_style_detailed">Подробно</string>
     <string name="game_info_fps_needs_admin">FPS можно включить, только если BDO Tools запущена от имени администратора: события о кадрах игры Windows отдаёт только администратору.</string>
 
     <!-- Меню оверлея: вкладка «Настройки» -->
@@ -23,7 +21,7 @@
     <string name="game_info_ping_unknown">— мс</string>
     <string name="game_info_fps_value">%1$d FPS</string>
     <string name="game_info_fps_unknown">— FPS</string>
-    <string name="game_info_fps_low">1% %1$d</string>
-    <string name="game_info_fps_low_unknown">1% —</string>
-    <string name="game_info_fps_freezes">фризы %1$d</string>
+    <string name="game_info_game_time_show">Показать время дня/ночи</string>
+    <string name="game_info_game_time_day">☀️ → 🌚 %1$s</string>
+    <string name="game_info_game_time_night">🌚 → ☀️ %1$s</string>
 </resources>

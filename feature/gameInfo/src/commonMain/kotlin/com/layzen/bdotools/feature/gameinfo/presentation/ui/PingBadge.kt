@@ -12,36 +12,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.layzen.bdotools.feature.gameinfo.domain.fps.FpsStyle
-import com.layzen.bdotools.feature.gameinfo.domain.fps.FrameStats
 import com.layzen.bdotools.feature.gameinfo.domain.ping.PingQuality
 import com.layzen.bdotools.feature.gameinfo.domain.ping.pingQuality
+import com.layzen.bdotools.feature.gameinfo.presentation.state.GameInfoState
 import com.layzen.bdotools.feature.gameinfo.resources.Res
 import com.layzen.bdotools.feature.gameinfo.resources.game_info_ping_ms
 import com.layzen.bdotools.feature.gameinfo.resources.game_info_ping_unknown
 import com.layzen.bdotools.uikit.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Пинг игры на тёмной подложке: миллисекунды цвета качества — до 60 мс зелёный, до 120
- * золотой, до 200 оранжевый, дальше красный; `null` — пинг не узнать (игра не запущена). Справа — FPS ([fps]), если его
- * показывают; без пинга ([showPing] = `false`) на подложке один FPS. В подробном виде ([fpsStyle]) под строкой —
- * график времени кадра шириной со строку. [showTime] — в конце строки время ПК.
- */
+/** Информационная панель с выбранными показателями игры и временем ПК. */
 @Composable
-internal fun PingBadge(ping: Int?, showPing: Boolean, fps: FrameStats?, showFps: Boolean, fpsStyle: FpsStyle, showTime: Boolean) {
+internal fun PingBadge(state: GameInfoState) {
     Column(
         Modifier.width(IntrinsicSize.Max)
             .background(AppTheme.colors.backgroundDeep.copy(alpha = BACKDROP_ALPHA)).border(GameInfoDimens.frame, AppTheme.colors.border)
             .padding(horizontal = AppTheme.dimens.spaceS, vertical = AppTheme.dimens.spaceXs),
         verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceXs),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceS), verticalAlignment = Alignment.CenterVertically) {
-            if (showPing) PingValue(ping)
-            if (showFps) FpsValue(fps, fpsStyle)
-            if (showTime) TimeValue()
+        val settings = state.settings
+        if (settings.shown || state.fpsShown || settings.timeShown) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceS),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (settings.shown) PingValue(state.ping)
+                if (state.fpsShown) FpsValue(state.fps)
+                if (settings.timeShown) TimeValue()
+            }
         }
-        if (showFps && fpsStyle == FpsStyle.Detailed && fps != null) FrameGraph(fps)
+        if (settings.gameTimeShown) GameTimeValue(Modifier.align(Alignment.CenterHorizontally))
     }
 }
 

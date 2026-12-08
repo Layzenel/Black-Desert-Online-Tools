@@ -1,6 +1,5 @@
 package com.layzen.bdotools.feature.gameinfo.presentation.event
 
-import com.layzen.bdotools.feature.gameinfo.domain.fps.FpsStyle
 import com.layzen.bdotools.feature.gameinfo.domain.grid.GridStep
 
 /** Действия игрока во вкладке «Информация» меню оверлея. */
@@ -10,11 +9,11 @@ sealed interface GameInfoEvent {
     /** Показ FPS; без прав администратора не меняется. */
     data object ToggleFps : GameInfoEvent
 
-    /** Вид FPS: компактно или подробно. */
-    data class SetFpsStyle(val style: FpsStyle) : GameInfoEvent
-
     /** Время ПК в окне пинга: показать или спрятать. */
     data object ToggleTime : GameInfoEvent
+
+    /** День или ночь в нижней строке панели: показать или спрятать. */
+    data object ToggleGameTime : GameInfoEvent
 
     /** Сетка на весь экран игры: показать или спрятать. */
     data object ToggleGrid : GameInfoEvent

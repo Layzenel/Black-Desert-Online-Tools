@@ -1,6 +1,5 @@
 package com.layzen.bdotools.feature.gameinfo.presentation.state
 
-import com.layzen.bdotools.feature.gameinfo.domain.fps.FrameStats
 import com.layzen.bdotools.feature.gameinfo.domain.ping.PingSettings
 
 /**
@@ -8,7 +7,7 @@ import com.layzen.bdotools.feature.gameinfo.domain.ping.PingSettings
  *
  * @property ping пинг в миллисекундах; `null` — не узнать или пинг не показывают
  * @property needsAdmin пинг не собрать без прав администратора — подсказка во вкладке
- * @property fps кадры игры за последние секунды; `null` — не узнать или FPS не показывают
+ * @property fps число кадров игры за последнюю секунду; `null` — не узнать или FPS не показывают
  * @property fpsAvailable FPS можно включить: программа запущена от администратора в настольной версии
  * @property uiHeight высота экрана игры в UI-px для сетки; `null` — ещё не прочитана или прочитать не удалось
  * @property gridUnreadable сетка включена, но размер экрана игры прочитать не удалось — подсказка в настройках
@@ -17,7 +16,7 @@ import com.layzen.bdotools.feature.gameinfo.domain.ping.PingSettings
 data class GameInfoState(
     val ping: Int? = null,
     val needsAdmin: Boolean = false,
-    val fps: FrameStats? = null,
+    val fps: Int? = null,
     val fpsAvailable: Boolean = false,
     val uiHeight: Double? = null,
     val gridUnreadable: Boolean = false,
@@ -26,6 +25,6 @@ data class GameInfoState(
     /** FPS включён и его можно мерить: сохранённая настройка без прав администратора не действует. */
     val fpsShown: Boolean get() = settings.fpsShown && fpsAvailable
 
-    /** Окно пинга видно: показывают пинг, FPS или время. */
-    val windowShown: Boolean get() = settings.shown || fpsShown || settings.timeShown
+    /** Окно пинга видно: показывают пинг, FPS, время ПК или игровое время суток. */
+    val windowShown: Boolean get() = settings.shown || fpsShown || settings.timeShown || settings.gameTimeShown
 }
