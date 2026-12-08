@@ -7,8 +7,6 @@ import androidx.compose.ui.unit.dp
 internal object GameInfoDimens {
     val frame = 2.dp
     val pingWindow = DpSize(140.dp, 48.dp)
-    val frameGraphHeight = 28.dp
-    val frameGraphLine = 1.dp
     val gridLine = 1.dp
 
     /** Прозрачность обычной линии сетки, каждой [MAJOR_EVERY] линии и осей через центр экрана при непрозрачности 100 %. */

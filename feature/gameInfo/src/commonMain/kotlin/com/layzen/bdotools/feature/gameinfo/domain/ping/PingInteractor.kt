@@ -1,10 +1,8 @@
 package com.layzen.bdotools.feature.gameinfo.domain.ping
 
-import com.layzen.bdotools.feature.gameinfo.domain.fps.FrameStats
 import com.layzen.bdotools.feature.gameinfo.domain.fps.GameFpsSource
 import com.layzen.bdotools.feature.gameinfo.domain.grid.GameScreenSource
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 
 /**
  * Пинг, FPS и размер экрана игры и как их показывать.
@@ -29,8 +27,8 @@ class PingInteractor(
     /** См. [GameFpsSource.available]. */
     val fpsAvailable: Boolean get() = fps.available
 
-    /** Кадры игры раз в секунду ([GameFpsSource.watch]); `null` — игра не рисует кадры. */
-    fun watchFps(): Flow<FrameStats?> = fps.watch().map { frames -> frames?.let(FrameStats::of) }
+    /** Число кадров за последнюю секунду ([GameFpsSource.watch]); `null` — игра не рисует кадры. */
+    fun watchFps(): Flow<Int?> = fps.watch()
 
     /** См. [GameScreenSource.uiHeight]. */
     suspend fun uiHeight(): Double? = screen.uiHeight()

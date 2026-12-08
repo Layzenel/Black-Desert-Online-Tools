@@ -54,14 +54,10 @@ internal class PresentTrace private constructor(private val session: Long) {
             field = value
         }
 
-    /**
-     * Моменты вывода кадров [processId] за последние [WINDOW_TICKS] (мс от первого кадра окна, по возрастанию);
-     * `null` — кадров не было [STALE_NANOS] (игра свёрнута или закрыта).
-     */
-    fun frames(): List<Double>? = synchronized(frames) {
+    /** Число кадров за секунду до последнего кадра; `null` — игра перестала рисовать кадры. */
+    fun fps(): Int? = synchronized(frames) {
         if (frames.isEmpty() || System.nanoTime() - lastFrameNanos >= STALE_NANOS) return null
-        val first = frames.first()
-        frames.map { (it - first) / TICKS_PER_MS }
+        frames.size
     }
 
     /** Останавливает сессию: поток чтения завершается сам. */
@@ -139,9 +135,8 @@ internal class PresentTrace private constructor(private val session: Long) {
         /** Событий от всех программ — тысячи в секунду (замер 2026-11-21): буферы крупнее, чтобы не терять. */
         private const val BUFFER_KB = 64
 
-        // время событий — системное, в 100 нс; окно — для «1% low», фризов и графика
-        private const val TICKS_PER_MS = 10_000.0
-        private const val WINDOW_TICKS = 50_000_000L
+        // Одна секунда в системных тактах ETW по 100 нс.
+        private const val WINDOW_TICKS = 10_000_000L
         private const val STALE_NANOS = 3_000_000_000L
         private const val INVALID_HANDLE = -1L
         private const val ERROR_ALREADY_EXISTS = 183
