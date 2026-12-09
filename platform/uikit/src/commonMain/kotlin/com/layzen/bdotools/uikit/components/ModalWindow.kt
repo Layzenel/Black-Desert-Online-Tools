@@ -17,8 +17,9 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * Модальное окно поверх страницы: [GameWindow] с крестиком в шапке.
  * Закрывается крестиком, клавишей Esc и кликом мимо окна, если [dismissible].
  * [aside] — панель слева от окна вровень с его верхним краем (описание элемента, на который навели):
- * окно из-за неё не сдвигается. [rightAside] выровнено по верхнему краю окна, справа под него
- * зарезервирована ширина [rightAsideWidth].
+ * без [asideWidth] окно из-за неё не сдвигается. [asideWidth] резервирует место слева и ограничивает
+ * высоту панели доступным местом на экране. [rightAside] выровнено по верхнему краю окна, справа под него
+ * зарезервирована ширина [rightAsideWidth]. Резерв сохраняется и при пустом содержимом панели.
  */
 @Composable
 fun ModalWindow(
@@ -30,6 +31,7 @@ fun ModalWindow(
     aside: (@Composable () -> Unit)? = null,
     rightAsideWidth: Dp = Dp.Unspecified,
     rightAside: (@Composable () -> Unit)? = null,
+    asideWidth: Dp = Dp.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Dialog(
@@ -59,9 +61,24 @@ fun ModalWindow(
             val reserve = if (rightAside != null && rightAsideWidth != Dp.Unspecified) {
                 rightAsideWidth.roundToPx().coerceIn(0, constraints.maxWidth / 2)
             } else 0
-            val window = measurables[0].measure(constraints.copy(maxWidth = constraints.maxWidth - reserve))
-            val side = measurables[1].measure(Constraints())
-            if (rightAside != null) {
+            val leftReserve = if (aside != null && asideWidth != Dp.Unspecified) {
+                asideWidth.roundToPx().coerceIn(0, constraints.maxWidth / 2)
+            } else 0
+            val window = measurables[0].measure(constraints.copy(maxWidth = constraints.maxWidth - reserve - leftReserve))
+            val sideConstraints = if (leftReserve > 0) Constraints(
+                maxWidth = leftReserve,
+                maxHeight = ((constraints.maxHeight - window.height) / 2 + window.height - marginPx).coerceAtLeast(0),
+            ) else Constraints()
+            val side = measurables[1].measure(sideConstraints)
+            if (leftReserve > 0) {
+                val right = if (rightAside != null) measurables[2].measure(sideConstraints.copy(maxWidth = reserve)) else null
+                val top = (maxOf(side.height, right?.height ?: 0) + marginPx - window.height).coerceAtLeast(0)
+                layout(leftReserve + window.width + reserve, window.height + top * 2) {
+                    window.place(leftReserve, top)
+                    side.place(leftReserve + marginPx - side.width, top + marginPx)
+                    right?.place(leftReserve + window.width - marginPx, top + marginPx)
+                }
+            } else if (rightAside != null) {
                 val right = measurables[2].measure(
                     Constraints(
                         maxWidth = reserve,

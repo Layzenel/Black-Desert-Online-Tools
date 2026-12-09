@@ -23,7 +23,7 @@ import com.layzen.bdotools.core.skill.domain.SkillDetails
 import com.layzen.bdotools.core.skill.domain.SkillTextPart
 import com.layzen.bdotools.core.skill.domain.parseSkillMarkup
 import com.layzen.bdotools.feature.comboassist.domain.skill.commandLineFor
-import com.layzen.bdotools.feature.comboassist.domain.keys.keyVariantLine
+import com.layzen.bdotools.core.skill.domain.keyVariantLine
 import com.layzen.bdotools.feature.comboassist.presentation.state.OverlayState
 import com.layzen.bdotools.feature.comboassist.presentation.state.SkillItem
 import com.layzen.bdotools.feature.comboassist.presentation.ui.ComboDimens

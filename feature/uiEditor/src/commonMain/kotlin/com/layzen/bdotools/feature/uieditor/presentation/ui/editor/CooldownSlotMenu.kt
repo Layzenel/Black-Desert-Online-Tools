@@ -16,6 +16,8 @@ import com.layzen.bdotools.feature.uieditor.resources.slots_label_chars
 import com.layzen.bdotools.feature.uieditor.resources.slots_memo_add
 import com.layzen.bdotools.feature.uieditor.resources.slots_memo_delete
 import com.layzen.bdotools.feature.uieditor.resources.slots_memo_edit
+import com.layzen.bdotools.feature.uieditor.resources.slots_memo_record
+import com.layzen.bdotools.feature.uieditor.resources.menu_keyboard
 import com.layzen.bdotools.feature.uieditor.resources.slots_skill_add
 import com.layzen.bdotools.feature.uieditor.resources.slots_skill_remove
 import com.layzen.bdotools.feature.uieditor.resources.slots_skill_replace
@@ -94,4 +96,9 @@ internal fun MemoSubmenu(state: SlotsState, slot: SlotId, run: (SlotsEvent) -> (
         icon = painterResource(Res.drawable.menu_delete),
     )
     MemoFromSkillItem(state, slot, skillNo, run, onEvent)
+    ActionMenuItem(
+        stringResource(Res.string.slots_memo_record),
+        run(SlotsEvent.RecordMemo(slot)),
+        icon = painterResource(Res.drawable.menu_keyboard),
+    )
 }

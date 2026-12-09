@@ -106,6 +106,7 @@ class SlotsViewModel(
             is SlotsEvent.SetSplitHp -> editor.setSplitHp(event.enabled)
             is SlotsEvent.SelectCharacter -> skills.select(event.characterNo)
             is SlotsEvent.OpenMemo -> skillEdit.openMemo(event.id)
+            is SlotsEvent.RecordMemo -> skillEdit.recordMemo(event.id)
             is SlotsEvent.MemoChanged -> skillEdit.changeMemo(event.text)
             SlotsEvent.ConfirmMemo -> skillEdit.confirmMemo()
             is SlotsEvent.DeleteMemo -> skillEdit.deleteMemo(event.id)

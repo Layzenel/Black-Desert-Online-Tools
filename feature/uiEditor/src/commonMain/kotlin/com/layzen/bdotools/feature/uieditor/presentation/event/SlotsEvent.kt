@@ -97,6 +97,9 @@ sealed interface SlotsEvent {
     // Навыки и надписи слотов перезарядки
     /** Открыть окно надписи навыка в слоте [id]: добавить или изменить. */
     data class OpenMemo(val id: SlotId) : SlotsEvent
+
+    /** Записать сочетание клавиш в заметку слота [id]. */
+    data class RecordMemo(val id: SlotId) : SlotsEvent
     data class MemoChanged(val text: String) : SlotsEvent
     data object ConfirmMemo : SlotsEvent
 

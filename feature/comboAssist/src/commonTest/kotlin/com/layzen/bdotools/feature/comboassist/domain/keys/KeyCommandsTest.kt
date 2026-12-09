@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.comboassist.domain.keys
 
+import com.layzen.bdotools.core.skill.domain.keyVariantLine
+import com.layzen.bdotools.core.skill.domain.keyVariants
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

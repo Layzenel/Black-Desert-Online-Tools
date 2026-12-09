@@ -91,7 +91,6 @@
     <string name="combo_activation_rerecord">Re-record</string>
     <string name="combo_activation_record_tooltip">Record the keys that trigger this skill</string>
     <string name="combo_activation_remove">Remove your command</string>
-    <string name="combo_activation_recording">Hold the skill keys… Esc cancels</string>
     <string name="combo_seen_in_game_hint">The tracker learns that the skill was used from "Skill Usage History" and from its cooldown slot going on cooldown. Clear the flag if the skill is neither in the history nor on a slot (a chain follow-up, for example): the tracker will then count it by key presses and resource spending, which is less accurate. The flag is shared by every cell with this skill.</string>
     <string name="combo_note">Note</string>
     <string name="combo_note_placeholder">For example: while jumping, after a dash</string>

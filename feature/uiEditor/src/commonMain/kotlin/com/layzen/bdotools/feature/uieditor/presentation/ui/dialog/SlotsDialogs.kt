@@ -1,6 +1,8 @@
 package com.layzen.bdotools.feature.uieditor.presentation.ui.dialog
 
 import androidx.compose.runtime.Composable
+import com.layzen.bdotools.composable.skill.KeyRecorder
+import com.layzen.bdotools.composable.skill.rememberKeyLabel
 import com.layzen.bdotools.composable.game.LocalGameRunning
 import com.layzen.bdotools.core.game.canDetectGameProcess
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotGroup
@@ -38,6 +40,15 @@ internal fun SlotsDialogs(state: SlotsState, onEvent: (SlotsEvent) -> Unit) {
             val language = stringResource(Res.string.slots_skill_names_language)
             val name = state.skills.skill(dialog.skillNo)?.name(language) ?: stringResource(Res.string.slots_skill_number, dialog.skillNo)
             MemoDialog(dialog, name, onEvent)
+        }
+        is SlotsDialog.RecordMemo -> {
+            val label = rememberKeyLabel(state.skills.keyBindings)
+            KeyRecorder(state.skills.keyBindings) { actions ->
+                if (actions.isNotEmpty()) {
+                    onEvent(SlotsEvent.SetMemo(dialog.slot, actions.joinToString(" + ") { label(it) }))
+                }
+                close()
+            }
         }
         is SlotsDialog.PickSkill -> {
             val slotted = state.layout.skills.orEmpty().filterKeys { it.group == SlotGroup.Cooldown }.entries.associate { (id, skillNo) -> skillNo to id.number }
