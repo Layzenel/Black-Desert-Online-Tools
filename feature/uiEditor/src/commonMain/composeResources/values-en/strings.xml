@@ -62,7 +62,12 @@
     <string name="slots_skill_picker_title">Class skills — slot %1$d</string>
     <string name="slots_stance_succession">Succession</string>
     <string name="slots_stance_awakening">Awakening</string>
-    <string name="slots_skill_search">Search by name</string>
+    <string name="slots_skill_search">Search by name or keys</string>
+    <string name="slots_skill_start_keys">Start recording</string>
+    <string name="slots_skill_sort_slots">Slot order</string>
+    <string name="slots_skill_sort_protection">By protection</string>
+    <string name="slots_skill_sort_controls">By crowd control</string>
+    <string name="slots_skill_key_aliases"></string>
     <string name="slots_skill_nothing_found">Nothing found</string>
     <string name="slots_skill_hide_absolute">Hide Absolute skills</string>
     <string name="slots_skill_hide_pve_controls">Hide PvE controls</string>
@@ -73,7 +78,7 @@
     <string name="slots_defense_forward_guard">Forward Guard</string>
     <!-- Skill tooltip -->
     <string name="slots_tooltip_alt_hint">Hold Alt for details</string>
-    <string name="slots_skill_picker_tooltip_hint">Click a skill to put it in the slot. Hover an icon or hold Alt for skill details</string>
+    <string name="slots_skill_picker_tooltip_hint">Click a skill to assign it to the slot. Hover over the row to see its description on the left</string>
     <string name="slots_memo_add">Add</string>
     <string name="slots_memo_edit">Edit</string>
     <string name="slots_memo_delete">Delete</string>
@@ -315,4 +320,5 @@
     <!-- Applying while the game is running -->
     <string name="slots_apply_game_running">Close the game completely before changing its files.</string>
     <string name="slots_apply_archive_hint">To restore your interface without BDO Tools, save it in the game first: Settings → Settings Archive → Save.</string>
+    <string name="slots_memo_record">Start recording</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.comboassist.presentation.ui.editor
 
+import com.layzen.bdotools.composable.skill.KeyRecorder
+import com.layzen.bdotools.composable.skill.SkillTooltipDimens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -72,8 +74,8 @@ internal fun ExtraSkillPicker(
         title = title,
         onDismissRequest = onDismiss,
         modifier = Modifier.width(ComboDimens.confirmWidth),
-        rightAsideWidth = ComboDimens.confirmWidth,
-        rightAside = { EditorSkillPreviewPanel(preview.value) },
+        asideWidth = SkillTooltipDimens.width + AppTheme.dimens.spaceS,
+        aside = { EditorSkillPreviewPanel(preview.value, Modifier.padding(end = AppTheme.dimens.spaceS)) },
     ) {
         Column(Modifier.padding(AppTheme.dimens.spaceL), verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceS)) {
             SkillSearchControls(

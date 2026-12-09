@@ -27,7 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Навык в списке выбора: номер слота перезарядки, где он уже стоит ([slotNumber], колонка есть всегда),
  * иконка и название, клик — [onPick]. [onTooltip] говорит, показывать ли его тултип:
- * курсор над иконкой или над строкой с зажатым Alt ([altPressed]). Справа — плашка эффектов защиты и контролей
+ * курсор над любой частью строки. Справа — плашка эффектов защиты и контролей
  * [effects] (плашка `SkillEffectsPlate`).
  */
 @Composable
@@ -36,15 +36,12 @@ internal fun SkillChoice(
     slotNumber: Int?,
     icon: ImageBitmap?,
     effects: @Composable () -> Unit,
-    altPressed: Boolean,
     onPick: () -> Unit,
     onTooltip: (Boolean) -> Unit,
 ) {
     val row = remember { MutableInteractionSource() }
-    val iconArea = remember { MutableInteractionSource() }
     val rowHovered by row.collectIsHoveredAsState()
-    val iconHovered by iconArea.collectIsHoveredAsState()
-    val tooltip = iconHovered || (rowHovered && altPressed)
+    val tooltip = rowHovered
     DisposableEffect(tooltip) {
         onTooltip(tooltip)
         // Строка пропала из списка (поиск) — её тултип тоже
@@ -57,7 +54,7 @@ internal fun SkillChoice(
             icon = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceS)) {
                     SlotNumber(slotNumber)
-                    Box(Modifier.hoverable(iconArea)) { SkillIcon(icon, SlotsDimens.skillIcon) }
+                    SkillIcon(icon, SlotsDimens.skillIcon)
                 }
             },
             badge = effects,

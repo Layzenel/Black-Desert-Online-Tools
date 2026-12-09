@@ -15,7 +15,7 @@ import com.layzen.bdotools.feature.comboassist.domain.settings.OverlaySettings
 import com.layzen.bdotools.feature.comboassist.domain.history.SkillHistorySource
 import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
 import com.layzen.bdotools.feature.comboassist.domain.keys.KeyCommand
-import com.layzen.bdotools.feature.comboassist.domain.keys.keyVariants
+import com.layzen.bdotools.core.skill.domain.keyVariants
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope

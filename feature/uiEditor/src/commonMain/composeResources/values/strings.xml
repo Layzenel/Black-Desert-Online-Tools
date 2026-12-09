@@ -62,7 +62,12 @@
     <string name="slots_skill_picker_title">Умения класса — слот %1$d</string>
     <string name="slots_stance_succession">Наследие</string>
     <string name="slots_stance_awakening">Пробуждение</string>
-    <string name="slots_skill_search">Поиск по названию</string>
+    <string name="slots_skill_search">Поиск по названию или клавишам</string>
+    <string name="slots_skill_start_keys">Начать ввод</string>
+    <string name="slots_skill_sort_slots">Порядок слотов</string>
+    <string name="slots_skill_sort_protection">По защите</string>
+    <string name="slots_skill_sort_controls">По контролям</string>
+    <string name="slots_skill_key_aliases">лкм=lmb;пкм=rmb;shift=шифт;пробел=space;q=ку;e=е;f=ф;x=х;c=с</string>
     <string name="slots_skill_nothing_found">Ничего не нашлось</string>
     <string name="slots_skill_hide_absolute">Скрыть умения «Абсолют»</string>
     <string name="slots_skill_hide_pve_controls">Скрыть PvE контроли</string>
@@ -73,7 +78,7 @@
     <string name="slots_defense_forward_guard">Защита от атак спереди</string>
     <!-- Тултип навыка -->
     <string name="slots_tooltip_alt_hint">Alt — подробнее</string>
-    <string name="slots_skill_picker_tooltip_hint">Нажмите на умение, чтобы поставить его в слот. Наведите на иконку или зажмите Alt — описание умения</string>
+    <string name="slots_skill_picker_tooltip_hint">Нажмите на умение, чтобы поставить его в слот. Наведите на плашку — описание умения слева</string>
     <string name="slots_memo_add">Добавить</string>
     <string name="slots_memo_edit">Редактировать</string>
     <string name="slots_memo_delete">Удалить</string>
@@ -315,4 +320,5 @@
     <!-- Применение при запущенной игре -->
     <string name="slots_apply_game_running">Чтобы изменить файлы игры, полностью закройте её.</string>
     <string name="slots_apply_archive_hint">Чтобы вернуть интерфейс как было и без BDO Tools, заранее сохраните его в игре: Настройки → Архив настроек → Сохранить.</string>
+    <string name="slots_memo_record">Начать ввод</string>
 </resources>

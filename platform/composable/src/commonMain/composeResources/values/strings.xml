@@ -31,4 +31,5 @@
     <string name="overlay_options_reset_tooltip">Вернуть все окна оверлея и его кнопку на места по умолчанию</string>
     <string name="overlay_options_button_scale">Размер кнопки: %1$d %</string>
     <string name="overlay_options_button_style">Вид кнопки</string>
+    <string name="skill_key_recording">Зажми клавиши умения… Esc — отмена</string>
 </resources>

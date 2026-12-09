@@ -91,7 +91,6 @@
     <string name="combo_activation_rerecord">Перезаписать</string>
     <string name="combo_activation_record_tooltip">Записать клавиши, которыми запускается это умение</string>
     <string name="combo_activation_remove">Убрать свою команду</string>
-    <string name="combo_activation_recording">Зажми клавиши умения… Esc — отмена</string>
     <string name="combo_seen_in_game_hint">Трекер узнаёт, что умение применено, по «Истории испол. навыков» и по слоту перезарядки, ушедшему на перезарядку. Снимите флаг, если умения нет ни в истории, ни на слотах (например, продолжение связки): тогда трекер будет засчитывать его по нажатию клавиш и расходу ресурса — это менее точно. Флаг общий для всех ячеек с этим умением.</string>
     <string name="combo_note">Пометка</string>
     <string name="combo_note_placeholder">Например: в прыжке, после рывка</string>

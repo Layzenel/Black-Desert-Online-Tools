@@ -1,4 +1,4 @@
-package com.layzen.bdotools.feature.comboassist.presentation.ui.editor
+package com.layzen.bdotools.composable.skill
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,9 +32,9 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.layzen.bdotools.composable.skill.SkillMarkupText
 import com.layzen.bdotools.core.skill.domain.KeyBindings
-import com.layzen.bdotools.feature.comboassist.domain.keys.keyVariantLine
-import com.layzen.bdotools.feature.comboassist.resources.Res
-import com.layzen.bdotools.feature.comboassist.resources.combo_activation_recording
+import com.layzen.bdotools.core.skill.domain.keyVariantLine
+import com.layzen.bdotools.composable.resources.Res
+import com.layzen.bdotools.composable.resources.skill_key_recording
 import com.layzen.bdotools.uikit.theme.AppShapes
 import com.layzen.bdotools.uikit.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
@@ -42,12 +42,12 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Запись команды умения: поверх всего окна, чтобы клик мыши в любом месте попал в запись (Shift + ЛКМ ловился только
  * над полем). Игрок зажимает клавиши и кнопки мыши, а когда отпустил все — [onDone] получает действия игры, которые они
- * значат по раскладке игры по умолчанию ([KeyBindings.Default]), в порядке нажатия. Клавиши без действия игры не
+ * значат по раскладке [keyBindings], в порядке нажатия. Клавиши без действия игры не
  * записываются. Esc — отмена (пустой набор). Клавиши видны подписью или картинкой, как выбрано в настройках.
  */
 @Composable
-internal fun KeyRecorder(onDone: (Set<String>) -> Unit) {
-    val actionOf = remember { KeyBindings.Default.keyCodes.entries.associate { (action, code) -> code to action } }
+fun KeyRecorder(keyBindings: KeyBindings = KeyBindings.Default, onDone: (Set<String>) -> Unit) {
+    val actionOf = remember(keyBindings) { keyBindings.keyCodes.entries.associate { (action, code) -> code to action } }
     var actions by remember { mutableStateOf(listOf<String>()) }
     var held by remember { mutableStateOf(setOf<Int>()) }
     val focus = remember { FocusRequester() }
@@ -94,8 +94,8 @@ internal fun KeyRecorder(onDone: (Set<String>) -> Unit) {
                     .border(AppTheme.dimens.borderWidth, AppTheme.colors.accentGold, AppShapes.Small)
                     .padding(horizontal = AppTheme.dimens.spaceL, vertical = AppTheme.dimens.spaceM),
             ) {
-                if (actions.isEmpty()) Text(stringResource(Res.string.combo_activation_recording), style = AppTheme.typography.bodyBold, color = AppTheme.colors.textPrimary)
-                else SkillMarkupText(keyVariantLine(actions.toSet()), KeyBindings.Default, AppTheme.typography.bodyBold, AppTheme.colors.textPrimary)
+                if (actions.isEmpty()) Text(stringResource(Res.string.skill_key_recording), style = AppTheme.typography.bodyBold, color = AppTheme.colors.textPrimary)
+                else SkillMarkupText(keyVariantLine(actions.toSet()), keyBindings, AppTheme.typography.bodyBold, AppTheme.colors.textPrimary)
             }
         }
     }
@@ -111,8 +111,24 @@ private val MOUSE: List<Pair<Int, (PointerButtons) -> Boolean>> = listOf(
     4 to { it.isTertiaryPressed },
 )
 
-/** Код клавиши в раскладке игры (как в `gamevariable.xml`): буквы — их код, Shift — 16, пробел — 32. */
-private val KEY_CODES: Map<Key, Int> = mapOf(Key.ShiftLeft to 16, Key.ShiftRight to 16, Key.Spacebar to 32) +
+/** Коды клавиш Windows, используемые раскладкой игры, в том числе переназначенные кнопки. */
+private val KEY_CODES: Map<Key, Int> = mapOf(
+    Key.Backspace to 8, Key.Tab to 9, Key.Enter to 13,
+    Key.ShiftLeft to 16, Key.ShiftRight to 16,
+    Key.CtrlLeft to 17, Key.CtrlRight to 17,
+    Key.AltLeft to 18, Key.AltRight to 18,
+    Key.CapsLock to 20, Key.Spacebar to 32,
+    Key.PageUp to 33, Key.PageDown to 34, Key.MoveEnd to 35, Key.MoveHome to 36,
+    Key.DirectionLeft to 37, Key.DirectionUp to 38, Key.DirectionRight to 39, Key.DirectionDown to 40,
+    Key.Insert to 45, Key.Delete to 46,
+    Key.Semicolon to 186, Key.Equals to 187, Key.Comma to 188, Key.Minus to 189,
+    Key.Period to 190, Key.Slash to 191, Key.Grave to 192,
+    Key.LeftBracket to 219, Key.Backslash to 220, Key.RightBracket to 221, Key.Apostrophe to 222,
+) +
+    listOf(Key.Zero, Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
+        .mapIndexed { index, key -> key to 48 + index } +
+    listOf(Key.F1, Key.F2, Key.F3, Key.F4, Key.F5, Key.F6, Key.F7, Key.F8, Key.F9, Key.F10, Key.F11, Key.F12)
+        .mapIndexed { index, key -> key to 112 + index } +
     listOf(
         Key.A, Key.B, Key.C, Key.D, Key.E, Key.F, Key.G, Key.H, Key.I, Key.J, Key.K, Key.L, Key.M,
         Key.N, Key.O, Key.P, Key.Q, Key.R, Key.S, Key.T, Key.U, Key.V, Key.W, Key.X, Key.Y, Key.Z,

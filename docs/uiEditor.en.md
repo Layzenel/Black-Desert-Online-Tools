@@ -47,10 +47,12 @@ show their skills and labels. The character's class is determined by their skill
 - **Skill picker**:
   - the title shows the number of the slot you are picking for;
   - top-rank skills of the class with the "Succession" or "Awakening" stance (Ascension classes have no stances)
-    and search by name;
-  - skills already in slots come first (the slot number is to the left of the icon), then the rest alphabetically;
+    and search by name or activation keys; the keyboard icon "Start recording" at the start of the field records a combination;
+  - "Slot order" sorting puts skills already in slots first (the slot number is to the left of the icon),
+    then the rest alphabetically; "By protection" and "By crowd control" group skills by their effects;
   - on the right of each skill there is a bar: protection effects (Super Armor, Invincible, Forward Guard) |
     crowd controls. Hovering an icon shows its line from the skill description;
+  - hovering anywhere on a skill row shows the full description to the left of the window; Alt is not required;
   - click a skill to put it in the slot;
   - "Hide Absolute skills" — for Succession, if the class has Prime skills;
   - "Hide PvE controls" (on) — keeps only the crowd controls that work in PvP.
@@ -59,12 +61,13 @@ show their skills and labels. The character's class is determined by their skill
 
 - **One skill — one slot.** A skill picked from another slot moves together with its label.
   Shift+drag swaps the skills of two slots.
-- **Skill hover tooltip** — the name, protection effects and PvP crowd controls; with Alt held — the description
+- **Skill hover tooltip on the canvas** — the name, protection effects and PvP crowd controls; with Alt held — the description
   as in the game, in framed blocks (description, requirements and cooldown, command with the character's keys,
   effects).
 - **Labels under slots** — up to the game's character limit. Right-click → "Label" adds, edits or deletes a
   skill's label. Below, under "Fill from skill description", is the first key combination from the skill's
   "Command" block (the green one, with the character's keys, e.g. "Shift + Q"): click it to put it in the label.
+  "Start recording" in the same menu records your own combination of keys and mouse buttons into the label.
 - **"Cooldown slot transparency"** — fades the frame of slots with skills so the icons look as in the game.
 
 Portraits and captions from the "Portrait Constructor" are re-read every time you open the page.

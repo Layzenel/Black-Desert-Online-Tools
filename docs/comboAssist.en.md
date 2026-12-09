@@ -35,7 +35,7 @@ Removing a Black Spirit's Rage combo requires confirmation.
 - **"Note"** — your own text for a step ("while jumping", "3 hits"): the tracker shows it when this step is next.
 - **Forks** — "Make a fork" and "+ branch": several ways to continue. The hint picks one by cooldowns, and when
   branches are ready at about the same time it takes them in turn: 1.1, then 1.2, then 1.3.
-- The sidebar tooltip aligns with the top of the skill list. In the optional skill picker, it opens to the right of the window, aligned with the title bar.
+- The sidebar tooltip aligns with the top of the skill list. In the optional skill and filler pickers, it opens to the left of the window, aligned with the title bar.
   Long descriptions scroll. On the canvas, the tooltip opens next to the skill icon.
 - **"Fillers"** are suggested while the next step is on cooldown. To add a filler, Shift-click a skill in the list
   on the left or drag it into the filler row. The "+" button opens a search by name or activation keys.

@@ -1,5 +1,6 @@
 package com.layzen.bdotools.feature.comboassist.presentation.ui.editor
 
+import com.layzen.bdotools.composable.skill.KeyRecorder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,8 +19,8 @@ import com.layzen.bdotools.composable.skill.SkillMarkupText
 import com.layzen.bdotools.composable.skill.rememberKeyLabel
 import com.layzen.bdotools.core.skill.domain.KeyBindings
 import com.layzen.bdotools.core.skill.domain.SkillDetails
-import com.layzen.bdotools.feature.comboassist.domain.keys.keyVariantLine
-import com.layzen.bdotools.feature.comboassist.domain.keys.keyVariants
+import com.layzen.bdotools.core.skill.domain.keyVariantLine
+import com.layzen.bdotools.core.skill.domain.keyVariants
 import com.layzen.bdotools.feature.comboassist.presentation.event.ComboEvent
 import com.layzen.bdotools.feature.comboassist.presentation.ui.ComboDimens
 import com.layzen.bdotools.feature.comboassist.resources.Res

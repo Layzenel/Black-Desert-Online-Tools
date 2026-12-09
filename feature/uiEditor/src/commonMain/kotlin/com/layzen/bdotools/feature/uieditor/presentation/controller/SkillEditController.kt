@@ -26,6 +26,12 @@ internal class SkillEditController(
         context.update { it.copy(dialog = SlotsDialog.EditMemo(skillNo, memo.orEmpty(), existing = memo != null)) }
     }
 
+    /** Записывает клавиши для заметки существующего навыка. */
+    fun recordMemo(id: SlotId) {
+        if (context.current.layout.skillAt(id) == null) return
+        context.update { it.copy(dialog = SlotsDialog.RecordMemo(id)) }
+    }
+
     /** Текст надписи: не длиннее, чем позволяет игра, и только знаки, которые она покажет (Windows-1251). */
     fun changeMemo(text: String) = context.update {
         val dialog = it.dialog as? SlotsDialog.EditMemo ?: return@update it

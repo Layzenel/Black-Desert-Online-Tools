@@ -6,7 +6,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import com.layzen.bdotools.core.skill.domain.SkillDetails
 import com.layzen.bdotools.feature.comboassist.domain.combo.CellAt
-import com.layzen.bdotools.feature.comboassist.domain.keys.keyVariantLine
+import com.layzen.bdotools.core.skill.domain.keyVariantLine
 import com.layzen.bdotools.feature.comboassist.domain.skill.commandLineFor
 import com.layzen.bdotools.feature.comboassist.presentation.state.OverlayState
 import com.layzen.bdotools.feature.comboassist.resources.Res

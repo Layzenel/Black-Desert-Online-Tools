@@ -31,4 +31,5 @@
     <string name="overlay_options_reset_tooltip">Move all overlay windows and its button back to their default places</string>
     <string name="overlay_options_button_scale">Button size: %1$d %</string>
     <string name="overlay_options_button_style">Button look</string>
+    <string name="skill_key_recording">Hold the skill keys… Esc cancels</string>
 </resources>

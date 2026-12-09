@@ -73,6 +73,9 @@ sealed interface SlotsDialog {
     /** Надпись навыка [skillNo]: [text] — что введено сейчас, [existing] — была ли надпись до правки. */
     data class EditMemo(val skillNo: Int, val text: String, val existing: Boolean) : SlotsDialog
 
+    /** Запись сочетания клавиш для заметки под слотом [slot]. */
+    data class RecordMemo(val slot: SlotId) : SlotsDialog
+
     /**
      * Выбор навыка для слота перезарядки [slot] с поиском [query]: навыки последнего ранга класса [classKey]
      * в стойке [stance]. [hideAbsolute] — у наследия без «Абсолюта», у которого есть вариант «Мощь».
