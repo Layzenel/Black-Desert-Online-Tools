@@ -169,4 +169,7 @@
     <string name="combo_notice_ok">Понятно</string>
     <string name="combo_notice_ok_tooltip">Закрыть окно с пояснением</string>
     <string name="combo_notice_open_tooltip">Показать, как работает трекер комбо и что ему нужно</string>
+    <string name="combo_rage_remove_confirm">Удалить комбо под гневом Чёрного духа «%1$s»? Обычное комбо сохранится.</string>
+    <string name="combo_schema_shields">Показать модификаторы защиты умения</string>
+    <string name="combo_schema_controls">Показать применяемые контроли умения</string>
 </resources>

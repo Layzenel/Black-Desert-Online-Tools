@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import com.layzen.bdotools.composable.overlay.GameOverlayWindow
 import com.layzen.bdotools.composable.overlay.OverlayAnchor
@@ -12,6 +13,7 @@ import com.layzen.bdotools.composable.overlay.OverlayScalePercent
 import com.layzen.bdotools.composable.overlay.OverlayTab
 import com.layzen.bdotools.composable.overlay.ScaledOverlay
 import com.layzen.bdotools.feature.gameinfo.presentation.GameInfoViewModel
+import com.layzen.bdotools.feature.gameinfo.domain.ping.InfoMetric
 import com.layzen.bdotools.feature.gameinfo.presentation.event.GameInfoEvent
 import com.layzen.bdotools.feature.gameinfo.resources.Res
 import com.layzen.bdotools.feature.gameinfo.resources.game_info_fps_needs_admin
@@ -23,6 +25,7 @@ import com.layzen.bdotools.feature.gameinfo.resources.game_info_ping_opacity
 import com.layzen.bdotools.feature.gameinfo.resources.game_info_ping_scale
 import com.layzen.bdotools.feature.gameinfo.resources.game_info_ping_show
 import com.layzen.bdotools.feature.gameinfo.resources.game_info_tab
+import com.layzen.bdotools.feature.gameinfo.resources.game_info_vertical
 import com.layzen.bdotools.uikit.components.SectionHeader
 import com.layzen.bdotools.uikit.components.ToggleSwitch
 import com.layzen.bdotools.uikit.components.ValueSlider
@@ -53,11 +56,24 @@ internal fun gameInfoOverlayContribution(): OverlayContribution = OverlayContrib
 private fun PingWindow(viewModel: GameInfoViewModel) {
     val state by viewModel.state.collectAsState()
     if (!viewModel.supported || !state.windowShown) return
-    GameOverlayWindow(PING_WINDOW, OverlayAnchor.TopRight, GameInfoDimens.pingWindow) {
-        ScaledOverlay(state.settings.scale, state.settings.opacity) {
-            PingBadge(state)
+    val combined = state.visibleMetrics.filter { it !in state.settings.separate }
+    if (combined.isNotEmpty()) GameOverlayWindow(PING_WINDOW, OverlayAnchor.TopRight, GameInfoDimens.pingWindow) {
+        ScaledOverlay(state.settings.scale, state.settings.opacity) { PingBadge(state, combined) }
+    }
+    state.visibleMetrics.filter { it in state.settings.separate }.forEach { metric ->
+        key(metric) {
+            GameOverlayWindow("info-${metric.name}", metricAnchor(metric), GameInfoDimens.pingWindow) {
+                ScaledOverlay(state.settings.scale, state.settings.opacity) { PingBadge(state, listOf(metric)) }
+            }
         }
     }
+}
+
+private fun metricAnchor(metric: InfoMetric): OverlayAnchor = when (metric) {
+    InfoMetric.Ping -> OverlayAnchor.BottomCenter
+    InfoMetric.Fps -> OverlayAnchor.BottomRight
+    InfoMetric.Time -> OverlayAnchor.CenterLeft
+    InfoMetric.GameTime -> OverlayAnchor.Center
 }
 
 /** Вкладка «Информация»: пинг, FPS игры, время ПК и игровое время суток — показ, размер и непрозрачность их окна. */
@@ -66,20 +82,15 @@ private fun InfoTab(viewModel: GameInfoViewModel) {
     val state by viewModel.state.collectAsState()
     val settings = state.settings
     val onEvent = viewModel::onEvent
-    ToggleSwitch(settings.shown, { onEvent(GameInfoEvent.TogglePing) }, label = stringResource(Res.string.game_info_ping_show))
+    MetricSetting(InfoMetric.Ping, settings.shown, stringResource(Res.string.game_info_ping_show), state, onEvent)
     // без прав администратора задержку нового подключения игры не собрать: пинг пустой, а почему — здесь
     if (settings.shown && state.needsAdmin) WarningText(stringResource(Res.string.game_info_ping_needs_admin))
-    ToggleSwitch(settings.timeShown, { onEvent(GameInfoEvent.ToggleTime) }, label = stringResource(Res.string.game_info_time_show))
-    ToggleSwitch(
-        state.fpsShown, { onEvent(GameInfoEvent.ToggleFps) },
-        label = stringResource(Res.string.game_info_fps_show), enabled = state.fpsAvailable,
-    )
+    MetricSetting(InfoMetric.Time, settings.timeShown, stringResource(Res.string.game_info_time_show), state, onEvent)
+    MetricSetting(InfoMetric.Fps, state.fpsShown, stringResource(Res.string.game_info_fps_show), state, onEvent, state.fpsAvailable)
     // события о кадрах Windows отдаёт только администратору: без прав включатель недоступен, а почему — здесь
     if (!state.fpsAvailable) WarningText(stringResource(Res.string.game_info_fps_needs_admin))
-    ToggleSwitch(
-        settings.gameTimeShown, { onEvent(GameInfoEvent.ToggleGameTime) },
-        label = stringResource(Res.string.game_info_game_time_show),
-    )
+    MetricSetting(InfoMetric.GameTime, settings.gameTimeShown, stringResource(Res.string.game_info_game_time_show), state, onEvent)
+    ToggleSwitch(settings.vertical, { onEvent(GameInfoEvent.ToggleVertical) }, label = stringResource(Res.string.game_info_vertical))
     if (!state.windowShown) return
     val scale = settings.scale.coerceIn(OverlayScalePercent)
     SectionHeader(stringResource(Res.string.game_info_ping_scale, scale))

@@ -73,7 +73,7 @@ internal fun SlotsFileActions(state: SlotsState, onEvent: (SlotsEvent) -> Unit) 
     }
     if (state.canUndoApply) {
         val hint = if (waitingForClosedGame) Res.string.slots_apply_game_running else Res.string.slots_undo_apply_hint
-        HoverTooltip(stringResource(hint), wide) {
+        HoverTooltip(stringResource(hint), wide, isError = waitingForClosedGame) {
             ActionButton(
                 ActionButtonState.Neutral(
                     stringResource(Res.string.slots_undo_apply),
@@ -87,7 +87,7 @@ internal fun SlotsFileActions(state: SlotsState, onEvent: (SlotsEvent) -> Unit) 
     }
     val count = state.changeCount
     val hint = if (waitingForClosedGame) Res.string.slots_apply_game_running else Res.string.slots_apply_tooltip
-    HoverTooltip(stringResource(hint), wide) {
+    HoverTooltip(stringResource(hint), wide, isError = waitingForClosedGame) {
         ActionButton(
             ActionButtonState.Positive(
                 text = if (count > 0) stringResource(Res.string.slots_apply_count, count) else stringResource(Res.string.slots_apply),

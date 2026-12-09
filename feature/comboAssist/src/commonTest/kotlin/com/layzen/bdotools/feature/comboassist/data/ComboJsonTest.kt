@@ -14,10 +14,15 @@ class ComboJsonTest {
     @Test
     fun keepsCellNoteAndSchemaSetting() {
         val combo = Combo("id", "Комбо", "striker", listOf(ComboColumn.Single(ComboCell(skillNo = 1, note = "в прыжке"))))
-        val settings = OverlaySettings(schemaShown = true, slotShields = true)
+        val settings = OverlaySettings(schemaShown = true, slotShields = true, schemaShields = true, schemaControls = true)
         val text = combosJson(listOf(combo), settings)
         assertEquals(listOf(combo), parseCombos(text))
         assertEquals(settings, parseSettings(text))
+    }
+
+    @Test
+    fun oldSettingsKeepSchemaMarksDisabled() {
+        assertEquals(OverlaySettings(), parseSettings("{}"))
     }
 
     @Test

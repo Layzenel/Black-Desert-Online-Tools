@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,8 +53,8 @@ import org.jetbrains.compose.resources.painterResource
  * [selected] тогда может быть `null` — в списке ничего не подсвечено. [trailing] — элемент справа от варианта в списке,
  * как у [OptionsMenu]. [icon] — картинка слева от названия варианта: в списке и в поле у выбранного (портрет персонажа).
  * [minHeight] — наименьшая высота поля: так соседние списки делают одной высоты, даже если в одном из них портрет.
- * [searchPlaceholder] — строка поиска наверху списка, как у [OptionsMenu]. [query] и [onQueryChange] — набор с клавиатуры,
- * пока список открыт, уходит в своё поле поиска над списком ([OptionsMenu]). [onMove] — пункты переставляются мышью.
+ * В каждом списке сверху закреплён поиск с фокусом. [searchPlaceholder] — его подсказка;
+ * [query] и [onQueryChange] — внешнее состояние поиска ([OptionsMenu]). [onMove] — пункты переставляются мышью.
  * [groupOf], [groupHeader] и [onMoveGroup] — сворачиваемые и перетаскиваемые группы, как у [OptionsMenu].
  * С [onEditTextCommit] в поле — название открытого варианта [editText] (пустое — подсказка [editPlaceholder]) и слева
  * карандаш ([editTooltip]): он делает название полем ввода с курсором и сменяется галкой ([editDoneTooltip]), галка или
@@ -91,7 +90,6 @@ fun <T> DropdownSelect(
     val dimens = AppTheme.dimens
     var expanded by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
-    val anchorHovered by interaction.collectIsHoveredAsState()
     var anchorWidth by remember { mutableStateOf(Dp.Unspecified) }
     val density = LocalDensity.current
     var editing by remember { mutableStateOf(false) }
@@ -168,9 +166,7 @@ fun <T> DropdownSelect(
         }
         OptionsMenu(
             expanded = expanded,
-            // Клик по самому полю закрывает список через clickable, а не через «клик мимо»: иначе список закрылся бы
-            // и тут же открылся снова
-            onDismissRequest = { if (!anchorHovered) expanded = false },
+            onDismissRequest = { expanded = false },
             options = options,
             selected = selected,
             onSelect = onSelect,

@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.layzen.bdotools.composable.resources.Res
 import com.layzen.bdotools.composable.resources.overlay_tab_settings
+import com.layzen.bdotools.composable.resources.overlay_tab_display
 
 /** Место общей вкладки «Настройки»: первой, левее вкладок фич. */
 private const val SETTINGS_ORDER = Int.MIN_VALUE
@@ -37,7 +38,11 @@ private fun OverlayWindows(contributions: List<OverlayContribution>, onOpenApp: 
         // общие настройки оверлея — те же, что в «Настройки → Оверлей» программы, — первыми, за ними пункты фич
         first.id to OverlayTab(SETTINGS_ORDER, Res.string.overlay_tab_settings) { OverlayOptionsPanel(showSwitch = false); settings.forEach { it.settings?.invoke() } }
     }
-    val tabs = (listOfNotNull(settingsTab) + contributions.flatMap { contribution -> contribution.tabs.map { contribution.id to it } })
+    val display = contributions.filter { it.display != null }
+    val displayTab = display.firstOrNull()?.let { first ->
+        first.id to OverlayTab(SETTINGS_ORDER + 1, Res.string.overlay_tab_display) { display.forEach { it.display?.invoke() } }
+    }
+    val tabs = (listOfNotNull(settingsTab, displayTab) + contributions.flatMap { contribution -> contribution.tabs.map { contribution.id to it } })
         .sortedBy { it.second.order }
     if (tabs.isEmpty()) return
     var open by remember { mutableStateOf(false) }

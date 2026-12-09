@@ -91,6 +91,11 @@ sealed interface ComboEvent {
     /** Из меню оверлея: показывать под умениями схемы клавиши их применения. */
     data object ToggleSchemaKeys : ComboEvent
 
+    /** Показывать щиты защиты на умениях схемы. */
+    data object ToggleSchemaShields : ComboEvent
+    /** Показывать контроли на умениях схемы. */
+    data object ToggleSchemaControls : ComboEvent
+
     /** Показать окно «Как работает трекер». */
     data object ShowTrackerNotice : ComboEvent
 

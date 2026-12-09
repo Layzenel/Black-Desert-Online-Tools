@@ -15,6 +15,8 @@ import com.layzen.bdotools.uikit.components.ActionButton
 import com.layzen.bdotools.uikit.components.ActionButtonState
 import com.layzen.bdotools.uikit.components.GameWindow
 import com.layzen.bdotools.uikit.components.LinkText
+import com.layzen.bdotools.uikit.components.OverlaySurface
+import com.layzen.bdotools.uikit.components.DescriptionText
 import com.layzen.bdotools.uikit.components.Skeleton
 import com.layzen.bdotools.uikit.components.Tile
 import com.layzen.bdotools.uikit.components.Toast
@@ -55,6 +57,12 @@ internal fun FeedbackSample(modifier: Modifier) {
                 }
             }
             LinkText(stringResource(Res.string.showcase_feedback_link), SAMPLE_LINK_URL)
+            OverlaySurface {
+                DescriptionText(
+                    stringResource(Res.string.showcase_feedback_message),
+                    Modifier.padding(AppTheme.dimens.spaceS),
+                )
+            }
         }
     }
     val isError = toast == true

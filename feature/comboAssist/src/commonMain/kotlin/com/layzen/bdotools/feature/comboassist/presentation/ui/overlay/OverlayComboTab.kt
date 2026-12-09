@@ -48,6 +48,8 @@ import com.layzen.bdotools.feature.comboassist.resources.combo_overlay_vertical
 import com.layzen.bdotools.feature.comboassist.resources.combo_panel_scale
 import com.layzen.bdotools.feature.comboassist.resources.combo_panel_schema
 import com.layzen.bdotools.feature.comboassist.resources.combo_panel_tracker
+import com.layzen.bdotools.feature.comboassist.resources.combo_schema_shields
+import com.layzen.bdotools.feature.comboassist.resources.combo_schema_controls
 import com.layzen.bdotools.feature.comboassist.resources.combo_schema_keys
 import com.layzen.bdotools.feature.comboassist.resources.combo_schema_show
 import com.layzen.bdotools.feature.comboassist.resources.combo_tracker_limits
@@ -104,6 +106,8 @@ internal fun OverlayComboTab(state: ComboState, onEvent: (ComboEvent) -> Unit, o
     SectionHeader(stringResource(Res.string.combo_panel_schema))
     ToggleSwitch(state.settings.schemaShown, { onEvent(ComboEvent.ToggleSchema) }, label = stringResource(Res.string.combo_schema_show))
     ToggleSwitch(state.settings.schemaKeys, { onEvent(ComboEvent.ToggleSchemaKeys) }, label = stringResource(Res.string.combo_schema_keys))
+    ToggleSwitch(state.settings.schemaShields, { onEvent(ComboEvent.ToggleSchemaShields) }, label = stringResource(Res.string.combo_schema_shields))
+    ToggleSwitch(state.settings.schemaControls, { onEvent(ComboEvent.ToggleSchemaControls) }, label = stringResource(Res.string.combo_schema_controls))
     state.combo?.let { combo ->
         ToggleSwitch(combo.vertical, { onEvent(ComboEvent.ToggleVertical) }, label = stringResource(Res.string.combo_overlay_vertical))
     }

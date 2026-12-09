@@ -21,7 +21,9 @@ The shield in the app's top bar shows whether it runs as administrator; its tool
 Any overlay window (tracker, layout, ping) can be dragged with the left mouse button, and its place is remembered.
 While the game hides the cursor (combat mode), the button and windows pass clicks to the game.
 
-**"Settings"**
+Drag menu tabs to reorder them; the order is saved.
+
+**"Display"**
 
 - "Skill tooltip over a slot" — the skill's name, effects and description next
   to the slot in game.
@@ -33,6 +35,9 @@ While the game hides the cursor (combat mode), the button and windows pass click
 - "Crowd controls on slots" — crowd control icons (stun, knockdown and so on) at the
   bottom of the icon, as in game. Crowd controls against monsters only are not shown; they hide together with the shields.
 
+**"Settings"**
+
+- "Background style" — "Default" keeps the game's graphite backdrop; "Theme accent" tints the tracker, combo layout and info panel backgrounds and borders using the selected window theme. The choice is saved between launches.
 - "Show grid" and "Grid step (game UI units)" (10, 25 or 50) and a "Grid opacity" slider (20 to 100 %) — a grid over the game screen to line windows up, measured from the crosshair (the screen center). It assumes the game is fullscreen or windowed fullscreen on the primary monitor; the resolution and interface size come from `gamevariable.xml`. If that file omits the resolution, the grid reads it from `GameOption.txt`.
 
 **"Combo"** — saved combos: "Show combo" (the schema of the combo under the cursor appears next to the menu), "Hide
@@ -43,9 +48,12 @@ How to build a combo — [Combo Assist](comboAssist.en.md).
 
 - "Tracker" — the style: "Next" or "Focus".
 - "Combo layout" — "Show layout", "Vertical" and "Show skill activation keys" on the layout. The orientation applies to the layout and to the combo preview on hover.
+- Skill protection and crowd controls on the layout can be enabled separately from cooldown slot icons. Hover over a skill in the actual layout to see its details.
 - "Overlay size" (20 to 100 %) and "Overlay opacity" — for the tracker and the layout.
 
 **"Info"** — "Show game ping", "Show FPS", "Show time" (the PC time), "Show day/night cycle" (current and upcoming phases with emoji and an HH:MM:SS countdown based on the Moscow time schedule), "Info panel size" (20 to 100 %) and "Info panel opacity".
+
+The panel supports a vertical layout. Each metric has a separate overlay window option next to its switch; separate windows can be moved independently from the shared panel.
 
 ## Ping
 

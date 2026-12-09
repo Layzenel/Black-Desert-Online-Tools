@@ -18,17 +18,19 @@ fun TooltipPanel(content: @Composable () -> Unit) {
 /**
  * Подложка подсказки, как у тултипов игры: тёмное тело в двойной рамке — внешняя бронзовая, внутренняя тонкая
  * графитовая с зазором, — и небольшая тень, как у меню: так подсказка отделяется от того, над чем всплыла.
- * [framed] отключает контуры и отступы для карточек умений. Крупные блоки внутри — [TooltipSection].
+ * [framed] отключает контуры. [padded] оставляет место внутри рамки; карточки умений рисуются без него.
+ * Крупные блоки внутри — [TooltipSection].
  */
 @Composable
-fun TooltipPanel(framed: Boolean, content: @Composable () -> Unit) {
+fun TooltipPanel(framed: Boolean, padded: Boolean = true, content: @Composable () -> Unit) {
     val dimens = AppTheme.dimens
     val colors = AppTheme.colors
     val frame = if (framed) {
-        Modifier.border(dimens.borderWidth, colors.borderSelected)
-            .padding(dimens.tooltipFrameGap)
+        val outline = Modifier.border(dimens.borderWidth, colors.borderSelected)
+        if (padded) outline.padding(dimens.tooltipFrameGap)
             .border(dimens.borderWidth, colors.border)
             .padding(horizontal = dimens.spaceS, vertical = dimens.spaceXs)
+        else outline
     } else Modifier
     Box(
         Modifier

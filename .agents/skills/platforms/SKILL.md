@@ -76,7 +76,7 @@ description: Правило проекта BDO Tools — приложение р
 ./gradlew :feature:portraitConstructor:wasmJsBrowserTest :feature:portraitConstructor:jsBrowserTest :feature:portraitConstructor:desktopTest
 ```
 
-- Сайт: UI проверяй в браузере через dev-сервер `webApp-wasm` из `.claude/launch.json`.
+- Финальную проверку UI выполняй в собранном десктопе от имени администратора по [desktop-verification](../desktop-verification/SKILL.md). Браузер открывай отдельно только по явной просьбе; компиляция и тесты сайта остаются обязательными.
   Пока он запущен, отдельный Gradle не запускай (см. `AGENTS.md`).
 - Настольная версия: `./gradlew :desktopApp:run`, папка с программой — `:desktopApp:createDistributable`,
   установщик — `:desktopApp:packageMsi`.

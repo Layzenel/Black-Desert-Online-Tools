@@ -2,6 +2,7 @@ package com.layzen.bdotools.uikit.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -46,7 +47,8 @@ fun ActionButton(state: ActionButtonState, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
     val dimens = AppTheme.dimens
     val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
+    val hoverInteraction = remember { MutableInteractionSource() }
+    val hovered by hoverInteraction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
     val surface = when (state) {
         is ActionButtonState.Neutral -> neutralSurface(colors, dimens.borderWidth, state.enabled, hovered, pressed)
@@ -72,7 +74,8 @@ fun ActionButton(state: ActionButtonState, modifier: Modifier = Modifier) {
     val iconOnly = state.text.isEmpty() && state.icon != null
     // подсказка — вне ряда: лишний элемент ряда получал бы промежуток spacedBy, и кнопка под
     // курсором расширялась. Размер от modifier (weight, fillMaxWidth) доходит до ряда через propagateMinConstraints
-    Box(modifier, propagateMinConstraints = true) {
+    // У disabled clickable нет hover-событий, но причина блокировки должна оставаться доступна.
+    Box(modifier.hoverable(hoverInteraction), propagateMinConstraints = true) {
         Row(
             Modifier
                 .defaultMinSize(minWidth = if (iconOnly) dimens.buttonHeight else dimens.buttonMinWidth, minHeight = dimens.buttonHeight)
@@ -98,7 +101,7 @@ fun ActionButton(state: ActionButtonState, modifier: Modifier = Modifier) {
             )
             state.hotkey?.let { Text(it, style = AppTheme.typography.caption, color = colors.textMuted, maxLines = 1) }
         }
-        state.tooltip?.let { HoverHint(it, hovered && !pressed) }
+        state.tooltip?.let { HoverHint(it, hovered && !pressed, isError = state.tooltipIsError) }
     }
 }
 

@@ -8,6 +8,9 @@ The tool is in the Windows app only; the website does not have it. For the in-ga
 
 ## Editor
 
+Dropdown lists have a pinned search field that receives focus when opened. Class selection uses this search inside the list.
+Removing a Black Spirit's Rage combo requires confirmation.
+
 - On the left — "Choose class" and "Saved combos". A combo belongs to a class and fits all of its characters. The pencil in the "Saved combos" field makes the open combo name editable, the check mark or Enter applies and saves it right away; clicking the field opens the list: combos are grouped by class (collapsed at first), combos and whole classes are reordered by dragging.
 - A combo without a name is not saved: the "Combo name" window asks for it. The "Discard changes" button in the toolbar drops all unsaved edits.
 - The buttons above the editor and Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) undo and redo combo edits; a dragged cell moves
@@ -44,6 +47,8 @@ The tool is in the Windows app only; the website does not have it. For the in-ga
 - The editor warns about empty cells and about a chain continuation without its starter. Saving removes empty cells.
 
 ## Overlay settings
+
+The in-game layout supports separate switches for protection and crowd control icons. Hovering over a skill in the layout opens its details. Skill cards have a frame inside the app and no frame over the game.
 
 "Tracker settings" mode (Windows app only) lets you pick the tracker style and see it right away; below it are the
 combo layout and its orientation. Clicking an icon in the layout "uses" the skill, so you can see how the hint will

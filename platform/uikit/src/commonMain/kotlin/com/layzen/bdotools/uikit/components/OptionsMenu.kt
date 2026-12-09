@@ -22,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.runtime.LaunchedEffect
+import com.layzen.bdotools.uikit.resources.Res
+import com.layzen.bdotools.uikit.resources.menu_search
+import org.jetbrains.compose.resources.stringResource
 import com.layzen.bdotools.uikit.theme.AppTheme
 
 /**
@@ -30,10 +33,9 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * (например, кнопка удаления варианта: её нажатие не выбирает вариант). Его центр стоит на оси стрелки [DropdownSelect],
  * если список шириной с поле.
  * Список не выше `optionsMenuMaxHeight`; длинный прокручивается, справа видна полоса прокрутки.
- * С [searchPlaceholder] сверху строка поиска: печатать можно сразу ([TypeToSearch]), видны только варианты,
+ * Сверху всегда закреплено поле поиска с фокусом; [searchPlaceholder] меняет его подсказку. Видны только варианты,
  * в названии которых есть набранное (без учёта регистра).
- * С [query] набор тоже ловится сразу, но строку поиска показывает и варианты фильтрует сам вызывающий (поле поиска над
- * списком): набранное уходит в [onQueryChange].
+ * С [query] текст поиска хранится у вызывающего: изменения уходят в [onQueryChange].
  * С [onMove] пункты можно переставлять мышью за значок [DragHandle] слева (пока строка поиска пуста).
  * С [groupOf] варианты (уже упорядоченные по группам) разбиты на группы: перед первым вариантом группы стоит
  * [groupHeader] (первый вариант группы, раскрыта ли она) — содержимое строки-заголовка, например [ListGroupHeader] с классом
@@ -63,12 +65,8 @@ fun <T> OptionsMenu(
 ) {
     val scroll = rememberScrollState()
     var ownQuery by remember(expanded) { mutableStateOf("") }
-    val text = ownQuery.trim()
+    val text = (query ?: ownQuery).trim()
     val shown = if (text.isEmpty()) options else options.filter { label(it).contains(text, ignoreCase = true) }
-    when {
-        query != null -> TypeToSearch(expanded, query, onQueryChange, onEscape = onDismissRequest)
-        searchPlaceholder != null -> TypeToSearch(expanded, ownQuery, { ownQuery = it }, onEscape = onDismissRequest)
-    }
     // группы свёрнуты, пока их не раскрыли кликом по заголовку; при поиске видны все совпадения
     var openGroups by remember(expanded) { mutableStateOf(emptySet<Any?>()) }
     val searching = text.isNotEmpty() || !query.isNullOrBlank()
@@ -94,13 +92,16 @@ fun <T> OptionsMenu(
     MenuPopup(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier.heightIn(max = AppTheme.dimens.optionsMenuMaxHeight).verticalScrollbar(scroll),
+        modifier = modifier,
         scrollState = scroll,
+        header = {
+            MenuSearchLine(
+                query ?: ownQuery, searchPlaceholder ?: stringResource(Res.string.menu_search), Modifier.fillMaxWidth(),
+                onQueryChange = { if (query == null) ownQuery = it else onQueryChange(it) },
+            )
+        },
     ) {
         options.getOrNull(hoveredIndex)?.let { hoverCard?.invoke(it) }?.let { card -> MenuHoverCard(card, scroll.value) }
-        if (query == null && searchPlaceholder != null) {
-            MenuSearchLine(ownQuery, searchPlaceholder, Modifier.fillMaxWidth(), onClear = { ownQuery = "" })
-        }
         shown.forEachIndexed { shownIndex, option ->
             val group = groupOf?.invoke(option)
             if (groupOf != null && (shownIndex == 0 || groupOf(shown[shownIndex - 1]) != group)) {

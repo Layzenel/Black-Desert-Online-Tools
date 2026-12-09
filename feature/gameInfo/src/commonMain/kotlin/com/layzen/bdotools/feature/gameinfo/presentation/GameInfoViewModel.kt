@@ -46,6 +46,10 @@ class GameInfoViewModel(private val interactor: PingInteractor) : ViewModel() {
     /** Действие игрока. */
     fun onEvent(event: GameInfoEvent) {
         when (event) {
+            GameInfoEvent.ToggleVertical -> change(save = true) { it.copy(vertical = !it.vertical) }
+            is GameInfoEvent.ToggleSeparate -> change(save = true) {
+                it.copy(separate = if (event.metric in it.separate) it.separate - event.metric else it.separate + event.metric)
+            }
             GameInfoEvent.TogglePing -> change(save = true) { it.copy(shown = !it.shown) }.also { updateWatching() }
             GameInfoEvent.ToggleFps -> if (interactor.fpsAvailable) {
                 change(save = true) { it.copy(fpsShown = !it.fpsShown) }.also { updateWatching() }

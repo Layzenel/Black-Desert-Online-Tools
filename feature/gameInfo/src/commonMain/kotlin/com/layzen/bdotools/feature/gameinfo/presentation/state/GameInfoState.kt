@@ -1,6 +1,7 @@
 package com.layzen.bdotools.feature.gameinfo.presentation.state
 
 import com.layzen.bdotools.feature.gameinfo.domain.ping.PingSettings
+import com.layzen.bdotools.feature.gameinfo.domain.ping.InfoMetric
 
 /**
  * Что показывать поверх игры.
@@ -27,4 +28,12 @@ data class GameInfoState(
 
     /** Окно пинга видно: показывают пинг, FPS, время ПК или игровое время суток. */
     val windowShown: Boolean get() = settings.shown || fpsShown || settings.timeShown || settings.gameTimeShown
+
+    /** Включённые и доступные показатели. */
+    val visibleMetrics: List<InfoMetric> get() = buildList {
+        if (settings.shown) add(InfoMetric.Ping)
+        if (fpsShown) add(InfoMetric.Fps)
+        if (settings.timeShown) add(InfoMetric.Time)
+        if (settings.gameTimeShown) add(InfoMetric.GameTime)
+    }
 }

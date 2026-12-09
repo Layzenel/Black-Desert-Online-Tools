@@ -48,7 +48,8 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * сверху вниз (ветки развилки рядом). Пройденные шаги тусклые, последний — в светлой рамке, следующий — в золотой
  * и мягко пульсирует, невыбранные ветки и опциональные шаги бледные, сгоревшие перечёркнуты. Переходы плавные.
  * [onPress] — клик по иконке (тренировка); `null` — иконки не кликаются.
- * [tooltips] — тултип умения при наведении (в окне поверх игры его нет). [keys] — под умением его клавиши.
+ * [tooltips] — тултип умения при наведении. [keys] — под умением его клавиши.
+ * [shields] и [controls] — значки защиты и контролей из подробностей умения.
  */
 @Composable
 internal fun ComboSchema(
@@ -59,6 +60,9 @@ internal fun ComboSchema(
     onPress: ((Int) -> Unit)?,
     tooltips: Boolean = true,
     keys: Boolean = false,
+    shields: Boolean = false,
+    controls: Boolean = false,
+    framedTooltips: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val vertical = combo.vertical
@@ -80,7 +84,7 @@ internal fun ComboSchema(
                             cells.forEachIndexed { index, cell ->
                                 if (cell.skillNo == null) return@forEachIndexed
                                 if (index > 0) Connector(cell.chain, vertical)
-                                SchemaCell(combo, CellAt(column, lane, index), cell.skillNo, overlay, skills, loadDetails, onPress, tooltips, keys)
+                                SchemaCell(combo, CellAt(column, lane, index), cell.skillNo, overlay, skills, loadDetails, onPress, tooltips, keys, shields, controls, framedTooltips)
                             }
                         }
                     }
@@ -121,6 +125,9 @@ private fun SchemaCell(
     onPress: ((Int) -> Unit)?,
     tooltips: Boolean,
     keys: Boolean,
+    shields: Boolean,
+    controls: Boolean,
+    framedTooltips: Boolean,
 ) {
     val id = overlay.nodeAt[at]
     val next = overlay.next?.node?.id == id && id != null
@@ -146,15 +153,23 @@ private fun SchemaCell(
     val item = skills[skillNo]
     val click = onPress?.let { press -> Modifier.pointerHoverIcon(PointerIcon.Hand).clickable { press(skillNo) } } ?: Modifier
     val icon: @Composable () -> Unit = {
-        SkillIconView(
-            item?.icon, ComboDimens.overlayIcon,
-            click.graphicsLayer { this.alpha = alpha * pulse; scaleX = scale; scaleY = scale },
-            frame = frame, frameWidth = if (next) ComboDimens.nextFrame else ComboDimens.frame,
-            cooldownLeftMs = overlay.cooldownLeft[skillNo] ?: 0, cooldownMs = item?.skill?.cooldownMs ?: 0,
-            crossed = id in overlay.burned,
-        )
+        SchemaSkillMarks(item?.traits, shields, controls) {
+            SkillIconView(
+                item?.icon, ComboDimens.overlayIcon,
+                click.graphicsLayer { this.alpha = alpha * pulse; scaleX = scale; scaleY = scale },
+                frame = frame, frameWidth = if (next) ComboDimens.nextFrame else ComboDimens.frame,
+                cooldownLeftMs = overlay.cooldownLeft[skillNo] ?: 0, cooldownMs = item?.skill?.cooldownMs ?: 0,
+                crossed = id in overlay.burned,
+            )
+        }
     }
-    val hovered: @Composable () -> Unit = { if (tooltips) SkillHover(item, loadDetails) { icon() } else icon() }
+    val hovered: @Composable () -> Unit = {
+        when {
+            !tooltips -> icon()
+            !framedTooltips -> SchemaSkillHover(item, loadDetails) { icon() }
+            else -> SkillHover(item, loadDetails) { icon() }
+        }
+    }
     if (!keys) { hovered(); return }
     if (combo.vertical) {
         // столбцом: клавиши под иконкой, ячейка по центру — вертикальные стрелки встают по оси иконки

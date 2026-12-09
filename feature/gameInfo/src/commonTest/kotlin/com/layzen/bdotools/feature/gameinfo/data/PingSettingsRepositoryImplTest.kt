@@ -1,6 +1,7 @@
 package com.layzen.bdotools.feature.gameinfo.data
 
 import com.layzen.bdotools.feature.gameinfo.domain.grid.GridStep
+import com.layzen.bdotools.feature.gameinfo.domain.ping.InfoMetric
 import com.layzen.bdotools.feature.gameinfo.domain.ping.PingSettings
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -19,6 +20,7 @@ class PingSettingsRepositoryImplTest {
         val settings = PingSettings(
             shown = true, scale = 150, opacity = 70, fpsShown = true,
             gridShown = true, gridStep = GridStep.Game, timeShown = true, gameTimeShown = true,
+            separate = setOf(InfoMetric.Ping, InfoMetric.GameTime), vertical = true,
         )
         repository.save(settings)
         assertEquals(settings, repository.settings())
@@ -41,5 +43,13 @@ class PingSettingsRepositoryImplTest {
     @Test
     fun brokenTextIsDefault() = runTest {
         assertEquals(PingSettings(), PingSettingsRepositoryImpl(MemoryStorage("yes,big")).settings())
+    }
+
+    @Test
+    fun unknownSeparateMetricsAreIgnored() = runTest {
+        val storage = MemoryStorage("true,100,100,false,,false,Medium,100,false,false,Ping;Future,true")
+        val settings = PingSettingsRepositoryImpl(storage).settings()
+        assertEquals(setOf(InfoMetric.Ping), settings.separate)
+        assertEquals(true, settings.vertical)
     }
 }

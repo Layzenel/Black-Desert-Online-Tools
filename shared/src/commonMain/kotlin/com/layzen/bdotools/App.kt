@@ -13,7 +13,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.layzen.bdotools.navigation.AppTabOrder
 import com.layzen.bdotools.composable.overlay.isRunningAsAdmin
+import com.layzen.bdotools.composable.overlay.OverlayOptions
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,7 +112,8 @@ fun App() {
 fun AppRoot(backStack: SnapshotStateList<Destination>, content: @Composable () -> Unit) {
     KoinApplication(configuration = koinConfiguration { modules(featureModules) }) {
         val theme by koinInject<AppThemes>().selected.collectAsState()
-        AppTheme(windowTheme = theme) {
+        val overlayBackground by OverlayOptions.backgroundStyle.collectAsState()
+        AppTheme(windowTheme = theme, overlayBackgroundStyle = overlayBackground) {
             val languages = koinInject<AppLanguages>()
             val language by languages.selected.collectAsState()
             // смена языка не возвращает на первую вкладку и не сбивает адрес
@@ -146,9 +151,13 @@ private fun AppContent(backStack: SnapshotStateList<Destination>, languages: App
 
     HandoffNavigation(backStack)
     val runningAsAdmin = remember { isRunningAsAdmin() }
+    var tabs by remember {
+        val saved = AppTabOrder.load()
+        mutableStateOf(AppTab.available.sortedBy { tab -> saved.indexOf(tab.route).takeIf { it >= 0 } ?: (saved.size + tab.ordinal) })
+    }
     Column(Modifier.fillMaxSize().background(AppTheme.colors.backgroundDeep)) {
         TopNavigation(
-            tabs = AppTab.available,
+            tabs = tabs,
             selected = (current as? Destination.Tab)?.tab,
             onSelect = { tab ->
                 backStack.openTab(tab)
@@ -156,6 +165,12 @@ private fun AppContent(backStack: SnapshotStateList<Destination>, languages: App
             label = { stringResource(it.title) },
             icon = { painterResource(it.icon) },
             title = stringResource(Res.string.app_title),
+            onMove = { moved, offset ->
+                val from = tabs.indexOf(moved)
+                val to = (from + offset).coerceIn(tabs.indices)
+                tabs = tabs.toMutableList().apply { add(to, removeAt(from)) }
+                AppTabOrder.save(tabs.map { it.route })
+            },
             titleIcon = if (runningAsAdmin) { { AdminBadge() } } else null,
             trailing = {
                 if (accountsState.accounts.size > 1 && selectedAccount != null) {

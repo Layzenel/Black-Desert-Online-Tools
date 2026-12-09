@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.dp
 internal object OverlayDimens {
     val menuButton = 32.dp
     val menuGap = 6.dp
-    val panelWidth = 420.dp
+    val panelWidth = 520.dp
     /** Обычный размер оверлея комбо: от него кнопка меню по умолчанию встаёт слева. */
     val comboWindow = DpSize(960.dp, 300.dp)
 }

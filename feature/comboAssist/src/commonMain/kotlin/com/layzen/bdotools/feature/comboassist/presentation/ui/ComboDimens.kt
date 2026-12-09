@@ -44,6 +44,9 @@ internal object ComboDimens {
     val slotTooltipWidth = 420.dp
     val slotTooltipGap = 6.dp
     val slotShieldOutline = 1.dp
+    val schemaShield = 14.dp
+    val schemaShieldStep = 9.dp
+    val schemaControl = 14.dp
     val nextCardHeight = 40.dp
     val focusIcon = 60.dp
     val focusUpcomingIcon = 26.dp

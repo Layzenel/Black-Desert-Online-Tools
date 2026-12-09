@@ -2,6 +2,8 @@
 <resources>
     <!-- Overlay menu: Info tab -->
     <string name="game_info_tab">Info</string>
+    <string name="game_info_separate">Separate</string>
+    <string name="game_info_vertical">Vertical panel</string>
     <string name="game_info_ping_show">Show game ping</string>
     <string name="game_info_ping_needs_admin">Ping is unavailable: after a loading screen the game reconnects, and Windows lets only an administrator turn on latency tracking for the new connection. Run BDO Tools as administrator.</string>
     <string name="game_info_ping_scale">Info panel size: %1$d %</string>

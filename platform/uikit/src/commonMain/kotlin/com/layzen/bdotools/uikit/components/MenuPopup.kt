@@ -1,15 +1,21 @@
 package com.layzen.bdotools.uikit.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.window.Popup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
@@ -21,10 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import com.layzen.bdotools.uikit.theme.AppShapes
 import com.layzen.bdotools.uikit.theme.AppTheme
 
 /**
@@ -38,24 +41,28 @@ internal fun MenuPopup(
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
     framed: Boolean = true,
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    DropdownMenu(
-        expanded = expanded,
-        // курсор, уехавший за край при перетаскивании полосы прокрутки, — не клик мимо списка
+    if (!expanded) return
+    val dimens = AppTheme.dimens
+    Popup(
+        popupPositionProvider = OptionsMenuPositionProvider,
         onDismissRequest = { if (!ScrollbarDrag.blocksDismiss) onDismissRequest() },
-        modifier = modifier,
-        scrollState = scrollState,
-        containerColor = if (framed) AppTheme.colors.backgroundRaised else Color.Transparent,
-        shape = AppShapes.Sharp,
-        tonalElevation = 0.dp,
-        shadowElevation = if (framed) AppTheme.dimens.menuShadow else 0.dp,
-        border = if (framed) BorderStroke(AppTheme.dimens.borderWidth, AppTheme.colors.border) else null,
-        // фокусируемое окно в веб-сборке после закрытия съедает следующий клик по странице или модалке;
-        // набор для поиска ловит [TypeToSearch] на странице
-        properties = PopupProperties(focusable = false),
-        content = content,
-    )
+        properties = PopupProperties(focusable = true),
+    ) {
+        Column(
+            modifier.width(IntrinsicSize.Max).heightIn(max = dimens.optionsMenuMaxHeight)
+                .then(if (framed) Modifier.shadow(dimens.menuShadow).menuPanel() else Modifier),
+        ) {
+            header?.invoke()
+            Column(
+                Modifier.weight(1f, fill = false).fillMaxWidth()
+                    .then(if (framed) Modifier.verticalScrollbar(scrollState).verticalScroll(scrollState) else Modifier),
+                content = content,
+            )
+        }
+    }
 }
 
 /** Панель списка внутри прозрачного [MenuPopup]: та же подложка и рамка, что у обычного списка. */

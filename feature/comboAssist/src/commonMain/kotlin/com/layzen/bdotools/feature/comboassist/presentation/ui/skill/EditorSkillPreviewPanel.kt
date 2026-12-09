@@ -42,7 +42,7 @@ internal fun EditorSkillPreviewPanel(target: EditorSkillPreview?, modifier: Modi
                         value = Result.success(preview.loadDetails(preview.item.skillNo))
                     }
                     val scroll = rememberScrollState()
-                    TooltipPanel(framed = false) {
+                    TooltipPanel(framed = true, padded = false) {
                         Box(Modifier.verticalScrollbar(scroll).verticalScroll(scroll)) {
                             SkillTooltipCard(
                                 preview.item, details?.getOrNull(),
@@ -57,4 +57,4 @@ internal fun EditorSkillPreviewPanel(target: EditorSkillPreview?, modifier: Modi
 }
 
 // Даём перевести курсор с умения на карточку, прежде чем скрыть её.
-private const val PREVIEW_HIDE_DELAY_MS = 250L
+private const val PREVIEW_HIDE_DELAY_MS = 250L / 3

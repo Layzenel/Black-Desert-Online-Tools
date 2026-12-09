@@ -7,6 +7,8 @@ package com.layzen.bdotools.feature.comboassist.domain.settings
  * @property comboScale размер оверлея комбо в процентах от обычного
  * @property comboOpacity непрозрачность оверлея комбо в процентах: 100 — непрозрачный
  * @property schemaShown вместе с трекером показывать отдельное окно со схемой комбо
+ * @property schemaShields показывать щиты защиты на умениях схемы
+ * @property schemaControls показывать значки контролей на умениях схемы
  * @property schemaKeys под каждым умением схемы показывать, какими клавишами оно применяется
  * @property slotShields показывать на слотах перезарядки щиты защиты умения в PvP: устойчивость, защита спереди, неуязвимость
  * @property slotControls показывать под иконкой слота перезарядки значки контролей умения в PvP
@@ -23,6 +25,8 @@ data class OverlaySettings(
     val slotControls: Boolean = false,
     val trackerNoticeSeen: Boolean = false,
     val resetSeconds: Int = DEFAULT_RESET_SECONDS,
+    val schemaShields: Boolean = false,
+    val schemaControls: Boolean = false,
 ) {
     private companion object {
         /** Как было до настройки: [com.layzen.bdotools.feature.comboassist.domain.tracker.TrackerSettings.idleMs]. */

@@ -24,6 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
+import com.layzen.bdotools.uikit.resources.Res
+import com.layzen.bdotools.uikit.resources.menu_search
+import org.jetbrains.compose.resources.stringResource
 import com.layzen.bdotools.uikit.theme.AppTheme
 import kotlinx.coroutines.delay
 
@@ -35,7 +38,7 @@ internal const val SUBMENU_CLOSE_DELAY_MS = 150L
  * Когда курсор уходит и с групп, и с вариантов, варианты прячутся.
  * Обе колонки — в одном всплывающем окне, поэтому клик по варианту не закрывает список раньше времени.
  * Колонка вариантов не выше `optionsMenuMaxHeight` и прокручивается с полосой прокрутки.
- * С [searchPlaceholder] сверху строка поиска: печатать можно сразу ([TypeToSearch]), набранное ищет по названиям
+ * С [searchPlaceholder] сверху строка поиска: печатать можно сразу (фокус сразу в поле поиска), набранное ищет по названиям
  * вариантов всех групп (без учёта регистра), и справа видны только подходящие.
  * [onSecondarySelect] — правый клик по варианту: другое действие с ним (список тоже закрывается).
  */
@@ -58,10 +61,11 @@ fun <G, T> GroupedOptionsMenu(
     var query by remember(expanded) { mutableStateOf("") }
     val text = query.trim()
     // при поиске справа — подходящие варианты всех групп вместо раскрытой группы
-    val matches = if (searchPlaceholder == null || text.isEmpty()) null
+    val matches = if (text.isEmpty()) null
     else groups.flatMap(options).filter { label(it).contains(text, ignoreCase = true) }
     var open by remember(expanded) { mutableStateOf<G?>(null) }
     var hoveredGroup by remember(expanded) { mutableStateOf<G?>(null) }
+    val groupsScroll = rememberScrollState()
     val optionsHover = remember { MutableInteractionSource() }
     val optionsHovered by optionsHover.collectIsHoveredAsState()
     // варианты видны, пока курсор над своей группой или над ними; пауза — чтобы список не мигал,
@@ -75,7 +79,6 @@ fun <G, T> GroupedOptionsMenu(
             open = null
         }
     }
-    if (searchPlaceholder != null) TypeToSearch(expanded, query, { query = it }, onEscape = onDismissRequest)
     // у каждой колонки своя панель: колонка групп не растягивается до высоты длинного списка вариантов
     MenuPopup(
         expanded = expanded,
@@ -86,8 +89,8 @@ fun <G, T> GroupedOptionsMenu(
         Row(verticalAlignment = Alignment.Top) {
             // строка поиска и группы — одной ширины: по более широкой из них
             Column(Modifier.width(IntrinsicSize.Max)) {
-                if (searchPlaceholder != null) MenuSearchLine(query, searchPlaceholder, Modifier.fillMaxWidth(), onClear = { query = "" })
-                Column(Modifier.fillMaxWidth().menuPanel()) {
+                MenuSearchLine(query, searchPlaceholder ?: stringResource(Res.string.menu_search), Modifier.fillMaxWidth(), onQueryChange = { query = it })
+                Column(Modifier.weight(1f, fill = false).fillMaxWidth().menuPanel().verticalScrollbar(groupsScroll).verticalScroll(groupsScroll)) {
                     groups.forEach { group ->
                         GroupItem(
                             text = groupLabel(group),

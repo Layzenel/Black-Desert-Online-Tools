@@ -118,6 +118,7 @@ suspend fun preloadComboStrings() {
 @Composable
 fun ComboScreen(state: ComboState, canWatchGame: Boolean, onEvent: (ComboEvent) -> Unit, loadDetails: suspend (Int) -> SkillDetails?) {
     // Ctrl+Z ловит сама страница: поле ввода отменяет свой текст само и до неё клавишу не пускает
+    var removeRageAsked by remember(state.combo?.id) { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val paletteDrag = remember { PaletteDrag() }
@@ -158,7 +159,7 @@ fun ComboScreen(state: ComboState, canWatchGame: Boolean, onEvent: (ComboEvent) 
                 ActionButton(ActionButtonState.Neutral(stringResource(Res.string.combo_export), icon = painterResource(Res.drawable.menu_export), enabled = state.combo != null, onClick = { onEvent(ComboEvent.ExportCombo) }, tooltip = stringResource(Res.string.combo_export_tooltip)), Modifier.weight(1f))
             }
             if (state.combo?.rage != null) {
-                ActionButton(ActionButtonState.Negative(stringResource(Res.string.combo_rage_remove), icon = painterResource(Res.drawable.menu_delete), onClick = { onEvent(ComboEvent.RemoveRage) }, tooltip = stringResource(Res.string.combo_rage_remove_tooltip)), Modifier.fillMaxWidth())
+                ActionButton(ActionButtonState.Negative(stringResource(Res.string.combo_rage_remove), icon = painterResource(Res.drawable.menu_delete), onClick = { removeRageAsked = true }, tooltip = stringResource(Res.string.combo_rage_remove_tooltip)), Modifier.fillMaxWidth())
             }
             ActionButton(
                 ActionButtonState.Negative(
@@ -215,6 +216,14 @@ fun ComboScreen(state: ComboState, canWatchGame: Boolean, onEvent: (ComboEvent) 
     }
     state.combo?.takeIf { state.nameAsked }?.let { combo ->
         ComboNameDialog(combo.name, onCancel = { onEvent(ComboEvent.CancelName) }, onSave = { onEvent(ComboEvent.SaveAs(it)) })
+    }
+    if (removeRageAsked && state.combo?.rage != null) {
+        DeleteComboDialog(
+            state.combo.name.ifBlank { stringResource(Res.string.combo_untitled) },
+            onCancel = { removeRageAsked = false },
+            onConfirm = { removeRageAsked = false; onEvent(ComboEvent.RemoveRage) },
+            rage = true,
+        )
     }
     if (state.trackerNotice) TrackerNoticeDialog { onEvent(ComboEvent.CloseTrackerNotice) }
     val deleted = state.combo

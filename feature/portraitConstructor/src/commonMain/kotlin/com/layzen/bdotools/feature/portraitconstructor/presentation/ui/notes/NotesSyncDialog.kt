@@ -44,12 +44,11 @@ import com.layzen.bdotools.uikit.components.DescriptionText
 import com.layzen.bdotools.uikit.components.LoadingRow
 import com.layzen.bdotools.uikit.components.ModalWindow
 import com.layzen.bdotools.uikit.components.SectionHeader
-import com.layzen.bdotools.uikit.components.WarningText
 import com.layzen.bdotools.uikit.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Окно синхронизации: что делает синхронизация, где в игре окно с заметками, предупреждение закрыть игру
+ * Окно синхронизации: что делает синхронизация, где в игре окно с заметками
  * и список заметок, которые изменятся. «Синхронизировать» есть, только когда менять что-то нужно.
  */
 @Composable
@@ -59,6 +58,13 @@ internal fun NotesSyncDialog(
     portraits: List<PortraitItem>,
     onEvent: (PortraitsEvent) -> Unit,
 ) {
+    val waitingForClosedGame = canDetectGameProcess && gameRunning != false
+    val syncHint = when {
+        !canDetectGameProcess -> Res.string.portraits_notes_warning
+        gameRunning == true -> Res.string.portraits_notes_game_running
+        gameRunning == null -> Res.string.portraits_game_status_unknown
+        else -> Res.string.portraits_notes_apply_tooltip
+    }
     val changes = state.changes
     val close = { onEvent(PortraitsEvent.CloseNotesSync) }
     ModalWindow(
@@ -73,7 +79,8 @@ internal fun NotesSyncDialog(
                         stringResource(Res.string.portraits_notes_apply),
                         enabled = state.canApply(gameRunning),
                         onClick = { onEvent(PortraitsEvent.ApplyNotesSync) },
-                        tooltip = stringResource(Res.string.portraits_notes_apply_tooltip),
+                        tooltip = stringResource(syncHint),
+                        tooltipIsError = waitingForClosedGame,
                     ),
                 )
             }
@@ -102,20 +109,17 @@ internal fun NotesSyncDialog(
 }
 
 /**
- * Закрыта ли игра. Программа проверяет процесс сама и при запущенной игре просит её закрыть; сайт этого не может,
- * поэтому просит подтвердить галочкой.
+ * Подтверждение закрытия игры для сайта. В программе причина блокировки находится в тултипе кнопки записи.
  */
 @Composable
 private fun GameStatus(gameRunning: Boolean?, state: NotesSyncDialogState, onEvent: (PortraitsEvent) -> Unit) {
     when (gameRunning) {
-        true -> WarningText(stringResource(Res.string.portraits_notes_game_running))
+        true -> Unit
         false -> Unit
         null -> {
             if (canDetectGameProcess) {
-                WarningText(stringResource(Res.string.portraits_game_status_unknown))
                 return
             }
-            WarningText(stringResource(Res.string.portraits_notes_warning))
             val toggle = { onEvent(PortraitsEvent.ConfirmGameClosed(!state.gameClosedConfirmed)) }
             Row(
                 Modifier.clickable(interactionSource = null, indication = null, onClick = toggle).pointerHoverIcon(PointerIcon.Hand),

@@ -2,6 +2,8 @@
 <resources>
     <!-- Меню оверлея: вкладка «Информация» -->
     <string name="game_info_tab">Информация</string>
+    <string name="game_info_separate">Отдельно</string>
+    <string name="game_info_vertical">Вертикальная панель</string>
     <string name="game_info_ping_show">Показать пинг</string>
     <string name="game_info_ping_needs_admin">Пинг не узнать: после загрузочного экрана игра подключается заново, и включить замер задержки нового подключения Windows разрешает только администратору. Запустите BDO Tools от имени администратора.</string>
     <string name="game_info_ping_scale">Размер информационной панели: %1$d %</string>

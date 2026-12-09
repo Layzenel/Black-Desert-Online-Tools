@@ -32,6 +32,7 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * с белой подписью, выбранная — светлая графитовая с белой подписью.
  * Вкладки одного ряда одной ширины — по самой широкой подписи.
  * [fill] — вкладки делят ширину ряда поровну (узкое окно, например меню оверлея); ряду тогда нужна ширина.
+ * [onMove] — перенос вкладки на указанное число мест горизонтальным перетаскиванием.
  */
 @Composable
 fun <T> TabBar(
@@ -41,17 +42,19 @@ fun <T> TabBar(
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
     fill: Boolean = false,
+    onMove: ((T, Int) -> Unit)? = null,
 ) {
     val gap = AppTheme.dimens.spaceXxs
+    val reorder = rememberTabReorderState(tabs, gap, onMove)
     if (fill) {
-        Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap)) {
-            tabs.forEach { tab -> TabItem(label(tab), tab == selected, Modifier.weight(1f)) { onSelect(tab) } }
+        Row(modifier.tabInsertionPlace(reorder), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            tabs.forEachIndexed { index, tab -> TabItem(label(tab), tab == selected, Modifier.weight(1f).tabDrag(reorder, index, onMove != null)) { onSelect(tab) } }
         }
         return
     }
     Layout(
-        content = { tabs.forEach { tab -> TabItem(label(tab), tab == selected, Modifier) { onSelect(tab) } } },
-        modifier = modifier,
+        content = { tabs.forEachIndexed { index, tab -> TabItem(label(tab), tab == selected, Modifier.tabDrag(reorder, index, onMove != null)) { onSelect(tab) } } },
+        modifier = modifier.tabInsertionPlace(reorder),
     ) { measurables, constraints ->
         if (measurables.isEmpty()) return@Layout layout(0, 0) {}
         val gapPx = gap.roundToPx()

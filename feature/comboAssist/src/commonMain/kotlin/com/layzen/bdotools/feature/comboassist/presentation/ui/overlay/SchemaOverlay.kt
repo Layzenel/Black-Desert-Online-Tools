@@ -18,7 +18,8 @@ import com.layzen.bdotools.uikit.theme.AppTheme
 /**
  * Схема комбо целиком на подложке тултипа игры — отдельное окно поверх игры рядом с трекером, слева направо или
  * сверху вниз ([Combo.vertical]). [onPress] — клик по иконке (предпросмотр). [inGame] — окно поверх игры: во всю длину
- * без прокрутки (окно растёт под схему) и без тултипов умений. [keys] — под умениями их клавиши.
+ * без прокрутки (окно растёт под схему). [keys] — под умениями их клавиши.
+ * [shields] и [controls] — значки защиты и контролей. [tooltips] — карточка умения при наведении.
  */
 @Composable
 internal fun SchemaOverlay(
@@ -30,6 +31,9 @@ internal fun SchemaOverlay(
     inGame: Boolean = false,
     rage: Boolean = false,
     keys: Boolean = false,
+    shields: Boolean = false,
+    controls: Boolean = false,
+    tooltips: Boolean = !inGame,
 ) {
     // вертикальная схема прокручивается в своей высоте: на странице программы над ней уже есть прокрутка
     val scroll = when {
@@ -39,7 +43,7 @@ internal fun SchemaOverlay(
     }
     OverlayPanel(rage) {
         Row(scroll.padding(AppTheme.dimens.spaceXs)) {
-            ComboSchema(combo, overlay, skills, loadDetails, onPress, tooltips = !inGame, keys = keys)
+            ComboSchema(combo, overlay, skills, loadDetails, onPress, tooltips = tooltips, keys = keys, shields = shields, controls = controls, framedTooltips = !inGame)
         }
     }
 }
