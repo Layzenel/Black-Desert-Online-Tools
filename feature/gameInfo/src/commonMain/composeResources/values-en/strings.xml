@@ -24,6 +24,6 @@
     <string name="game_info_fps_value">%1$d FPS</string>
     <string name="game_info_fps_unknown">— FPS</string>
     <string name="game_info_game_time_show">Show day/night cycle</string>
-    <string name="game_info_game_time_day">☀️ → 🌚 %1$s</string>
-    <string name="game_info_game_time_night">🌚 → ☀️ %1$s</string>
+    <string name="game_info_game_time_day">🌞 → 🌚 %1$s</string>
+    <string name="game_info_game_time_night">🌚 → 🌞 %1$s</string>
 </resources>

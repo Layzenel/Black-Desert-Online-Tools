@@ -1,4 +1,8 @@
 package com.layzen.bdotools.uikit.theme
 
-/** Подложка игровых оверлеев: игровая по умолчанию или в цвете выбранной темы окон. */
-enum class OverlayBackgroundStyle { Default, ThemeAccent }
+/** Подложка оверлеев; [storedValue] сохраняет совместимость настройки при перестановке вариантов. */
+enum class OverlayBackgroundStyle(val storedValue: Int) {
+    Original(2),
+    Default(0),
+    ThemeAccent(1),
+}

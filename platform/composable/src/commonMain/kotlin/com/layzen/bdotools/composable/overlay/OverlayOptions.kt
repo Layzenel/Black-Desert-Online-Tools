@@ -34,7 +34,9 @@ object OverlayOptions {
     val buttonStyle: StateFlow<OverlayButtonStyle> = mutableButtonStyle.asStateFlow()
 
     private val mutableBackgroundStyle = MutableStateFlow(
-        OverlayBackgroundStyle.entries.getOrElse(OverlayOptionsStore.loadInt(BACKGROUND_STYLE_KEY, 0)) { OverlayBackgroundStyle.Default },
+        OverlayBackgroundStyle.entries.firstOrNull {
+            it.storedValue == OverlayOptionsStore.loadInt(BACKGROUND_STYLE_KEY, OverlayBackgroundStyle.Default.storedValue)
+        } ?: OverlayBackgroundStyle.Default,
     )
 
     /** Подложка трекера, схемы и информационной панели. */
@@ -66,7 +68,7 @@ object OverlayOptions {
     /** Меняет подложку игровых оверлеев и запоминает выбор. */
     fun setBackgroundStyle(style: OverlayBackgroundStyle) {
         mutableBackgroundStyle.value = style
-        OverlayOptionsStore.saveInt(BACKGROUND_STYLE_KEY, style.ordinal)
+        OverlayOptionsStore.saveInt(BACKGROUND_STYLE_KEY, style.storedValue)
     }
 
     /** Забывает места всех окон оверлея (кнопки, меню, окон фич): они встают туда, где появляются впервые. */

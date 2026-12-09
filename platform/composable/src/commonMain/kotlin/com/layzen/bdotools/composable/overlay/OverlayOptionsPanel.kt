@@ -15,6 +15,7 @@ import com.layzen.bdotools.composable.resources.overlay_options_button_scale
 import com.layzen.bdotools.composable.resources.overlay_options_button_style
 import com.layzen.bdotools.composable.resources.overlay_options_background
 import com.layzen.bdotools.composable.resources.overlay_background_default
+import com.layzen.bdotools.composable.resources.overlay_background_original
 import com.layzen.bdotools.composable.resources.overlay_background_theme_accent
 import com.layzen.bdotools.composable.resources.overlay_options_enabled
 import com.layzen.bdotools.composable.resources.overlay_options_enabled_description
@@ -56,6 +57,7 @@ fun OverlayOptionsPanel(enabled: Boolean = OverlayOptions.supported, showSwitch:
     OptionGroup(
         OverlayBackgroundStyle.entries, background, OverlayOptions::setBackgroundStyle,
         label = { option -> stringResource(when (option) {
+            OverlayBackgroundStyle.Original -> Res.string.overlay_background_original
             OverlayBackgroundStyle.Default -> Res.string.overlay_background_default
             OverlayBackgroundStyle.ThemeAccent -> Res.string.overlay_background_theme_accent
         }) },

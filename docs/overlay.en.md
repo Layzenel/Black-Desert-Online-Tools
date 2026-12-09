@@ -37,7 +37,7 @@ Drag menu tabs to reorder them; the order is saved.
 
 **"Settings"**
 
-- "Background style" — "Default" keeps the game's graphite backdrop; "Theme accent" tints the tracker, combo layout and info panel backgrounds and borders using the selected window theme. The choice is saved between launches.
+- "Background style" — "Dark" restores the earlier dark tooltip-style backdrop and appears first; "Neutral" keeps the game's graphite backdrop; "Theme" tints the tracker, combo layout and info panel backgrounds and borders using the selected window theme. The choice is saved between launches.
 - "Show grid" and "Grid step (game UI units)" (10, 25 or 50) and a "Grid opacity" slider (20 to 100 %) — a grid over the game screen to line windows up, measured from the crosshair (the screen center). It assumes the game is fullscreen or windowed fullscreen on the primary monitor; the resolution and interface size come from `gamevariable.xml`. If that file omits the resolution, the grid reads it from `GameOption.txt`.
 
 **"Combo"** — saved combos: "Show combo" (the schema of the combo under the cursor appears next to the menu), "Hide
@@ -51,9 +51,9 @@ How to build a combo — [Combo Assist](comboAssist.en.md).
 - Skill protection and crowd controls on the layout can be enabled separately from cooldown slot icons. Hover over a skill in the actual layout to see its details.
 - "Overlay size" (20 to 100 %) and "Overlay opacity" — for the tracker and the layout.
 
-**"Info"** — "Show game ping", "Show FPS", "Show time" (the PC time), "Show day/night cycle" (current and upcoming phases with emoji and an HH:MM:SS countdown based on the Moscow time schedule), "Info panel size" (20 to 100 %) and "Info panel opacity".
+**"Info"** — "Show game ping", "Show FPS", "Show time" (the PC time), "Show day/night cycle" (current and upcoming phases with 🌞 for day and 🌚 for night and an HH:MM:SS countdown based on the Moscow time schedule), "Info panel size" (20 to 100 %) and "Info panel opacity".
 
-The panel supports a vertical layout. Each metric has a separate overlay window option next to its switch; separate windows can be moved independently from the shared panel.
+The panel supports a vertical layout with centered values. Each metric has a separate overlay window option next to its switch; separate windows can be moved independently from the shared panel.
 
 ## Ping
 

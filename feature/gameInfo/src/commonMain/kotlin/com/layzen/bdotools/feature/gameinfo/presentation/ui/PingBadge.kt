@@ -29,6 +29,7 @@ internal fun PingBadge(state: GameInfoState, metrics: List<InfoMetric> = state.v
             Modifier.width(IntrinsicSize.Max)
                 .padding(horizontal = AppTheme.dimens.spaceS, vertical = AppTheme.dimens.spaceXs),
             verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceXs),
+            horizontalAlignment = if (state.settings.vertical) Alignment.CenterHorizontally else Alignment.Start,
         ) {
             if (state.settings.vertical) {
                 metrics.forEach { MetricValue(it, state) }
@@ -49,8 +50,8 @@ internal fun PingBadge(state: GameInfoState, metrics: List<InfoMetric> = state.v
 @Composable
 private fun MetricValue(metric: InfoMetric, state: GameInfoState) {
     when (metric) {
-        InfoMetric.Ping -> PingValue(state.ping)
-        InfoMetric.Fps -> FpsValue(state.fps)
+        InfoMetric.Ping -> PingValue(state.ping, centered = state.settings.vertical)
+        InfoMetric.Fps -> FpsValue(state.fps, centered = state.settings.vertical)
         InfoMetric.Time -> TimeValue()
         InfoMetric.GameTime -> GameTimeValue()
     }
@@ -58,13 +59,14 @@ private fun MetricValue(metric: InfoMetric, state: GameInfoState) {
 
 /** Миллисекунды цвета качества пинга. */
 @Composable
-private fun PingValue(ping: Int?) {
+private fun PingValue(ping: Int?, centered: Boolean) {
     val quality = pingQuality(ping)
     val color = qualityColor(quality)
     // ширина — под трёхзначный пинг, чтобы панель не прыгала
     FixedWidthText(
         if (ping != null) stringResource(Res.string.game_info_ping_ms, ping) else stringResource(Res.string.game_info_ping_unknown),
         stringResource(Res.string.game_info_ping_ms, WIDEST_PING), AppTheme.typography.sectionTitle, color,
+        centered = centered,
     )
 }
 
