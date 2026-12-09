@@ -14,6 +14,8 @@ import com.layzen.bdotools.feature.gameinfo.domain.grid.GridStep
  * @property gridOpacity непрозрачность сетки в процентах
  * @property timeShown показывать время ПК справа от пинга и FPS
  * @property gameTimeShown показывать текущие день или ночь в игре и минуты до смены
+ * @property separate показатели в собственных перемещаемых окнах
+ * @property vertical располагать показатели общей панели вертикально
  */
 data class PingSettings(
     val shown: Boolean = false,
@@ -25,4 +27,6 @@ data class PingSettings(
     val gridOpacity: Int = 100,
     val timeShown: Boolean = false,
     val gameTimeShown: Boolean = false,
+    val separate: Set<InfoMetric> = emptySet(),
+    val vertical: Boolean = false,
 )

@@ -2,6 +2,8 @@
 
 # Settings
 
+Drag the app's main tabs to reorder them; the order is saved.
+
 App startup and the interface theme. Opened with the gear button at the right of the top bar; the website address is `#settings`.
 
 ## General

@@ -33,6 +33,7 @@ internal fun SkillHover(
     loadDetails: suspend (Int) -> SkillDetails?,
     beside: Boolean = false,
     fixed: Boolean = false,
+    framed: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     if (item == null) return content()
@@ -54,7 +55,7 @@ internal fun SkillHover(
     Box(Modifier.hoverable(interaction)) {
         HoverTooltip(
             tooltip = { SkillTooltipCard(item, details?.getOrNull()) },
-            enabled = details != null, beside = beside, framed = false,
+            enabled = details != null, beside = beside, framed = framed, padded = false,
         ) { content() }
     }
 }

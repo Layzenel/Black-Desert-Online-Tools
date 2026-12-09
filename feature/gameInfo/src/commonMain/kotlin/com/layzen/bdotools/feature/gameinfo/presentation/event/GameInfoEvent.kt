@@ -1,9 +1,16 @@
 package com.layzen.bdotools.feature.gameinfo.presentation.event
 
 import com.layzen.bdotools.feature.gameinfo.domain.grid.GridStep
+import com.layzen.bdotools.feature.gameinfo.domain.ping.InfoMetric
 
 /** Действия игрока во вкладке «Информация» меню оверлея. */
 sealed interface GameInfoEvent {
+    /** Перенести показатель между общей панелью и отдельным окном. */
+    data class ToggleSeparate(val metric: InfoMetric) : GameInfoEvent
+
+    /** Переключить ориентацию общей панели. */
+    data object ToggleVertical : GameInfoEvent
+
     data object TogglePing : GameInfoEvent
 
     /** Показ FPS; без прав администратора не меняется. */

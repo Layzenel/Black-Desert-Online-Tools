@@ -22,6 +22,9 @@ sealed interface ActionButtonState {
     /** Что делать по нажатию. */
     val onClick: () -> Unit
 
+    /** Красный текст подсказки для недоступного действия. */
+    val tooltipIsError: Boolean
+
     /** Что делает кнопка — коротко, подсказкой при наведении. Есть у каждой кнопки приложения. */
     val tooltip: String?
 
@@ -36,6 +39,7 @@ sealed interface ActionButtonState {
         override val enabled: Boolean = true,
         override val onClick: () -> Unit,
         override val tooltip: String? = null,
+        override val tooltipIsError: Boolean = false,
     ) : ActionButtonState
 
     /**
@@ -52,6 +56,7 @@ sealed interface ActionButtonState {
         override val enabled: Boolean = true,
         override val onClick: () -> Unit,
         override val tooltip: String? = null,
+        override val tooltipIsError: Boolean = false,
     ) : ActionButtonState
 
     /**
@@ -65,6 +70,7 @@ sealed interface ActionButtonState {
         override val enabled: Boolean = true,
         override val onClick: () -> Unit,
         override val tooltip: String? = null,
+        override val tooltipIsError: Boolean = false,
     ) : ActionButtonState
 
     /** Опасное действие (удалить): тёмно-красная кнопка, как корзина в игре. Недоступная — как [Neutral]. */
@@ -75,5 +81,6 @@ sealed interface ActionButtonState {
         override val enabled: Boolean = true,
         override val onClick: () -> Unit,
         override val tooltip: String? = null,
+        override val tooltipIsError: Boolean = false,
     ) : ActionButtonState
 }

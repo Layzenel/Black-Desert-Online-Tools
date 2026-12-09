@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,9 +33,14 @@ internal fun OverlayMenuPanel(
     dragModifier: Modifier,
     onAside: ((@Composable () -> Unit)?) -> Unit,
 ) {
-    var selected by remember { mutableIntStateOf(0) }
-    val index = selected.coerceIn(tabs.indices)
-    val (id, tab) = tabs[index]
+    val keys = tabs.map(::tabPositionKey)
+    var orderedKeys by remember(keys) {
+        mutableStateOf(tabs.sortedBy { OverlayOptionsStore.loadInt(tabPositionKey(it), it.second.order) }.map(::tabPositionKey))
+    }
+    val ordered = orderedKeys.mapNotNull { key -> tabs.find { tabPositionKey(it) == key } }
+    var selectedKey by remember { mutableStateOf(orderedKeys.first()) }
+    val selected = ordered.find { tabPositionKey(it) == selectedKey } ?: ordered.first()
+    val (id, tab) = selected
     val scope = object : OverlayScope {
         override fun openApp() {
             onOpenApp(id)
@@ -51,8 +56,17 @@ internal fun OverlayMenuPanel(
         actions = { WindowCloseButton(onClose) },
     ) {
         Column(Modifier.padding(AppTheme.dimens.spaceM), verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceM)) {
-            TabBar(tabs.indices.toList(), index, { selected = it }, { stringResource(tabs[it].second.title) }, Modifier.fillMaxWidth(), fill = true)
+            TabBar(ordered, selected, { selectedKey = tabPositionKey(it) }, { stringResource(it.second.title) }, Modifier.fillMaxWidth(), fill = true,
+                onMove = { moved, offset ->
+                    val from = ordered.indexOf(moved)
+                    val to = (from + offset).coerceIn(ordered.indices)
+                    orderedKeys = orderedKeys.toMutableList().apply { add(to, removeAt(from)) }
+                    orderedKeys.forEachIndexed { index, key -> OverlayOptionsStore.saveInt(key, index) }
+                },
+            )
             tab.content(scope)
         }
     }
 }
+
+private fun tabPositionKey(tab: Pair<String, OverlayTab>): String = "tabPosition-${tab.first}-${tab.second.order}"

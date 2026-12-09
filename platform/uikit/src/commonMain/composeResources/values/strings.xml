@@ -1,4 +1,5 @@
 <resources>
+    <string name="menu_search">Поиск</string>
     <!-- Каталог компонентов: окно «Меню» -->
     <string name="showcase_menu_title">Меню</string>
     <string name="showcase_menu_search">Что хотите найти?</string>

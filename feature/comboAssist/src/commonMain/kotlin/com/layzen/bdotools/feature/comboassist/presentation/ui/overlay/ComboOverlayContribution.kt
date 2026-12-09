@@ -49,7 +49,7 @@ private const val COMBO_ORDER = 10
 internal fun comboOverlayContribution(): OverlayContribution = OverlayContribution(
     id = COMBO_ROUTE,
     windows = { ComboOverlayWindows(koinViewModel()) },
-    settings = { SettingsSection(koinViewModel()) },
+    display = { SettingsSection(koinViewModel()) },
     tabs = listOf(
         OverlayTab(COMBO_ORDER, Res.string.combo_panel_tab_combo) { scope ->
             val viewModel: ComboViewModel = koinViewModel()
@@ -89,7 +89,7 @@ private fun ComboOverlayWindows(viewModel: ComboViewModel) {
             val size = if (combo.vertical) ComboDimens.overlayWindowVertical else ComboDimens.overlayWindow
             GameOverlayWindow(SCHEMA_WINDOW, OverlayAnchor.CenterLeft, size) {
                 ScaledOverlay(settings.comboScale, settings.comboOpacity) {
-                    SchemaOverlay(combo, state.overlay, state.skills, viewModel::details, inGame = true, rage = state.rageTracked, keys = settings.schemaKeys)
+                    SchemaOverlay(combo, state.overlay, state.skills, viewModel::details, inGame = true, rage = state.rageTracked, keys = settings.schemaKeys, shields = settings.schemaShields, controls = settings.schemaControls, tooltips = true)
                 }
             }
         }

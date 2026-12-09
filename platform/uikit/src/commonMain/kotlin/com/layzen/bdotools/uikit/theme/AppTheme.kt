@@ -20,17 +20,21 @@ val LocalAppTypography = staticCompositionLocalOf { appTypography() }
 val LocalAppDimens = staticCompositionLocalOf { AppDimens() }
 /** Тема окон (шапка, украшение, крестик). Читать через [AppTheme.window]; превью темы подменяет её у себя. */
 val LocalWindowTheme = staticCompositionLocalOf { WindowTheme.Default }
+/** Стиль подложки трекера, схемы и информационной панели. */
+val LocalOverlayBackgroundStyle = staticCompositionLocalOf { OverlayBackgroundStyle.Default }
 
 /**
  * Корневая тема. Оборачивает контент и в Material 3, чтобы стандартные
  * компоненты (DropdownMenu, Text без стиля) тоже получили тёмную палитру.
  *
  * @param windowTheme тема окон, выбранная пользователем
+ * @param overlayBackgroundStyle подложка игровых оверлеев
  */
 @Composable
 fun AppTheme(
     fontFamily: FontFamily = FontFamily.Default,
     windowTheme: WindowTheme = WindowTheme.Default,
+    overlayBackgroundStyle: OverlayBackgroundStyle = OverlayBackgroundStyle.Default,
     content: @Composable () -> Unit,
 ) {
     val colors = DefaultAppColors
@@ -42,6 +46,7 @@ fun AppTheme(
             LocalAppTypography provides typography,
             LocalAppDimens provides AppDimens(),
             LocalWindowTheme provides windowTheme,
+            LocalOverlayBackgroundStyle provides overlayBackgroundStyle,
             LocalContentColor provides colors.textPrimary,
             LocalTextSelectionColors provides TextSelectionColors(
                 handleColor = colors.accentGold,

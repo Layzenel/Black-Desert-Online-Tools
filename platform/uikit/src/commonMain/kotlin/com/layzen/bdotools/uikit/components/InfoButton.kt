@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -52,37 +53,18 @@ fun InfoButton(text: String, modifier: Modifier = Modifier) {
     ) {
         Text("!", style = AppTheme.typography.bodyBold, color = color)
         if (shown) {
+            val gap = with(LocalDensity.current) { dimens.spaceXs.roundToPx() }
+            var side by remember { mutableStateOf(TooltipSide.Top) }
+            val position = remember(gap) { TooltipPositionProvider(gap, false) { side = it } }
             Popup(
-                popupPositionProvider = AboveAnchor,
+                popupPositionProvider = position,
                 onDismissRequest = { shown = false },
                 properties = PopupProperties(focusable = false, dismissOnClickOutside = true),
             ) {
-                Box(
-                    Modifier
-                        .widthIn(max = dimens.infoTipMaxWidth)
-                        .background(colors.backgroundRaised)
-                        .border(dimens.borderWidth, colors.border)
-                        .padding(dimens.spaceS),
-                ) {
-                    DescriptionText(text)
+                AnchoredTooltipPanel(side) {
+                    Box(Modifier.widthIn(max = dimens.infoTipMaxWidth)) { DescriptionText(text) }
                 }
             }
         }
-    }
-}
-
-/** Подсказка над кнопкой, правым краем к её правому краю, и не выходит за окно. */
-private object AboveAnchor : PopupPositionProvider {
-    override fun calculatePosition(
-        anchorBounds: IntRect,
-        windowSize: IntSize,
-        layoutDirection: LayoutDirection,
-        popupContentSize: IntSize,
-    ): IntOffset {
-        val maxX = (windowSize.width - popupContentSize.width).coerceAtLeast(0)
-        val x = (anchorBounds.right - popupContentSize.width).coerceIn(0, maxX)
-        val above = anchorBounds.top - popupContentSize.height
-        val y = if (above >= 0) above else anchorBounds.bottom
-        return IntOffset(x, y)
     }
 }

@@ -1,4 +1,5 @@
 <resources>
+    <string name="menu_search">Search</string>
     <!-- Component catalog: "Menu" window -->
     <string name="showcase_menu_title">Menu</string>
     <string name="showcase_menu_search">What are you looking for?</string>

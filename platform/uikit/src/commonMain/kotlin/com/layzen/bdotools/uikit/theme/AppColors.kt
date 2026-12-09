@@ -109,6 +109,13 @@ data class AppColors(
     val badgeHot: Color,
     val onBadge: Color,
 
+    /** Верх графитово-коричневой подложки оверлеев. */
+    val overlayTop: Color,
+    /** Низ подложки оверлеев. */
+    val overlayBottom: Color,
+    /** Светлая кромка оверлеев. */
+    val overlayFrame: Color,
+
     // Силуэт индикатора загрузки
     val silhouette: Color,
     val silhouetteOutline: Color,
@@ -128,15 +135,15 @@ val DefaultAppColors = AppColors(
     backgroundRaised = Color(0xFF2B2B2F),
     backgroundItem = Color(0xFF34343A),
     backgroundInput = Color(0xFF1E1E21),
-    backgroundSelected = Color(0xFF4F433C),
+    backgroundSelected = Color(0xFF66513D),
 
-    titleBar = Color(0xFF775D3A),
-    titleBarDark = Color(0xFF5E4A2E),
-    titleBarLight = Color(0xFF85693F),
-    titleBarHighlight = Color(0xFFC0A850),
+    titleBar = Color(0xFF84683F),
+    titleBarDark = Color(0xFF604C2F),
+    titleBarLight = Color(0xFF9B7A46),
+    titleBarHighlight = Color(0xFFD5B46C),
 
     windowOutline = Color(0xFF151C24),
-    windowFrame = Color(0xFF6A593E),
+    windowFrame = Color(0xFFA18457),
 
     button = Color(0xFF44444E),
     buttonHover = Color(0xFF52525D),
@@ -152,9 +159,9 @@ val DefaultAppColors = AppColors(
     actionButtonDisabled = Color(0xFF424243),
     actionButtonDisabledEdge = Color(0xFF575758),
 
-    buttonPositiveTop = Color(0xFF9F7B59),
-    buttonPositiveMiddle = Color(0xFF704E38),
-    buttonPositiveBottom = Color(0xFF8C6144),
+    buttonPositiveTop = Color(0xFFB58D59),
+    buttonPositiveMiddle = Color(0xFF805C39),
+    buttonPositiveBottom = Color(0xFFA37949),
     buttonNegativeTop = Color(0xFF603730),
     buttonNegativeBottom = Color(0xFF442620),
 
@@ -182,7 +189,7 @@ val DefaultAppColors = AppColors(
     textTab = Color(0xFF8C8C93),
 
     border = Color(0xFF39393F),
-    borderSelected = Color(0xFF685048),
+    borderSelected = Color(0xFF94754F),
     divider = Color(0xFF353536),
     track = Color(0xFF101011),
 
@@ -195,7 +202,7 @@ val DefaultAppColors = AppColors(
     textNote = Color(0xFFE0783C),
 
     accentGold = Color(0xFFF8C038),
-    accentGoldPale = Color(0xFFD8B080),
+    accentGoldPale = Color(0xFFE5C490),
     danger = Color(0xFFD86048),
     success = Color(0xFF7CC050),
     accentBlue = Color(0xFF4F8CD8),
@@ -203,6 +210,10 @@ val DefaultAppColors = AppColors(
     badgeNew = Color(0xFFD09820),
     badgeHot = Color(0xFFD05020),
     onBadge = Color(0xFFF8F8F8),
+
+    overlayTop = Color(0xFF3B3937),
+    overlayBottom = Color(0xFF51473D),
+    overlayFrame = Color(0xFF918575),
 
     silhouette = Color(0xFF000000),
     silhouetteOutline = Color(0xFFE0C8A0),

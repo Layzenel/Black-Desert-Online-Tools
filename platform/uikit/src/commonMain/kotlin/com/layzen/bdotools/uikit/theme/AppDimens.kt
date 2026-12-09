@@ -50,6 +50,7 @@ data class AppDimens(
     val groupedMenuOptionsWidth: Dp = 220.dp,
     val menuShadow: Dp = 3.dp,
     val tooltipFrameGap: Dp = 2.dp,
+    val tooltipPointerSize: Dp = 6.dp,
     val swatchSize: Dp = 22.dp,
     val scrollbarWidth: Dp = 4.dp,
     val scrollbarHoverWidth: Dp = 8.dp,

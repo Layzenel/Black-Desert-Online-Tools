@@ -90,7 +90,7 @@ internal fun SkillPickerDialog(dialog: SlotsDialog.PickSkill, skills: SkillsStat
             .width(IntrinsicSize.Max)
             .onSizeChanged { size -> with(density) { size.width.toDp() }.let { if (it > widest) widest = it } },
         footer = { ActionButton(ActionButtonState.Neutral(stringResource(Res.string.slots_cancel), onClick = close, tooltip = stringResource(Res.string.slots_cancel_tooltip))) },
-        aside = tooltipSkill?.let { skillNo -> { TooltipPanel(framed = false) { SkillTooltip(skillNo, skills, onEvent) } } },
+        aside = tooltipSkill?.let { skillNo -> { TooltipPanel(framed = true, padded = false) { SkillTooltip(skillNo, skills, onEvent) } } },
     ) {
         Column(Modifier.padding(AppTheme.dimens.spaceL), verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceS)) {
             val hasAbsoluteWithPrime = remember(skills.catalog, dialog.classKey) {

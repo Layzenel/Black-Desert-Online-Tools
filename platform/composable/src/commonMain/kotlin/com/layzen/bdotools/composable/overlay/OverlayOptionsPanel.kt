@@ -13,6 +13,10 @@ import androidx.compose.ui.Modifier
 import com.layzen.bdotools.composable.resources.Res
 import com.layzen.bdotools.composable.resources.overlay_options_button_scale
 import com.layzen.bdotools.composable.resources.overlay_options_button_style
+import com.layzen.bdotools.composable.resources.overlay_options_background
+import com.layzen.bdotools.composable.resources.overlay_background_default
+import com.layzen.bdotools.composable.resources.overlay_background_original
+import com.layzen.bdotools.composable.resources.overlay_background_theme_accent
 import com.layzen.bdotools.composable.resources.overlay_options_enabled
 import com.layzen.bdotools.composable.resources.overlay_options_enabled_description
 import com.layzen.bdotools.composable.resources.overlay_options_reset
@@ -20,10 +24,12 @@ import com.layzen.bdotools.composable.resources.overlay_options_reset_tooltip
 import com.layzen.bdotools.uikit.components.ActionButton
 import com.layzen.bdotools.uikit.components.ActionButtonState
 import com.layzen.bdotools.uikit.components.OptionButton
+import com.layzen.bdotools.uikit.components.OptionGroup
 import com.layzen.bdotools.uikit.components.SectionHeader
 import com.layzen.bdotools.uikit.components.ToggleSwitch
 import com.layzen.bdotools.uikit.components.ValueSlider
 import com.layzen.bdotools.uikit.theme.AppTheme
+import com.layzen.bdotools.uikit.theme.OverlayBackgroundStyle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -38,6 +44,7 @@ fun OverlayOptionsPanel(enabled: Boolean = OverlayOptions.supported, showSwitch:
     val overlayOn by OverlayOptions.enabled.collectAsState()
     val scale by OverlayOptions.buttonScale.collectAsState()
     val style by OverlayOptions.buttonStyle.collectAsState()
+    val background by OverlayOptions.backgroundStyle.collectAsState()
     if (showSwitch) ToggleSwitch(
         checked = overlayOn,
         onCheckedChange = OverlayOptions::setEnabled,
@@ -46,6 +53,15 @@ fun OverlayOptionsPanel(enabled: Boolean = OverlayOptions.supported, showSwitch:
         enabled = enabled,
     )
     if (!enabled || !overlayOn) return
+    SectionHeader(stringResource(Res.string.overlay_options_background))
+    OptionGroup(
+        OverlayBackgroundStyle.entries, background, OverlayOptions::setBackgroundStyle,
+        label = { option -> stringResource(when (option) {
+            OverlayBackgroundStyle.Original -> Res.string.overlay_background_original
+            OverlayBackgroundStyle.Default -> Res.string.overlay_background_default
+            OverlayBackgroundStyle.ThemeAccent -> Res.string.overlay_background_theme_accent
+        }) },
+    )
     SectionHeader(stringResource(Res.string.overlay_options_button_scale, scale))
     ValueSlider(
         scale, { OverlayOptions.setButtonScale(it, save = false) }, OverlayButtonScalePercent, Modifier.fillMaxWidth(),

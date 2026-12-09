@@ -169,4 +169,7 @@
     <string name="combo_notice_ok">Got it</string>
     <string name="combo_notice_ok_tooltip">Close the notice window</string>
     <string name="combo_notice_open_tooltip">Show how the combo tracker works and what it needs</string>
+    <string name="combo_rage_remove_confirm">Delete the Black Spirit’s Rage combo “%1$s”? The normal combo will remain.</string>
+    <string name="combo_schema_shields">Show skill protection modifiers</string>
+    <string name="combo_schema_controls">Show skill crowd controls</string>
 </resources>

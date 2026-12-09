@@ -2,6 +2,7 @@ package com.layzen.bdotools.feature.gameinfo.data
 
 import com.layzen.bdotools.feature.gameinfo.domain.grid.GridStep
 import com.layzen.bdotools.feature.gameinfo.domain.ping.PingSettings
+import com.layzen.bdotools.feature.gameinfo.domain.ping.InfoMetric
 import com.layzen.bdotools.feature.gameinfo.domain.ping.PingSettingsRepository
 
 /**
@@ -22,13 +23,16 @@ class PingSettingsRepositoryImpl(private val storage: PingSettingsStorage) : Pin
         val gridOpacity = parts.getOrNull(7)?.toIntOrNull() ?: PingSettings().gridOpacity
         val timeShown = parts.getOrNull(8)?.toBooleanStrictOrNull() ?: false
         val gameTimeShown = parts.getOrNull(9)?.toBooleanStrictOrNull() ?: false
-        return PingSettings(shown, scale, opacity, fpsShown, gridShown, gridStep, gridOpacity, timeShown, gameTimeShown)
+        val separate = parts.getOrNull(10)?.split(';').orEmpty().mapNotNull { name -> InfoMetric.entries.find { it.name == name } }.toSet()
+        val vertical = parts.getOrNull(11)?.toBooleanStrictOrNull() ?: false
+        return PingSettings(shown, scale, opacity, fpsShown, gridShown, gridStep, gridOpacity, timeShown, gameTimeShown, separate, vertical)
     }
 
     override suspend fun save(settings: PingSettings) = storage.write(
         listOf(
             settings.shown, settings.scale, settings.opacity, settings.fpsShown, "",
             settings.gridShown, settings.gridStep.name, settings.gridOpacity, settings.timeShown, settings.gameTimeShown,
+            settings.separate.joinToString(";") { it.name }, settings.vertical,
         ).joinToString(SEPARATOR),
     )
 

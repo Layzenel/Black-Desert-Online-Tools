@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -39,6 +40,7 @@ import com.layzen.bdotools.uikit.theme.AppTheme
  * [selected] равен `null`, когда открыт экран вне вкладок. [titleIcon] — значок перед названием (например, что
  * программа запущена от имени администратора). [trailing] — элементы у правого края полосы,
  * например выбор аккаунта.
+ * [onMove] позволяет перемещать вкладки горизонтальным перетаскиванием.
  */
 @Composable
 fun <T> TopNavigation(
@@ -51,9 +53,11 @@ fun <T> TopNavigation(
     title: String? = null,
     titleIcon: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
+    onMove: ((T, Int) -> Unit)? = null,
 ) {
     val colors = AppTheme.colors
     val dimens = AppTheme.dimens
+    val reorder = rememberTabReorderState(tabs, 0.dp, onMove)
     Row(
         modifier
             .fillMaxWidth()
@@ -73,14 +77,16 @@ fun <T> TopNavigation(
             Modifier
                 .weight(1f)
                 .fillMaxHeight()
-                .horizontalScroll(rememberScrollState()),
+                .horizontalScroll(rememberScrollState())
+                .tabInsertionPlace(reorder),
         ) {
-            tabs.forEach { tab ->
+            tabs.forEachIndexed { index, tab ->
                 TopNavigationTab(
                     text = label(tab),
                     icon = icon(tab),
                     selected = tab == selected,
                     onClick = { onSelect(tab) },
+                    modifier = Modifier.tabDrag(reorder, index, onMove != null),
                 )
             }
         }
@@ -99,6 +105,7 @@ private fun TopNavigationTab(
     icon: Painter,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = AppTheme.colors
     val dimens = AppTheme.dimens
@@ -110,7 +117,7 @@ private fun TopNavigationTab(
         else -> colors.textBeige
     }
     Row(
-        Modifier
+        modifier
             .fillMaxHeight()
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(interaction, indication = null, role = Role.Tab, onClick = onClick)

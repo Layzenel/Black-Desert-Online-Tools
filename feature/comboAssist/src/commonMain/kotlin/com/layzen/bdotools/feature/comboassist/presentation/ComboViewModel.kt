@@ -169,6 +169,8 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
             is ComboEvent.SetMode -> setMode(event.mode)
             is ComboEvent.Press -> trainingStep { training.press(event.skillNo) }
             ComboEvent.ToggleSchema -> updateSettings { it.copy(schemaShown = !it.schemaShown) }
+            ComboEvent.ToggleSchemaShields -> updateSettings { it.copy(schemaShields = !it.schemaShields) }
+            ComboEvent.ToggleSchemaControls -> updateSettings { it.copy(schemaControls = !it.schemaControls) }
             ComboEvent.ToggleSchemaKeys -> updateSettings { it.copy(schemaKeys = !it.schemaKeys) }
             ComboEvent.ShowTrackerNotice -> mutableState.update { it.copy(trackerNotice = true) }
             ComboEvent.CloseTrackerNotice -> {

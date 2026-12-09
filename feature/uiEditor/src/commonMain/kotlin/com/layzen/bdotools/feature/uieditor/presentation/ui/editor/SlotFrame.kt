@@ -92,7 +92,8 @@ internal fun SlotFrame(
             tooltip = { skillTooltip?.invoke() },
             modifier = Modifier.fillMaxSize(),
             enabled = skillTooltip != null,
-            framed = false,
+            framed = true,
+            padded = false,
         ) {
             Box(
                 Modifier
