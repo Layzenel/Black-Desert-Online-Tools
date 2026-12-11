@@ -17,7 +17,6 @@ import kotlin.io.path.name
  * Файлы игры смешанной кодировки читаются как Latin-1: нужны только числа.
  */
 internal object SlotLayoutFiles {
-    private const val CHARACTERS_DIR = "11"
     private const val USER_CACHE = "UserCache"
 
     /**
@@ -29,7 +28,7 @@ internal object SlotLayoutFiles {
         account?.let { cache.resolve(it) }?.takeIf { gameFile(it) != null }?.let { return it }
         return try {
             cache.listDirectoryEntries().filter { it.isDirectory() }
-                .mapNotNull { dir -> gameFile(dir)?.let { dir to it.getLastModifiedTime() } }
+                .mapNotNull { dir -> gameFile(dir)?.let(::modified)?.let { dir to it } }
                 .maxByOrNull { it.second }?.first
         } catch (e: IOException) {
             null
@@ -93,16 +92,37 @@ internal object SlotLayoutFiles {
 
     /** Тексты файлов персонажей по `CharacterNo` (имя папки персонажа). */
     private fun characterFiles(accountDir: Path): Map<String, String> {
-        val dir = accountDir.resolve(CHARACTERS_DIR).takeIf { it.isDirectory() } ?: return emptyMap()
-        return dir.listDirectoryEntries().filter { it.isDirectory() }.mapNotNull { character ->
-            val file = gameFile(character) ?: return@mapNotNull null
-            character.name to Files.readString(file, StandardCharsets.ISO_8859_1)
-        }.toMap()
+        return entries(accountDir)
+            .filter { it.isDirectory() && it.name.isNotEmpty() && it.name.all { digit -> digit in '0'..'9' } }
+            .flatMap { region -> entries(region).filter { it.isDirectory() }.mapNotNull(::gameFile) }
+            .mapNotNull { file -> modified(file)?.let { file to it } }
+            .sortedByDescending { it.second }
+            .mapNotNull { (file, _) ->
+                try {
+                    file.parent.name to Files.readString(file, StandardCharsets.ISO_8859_1)
+                } catch (e: IOException) {
+                    null
+                }
+            }
+            .distinctBy { it.first }
+            .toMap()
     }
 
     private fun readGameFile(dir: Path): String? = gameFile(dir)?.let { Files.readString(it, StandardCharsets.ISO_8859_1) }
 
     /** `gamevariable.xml` в папке [dir]: регистр имени у игры бывает разный. */
     private fun gameFile(dir: Path): Path? =
-        dir.takeIf { it.isDirectory() }?.listDirectoryEntries()?.firstOrNull { it.name.equals("gamevariable.xml", ignoreCase = true) }
+        entries(dir).firstOrNull { Files.isRegularFile(it) && it.name.equals("gamevariable.xml", ignoreCase = true) }
+
+    private fun entries(dir: Path): List<Path> = try {
+        dir.listDirectoryEntries()
+    } catch (e: IOException) {
+        emptyList()
+    }
+
+    private fun modified(file: Path): Long? = try {
+        file.getLastModifiedTime().toMillis()
+    } catch (e: IOException) {
+        null
+    }
 }
