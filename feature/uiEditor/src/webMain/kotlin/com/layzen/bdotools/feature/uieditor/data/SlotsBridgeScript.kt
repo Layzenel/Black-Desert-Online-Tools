@@ -24,7 +24,7 @@ internal const val SLOTS_BRIDGE_SOURCE = """({ savedRoot, child, toBase64, fromB
     };
     const accountDir = async account => (await (await savedRoot()).getDirectoryHandle(CACHE)).getDirectoryHandle(account);
     const gameFile = async account => (await accountDir(account)).getFileHandle(GAME_FILE);
-    // path — «11/<персонаж>/<имя файла>» от папки аккаунта
+    // path — «<сервер>/<персонаж>/<имя файла>» от папки аккаунта
     const characterFile = async (account, path) => {
         const [server, id, name] = path.split('/');
         return (await (await (await accountDir(account)).getDirectoryHandle(server)).getDirectoryHandle(id)).getFileHandle(name);
@@ -117,14 +117,16 @@ internal const val SLOTS_BRIDGE_SOURCE = """({ savedRoot, child, toBase64, fromB
             await writeHandle(handle, gameBytes(text));
             return 'OK:' + [TOOLS, TOOL, account, BACKUPS, backupName].join('\\');
         },
-        // Настройки персонажей: UserCache\<аккаунт>\11\<персонаж>\gamevariable.xml (регистр имени файла бывает разный)
+        // Настройки персонажей: UserCache\<аккаунт>\<сервер>\<персонаж>\gamevariable.xml
         async characters(account) {
-            const servers = await child(await accountDir(account), '11');
             const paths = [];
-            if (servers) for await (const [id, dir] of servers.entries()) {
-                if (dir.kind !== 'directory') continue;
-                for await (const [name, file] of dir.entries()) {
-                    if (file.kind === 'file' && name.toLowerCase() === GAME_FILE) paths.push('11/' + id + '/' + name);
+            for await (const [server, handle] of (await accountDir(account)).entries()) {
+                if (handle.kind !== 'directory' || !/^\d+$/.test(server)) continue;
+                for await (const [id, dir] of handle.entries()) {
+                    if (dir.kind !== 'directory') continue;
+                    for await (const [name, file] of dir.entries()) {
+                        if (file.kind === 'file' && name.toLowerCase() === GAME_FILE) paths.push(server + '/' + id + '/' + name);
+                    }
                 }
             }
             return 'OK:' + paths.join('\n');

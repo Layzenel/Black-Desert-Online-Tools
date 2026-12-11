@@ -22,7 +22,6 @@ import kotlin.io.path.writeBytes
 
 private const val CACHE = "UserCache"
 private const val GAME_FILE = "gamevariable.xml"
-private const val SERVERS = "11"
 private const val PRESET_EXTENSION = ".json"
 /** Файл с порядком пресетов в их папке; без расширения `.json`, поэтому в список пресетов не попадает. */
 private const val PRESET_ORDER_FILE = "order.txt"
@@ -92,11 +91,15 @@ internal class DesktopSlotsStorage(
     }
 
     override suspend fun characterFiles(account: String): List<String> = fileCall {
-        val servers = root() / CACHE / account / SERVERS
-        if (!servers.isDirectory()) return@fileCall emptyList()
-        servers.listDirectoryEntries()
-            .filter { it.isDirectory() }
-            .mapNotNull { dir -> gameFile(dir)?.let { "$SERVERS/${dir.name}/${it.name}" } }
+        val directory = root() / CACHE / account
+        if (!directory.isDirectory()) return@fileCall emptyList()
+        directory.listDirectoryEntries()
+            .filter { it.isDirectory() && it.name.all(Char::isDigit) && it.name.isNotEmpty() }
+            .flatMap { server ->
+                server.listDirectoryEntries()
+                    .filter { it.isDirectory() }
+                    .mapNotNull { dir -> gameFile(dir)?.let { "${server.name}/${dir.name}/${it.name}" } }
+            }
     }
 
     override suspend fun readCharacterFile(account: String, path: String): String = fileCall {
@@ -164,7 +167,7 @@ internal class DesktopSlotsStorage(
     private fun accountFile(account: String): Path =
         gameFile(root() / CACHE / account) ?: throw SlotsException(SlotsError.NoGameVariable)
 
-    /** [path] — «11/<персонаж>/<имя файла>» от папки аккаунта, как в списке [characterFiles]. */
+    /** [path] — «<сервер>/<персонаж>/<имя файла>» от папки аккаунта, как в списке [characterFiles]. */
     private fun characterFile(account: String, path: String): Path {
         val (server, id, name) = path.split('/')
         return root() / CACHE / account / server / id / name
