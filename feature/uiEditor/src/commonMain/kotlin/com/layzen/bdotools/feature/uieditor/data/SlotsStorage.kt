@@ -33,7 +33,7 @@ interface SlotsStorage {
      */
     suspend fun writeGameVariable(account: String, text: String, expectedModified: Long): String
 
-    /** Файлы настроек персонажей `UserCache\<аккаунт>\11\<персонаж>\gamevariable.xml`, пути от папки аккаунта. */
+    /** Файлы настроек персонажей `UserCache\<аккаунт>\<сервер>\<персонаж>\gamevariable.xml`, пути от папки аккаунта. */
     suspend fun characterFiles(account: String): List<String>
 
     /** Читает файл настроек персонажа по пути [path] от папки аккаунта [account]. */

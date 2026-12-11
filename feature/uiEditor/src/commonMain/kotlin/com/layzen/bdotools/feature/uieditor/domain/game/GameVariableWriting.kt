@@ -20,7 +20,7 @@ fun writeUiData(text: String, entries: Collection<UiData>, preset: GamePreset = 
     }
 
 /**
- * Заменяет `IsShow` в файле настроек персонажа (`UserCache\<аккаунт>\11\<персонаж>\gamevariable.xml`).
+ * Заменяет `IsShow` в файле настроек персонажа (`UserCache\<аккаунт>\<сервер>\<персонаж>\gamevariable.xml`).
  * Видимость игра хранит отдельно для каждого персонажа, а позиции — одни на аккаунт.
  * [visibility] — `Index` → показывать ли элемент. Записей, которых нет в файле, это не добавляет.
  */
