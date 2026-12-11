@@ -7,7 +7,7 @@ private const val NAME_OFFSET = 12
 private const val NAME_MAX_CHARS = 30
 
 /**
- * Имена персонажей [characterIds] из кэша клиента `<папка установки>\Cache\11\Character_PcBasic.bcf`: после int64
+ * Имена персонажей [characterIds] из кэша клиента `<папка установки>\Cache\<регион>\Character_PcBasic.bcf`: после int64
  * `CharacterNo` (little-endian) и int32 — имя в UTF-16 LE до нулевого знака. В кэше и чужие персонажи, поэтому
  * ищутся только свои. Персонажа без записи в ответе нет.
  */
