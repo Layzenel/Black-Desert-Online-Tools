@@ -1,6 +1,5 @@
 package com.layzen.bdotools.feature.uieditor.domain.game
 
-import com.layzen.bdotools.core.game.parseGameResolution
 import com.layzen.bdotools.core.xml.attributesOf
 import com.layzen.bdotools.feature.uieditor.domain.layout.ChatWindow
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotGroup
@@ -27,16 +26,17 @@ private val SLOT_INDICES = SlotGroup.entries.flatMap { it.uiIndices }.toSet()
 private const val CHAT_INDEX = "32"
 
 /**
- * Читает экран и записи слотов набора [preset] из текста `gamevariable.xml`. Масштаб и разрешение берутся из
- * первого вхождения: это текущие настройки игры. Без них или без записей слотов —
+ * Читает экран и записи слотов набора [preset] из текста `gamevariable.xml`, используя [resolution] из `GameOption.txt`.
+ * Масштаб берётся из первого вхождения. Без записей слотов —
  * [IllegalArgumentException]: значит, это не тот файл или игра ещё ни разу не сохраняла этот набор.
  */
-fun parseGameVariable(text: String, preset: GamePreset = GamePreset.General): GameVariable {
-    return parseGameVariable(text, preset, parseScreen(text, null))
+fun parseGameVariable(text: String, preset: GamePreset = GamePreset.General, resolution: Pair<Int, Int>): GameVariable {
+    return parseGameVariable(text, preset, parseScreen(text, resolution))
 }
 
-private fun parseScreen(text: String, fallbackResolution: Pair<Int, Int>?): ScreenSpace {
-    val (width, height) = requireNotNull(parseGameResolution(text) ?: fallbackResolution) { "Resolution not found" }
+private fun parseScreen(text: String, resolution: Pair<Int, Int>): ScreenSpace {
+    val (width, height) = resolution
+    require(width > 0 && height > 0) { "Invalid game resolution" }
     val uiScale = UI_SCALE.find(text)?.groupValues?.get(1)?.toDoubleOrNull() ?: 1.0
     return ScreenSpace(width, height, uiScale)
 }
@@ -53,9 +53,9 @@ private fun parseGameVariable(text: String, preset: GamePreset, screen: ScreenSp
     return GameVariable(screen, uiData, customQuickSlots, parseChats(entries, screen), splitHp)
 }
 
-/** Все сохранённые наборы позиций. Если в файле нет разрешения, используется [fallbackResolution]. */
-fun parseGamePresets(text: String, fallbackResolution: Pair<Int, Int>? = null): Map<GamePreset, GameVariable> {
-    val screen = parseScreen(text, fallbackResolution)
+/** Все сохранённые наборы позиций с разрешением [resolution] из `GameOption.txt`. */
+fun parseGamePresets(text: String, resolution: Pair<Int, Int>): Map<GamePreset, GameVariable> {
+    val screen = parseScreen(text, resolution)
     val general = parseGameVariable(text, GamePreset.General, screen)
     val presets = GamePreset.entries.drop(1).mapNotNull { preset ->
         runCatching { parseGameVariable(text, preset, screen) }.getOrNull()?.let { preset to it }

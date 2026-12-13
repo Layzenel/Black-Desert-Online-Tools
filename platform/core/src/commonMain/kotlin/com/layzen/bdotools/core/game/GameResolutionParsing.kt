@@ -1,12 +1,6 @@
 package com.layzen.bdotools.core.game
 
-private val RESOLUTION = Regex("""<Resolution\s+Width="(\d+)"\s+Height="(\d+)"""")
-
-/** Первое сохранённое разрешение из файла аккаунта. */
-fun parseGameResolution(text: String): Pair<Int, Int>? =
-    RESOLUTION.find(text)?.destructured?.let { (width, height) -> positiveResolution(width, height) }
-
-/** Запасное разрешение из общих настроек клиента. */
+/** Разрешение из общих настроек клиента `GameOption.txt`. */
 fun parseGameOptionsResolution(text: String): Pair<Int, Int>? {
     val options = text.removePrefix("\uFEFF").lineSequence().mapNotNull { line ->
         val separator = line.indexOf('=')

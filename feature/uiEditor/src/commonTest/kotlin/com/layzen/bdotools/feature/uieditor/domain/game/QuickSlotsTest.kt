@@ -19,22 +19,22 @@ class QuickSlotsTest {
 
     @Test
     fun readsFlag() {
-        assertEquals(true, parseGameVariable(withFlag).customQuickSlots)
-        assertNull(parseGameVariable(GAME_VARIABLE_SAMPLE).customQuickSlots)
+        assertEquals(true, parseSampleGameVariable(withFlag).customQuickSlots)
+        assertNull(parseSampleGameVariable(GAME_VARIABLE_SAMPLE).customQuickSlots)
     }
 
     @Test
     fun writesOnlyFlagValue() {
         val written = writeCustomQuickSlots(withFlag, enabled = false)
         assertEquals(withFlag.replace("""Index="1" Value="true"""", """Index="1" Value="false""""), written)
-        assertEquals(false, parseGameVariable(written).customQuickSlots)
+        assertEquals(false, parseSampleGameVariable(written).customQuickSlots)
     }
 
     @Test
     fun insertsMissingFlagIntoUiValue() {
         val withoutFlag = withFlag.replace("\r\n\t<Bool Index=\"1\" Value=\"true\" StorageType=\"1\"/>", "")
         val written = writeCustomQuickSlots(withoutFlag, enabled = false)
-        assertEquals(false, parseGameVariable(written).customQuickSlots)
+        assertEquals(false, parseSampleGameVariable(written).customQuickSlots)
         assertEquals(withoutFlag.count { it == '\n' } + 1, written.count { it == '\n' })
         assertEquals(written.count { it == '\n' }, written.count { it == '\r' })
     }

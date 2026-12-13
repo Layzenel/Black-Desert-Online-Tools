@@ -6,7 +6,7 @@ import com.layzen.bdotools.feature.uieditor.domain.game.GameFile
 /** Хранилище в памяти для тестов репозитория: один аккаунт, его `gamevariable.xml` и файлы персонажей. */
 class MemorySlotsStorage(var gameVariable: String, val characters: MutableMap<String, String>) : SlotsStorage {
     private var modified = 1L
-    var gameOptions: String? = null
+    var gameOptions: String? = "width = 2560\r\nheight = 1440\r\n"
 
     override suspend fun access(): FolderAccess = FolderAccess.Granted("Black Desert")
     override suspend fun selectFolder() = FolderAccess.Granted("Black Desert")

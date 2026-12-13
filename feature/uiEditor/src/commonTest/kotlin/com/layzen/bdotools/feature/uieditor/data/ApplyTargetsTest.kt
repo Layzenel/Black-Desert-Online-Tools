@@ -3,14 +3,16 @@ package com.layzen.bdotools.feature.uieditor.data
 import com.layzen.bdotools.feature.uieditor.data.MemorySlotsStorage.Companion.ACCOUNT
 import com.layzen.bdotools.feature.uieditor.domain.game.GAME_VARIABLE_SAMPLE
 import com.layzen.bdotools.feature.uieditor.domain.game.GamePreset
+import com.layzen.bdotools.feature.uieditor.domain.error.SlotsException
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotGroup
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotId
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotPosition
-import com.layzen.bdotools.feature.uieditor.domain.game.parseGamePresets
+import com.layzen.bdotools.feature.uieditor.domain.game.parseSampleGamePresets
 import kotlin.test.Test
 import com.layzen.bdotools.feature.uieditor.domain.screen.ScreenSpace
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlinx.coroutines.test.runTest
 
@@ -27,6 +29,23 @@ class ApplyTargetsTest {
     private val text = GAME_VARIABLE_SAMPLE + presetLines.joinToString("\r\n", postfix = "\r\n")
     private val storage = MemorySlotsStorage(text, mutableMapOf())
     private val repository = SlotsRepositoryImpl(storage)
+
+    @Test
+    fun usesGameOptionsInsteadOfResolutionFromAccount() = runTest {
+        storage.gameOptions = "width = 1920\r\nheight = 1080\r\n"
+
+        val loaded = repository.load(ACCOUNT)
+
+        assertEquals(ScreenSpace(1920, 1080, 0.8), loaded.game.screen)
+        assertEquals(text, loaded.file.text)
+    }
+
+    @Test
+    fun accountResolutionCannotReplaceMissingGameOptions() = runTest {
+        storage.gameOptions = null
+
+        assertFailsWith<SlotsException> { repository.load(ACCOUNT) }
+    }
 
     @Test
     fun loadsAndAppliesWithoutResolutionInAccountFile() = runTest {
@@ -54,7 +73,7 @@ class ApplyTargetsTest {
 
         repository.apply(loaded, layout, setOf(GamePreset.General, GamePreset.Preset1, GamePreset.Preset2))
 
-        val written = parseGamePresets(storage.gameVariable)
+        val written = parseSampleGamePresets(storage.gameVariable)
         val expected = written.getValue(GamePreset.General).layout[slot]
         assertEquals(SlotPosition(100, 100), expected)
         assertEquals(expected, written.getValue(GamePreset.Preset1).layout[slot])
@@ -68,7 +87,7 @@ class ApplyTargetsTest {
 
         repository.apply(loaded, layout, setOf(GamePreset.Preset2))
 
-        val written = parseGamePresets(storage.gameVariable)
+        val written = parseSampleGamePresets(storage.gameVariable)
         assertEquals(loaded.presets.getValue(GamePreset.General).layout[slot], written.getValue(GamePreset.General).layout[slot])
         assertEquals(loaded.presets.getValue(GamePreset.Preset1).layout[slot], written.getValue(GamePreset.Preset1).layout[slot])
         assertNotEquals(loaded.presets.getValue(GamePreset.Preset2).layout[slot], written.getValue(GamePreset.Preset2).layout[slot])
@@ -82,7 +101,7 @@ class ApplyTargetsTest {
 
         repository.apply(loaded, layout, setOf(GamePreset.Preset1))
 
-        val reread = parseGamePresets(storage.gameVariable).getValue(GamePreset.Preset1).chats.getValue(0)
+        val reread = parseSampleGamePresets(storage.gameVariable).getValue(GamePreset.Preset1).chats.getValue(0)
         assertEquals(layout.chats.getValue(0), reread)
     }
 }

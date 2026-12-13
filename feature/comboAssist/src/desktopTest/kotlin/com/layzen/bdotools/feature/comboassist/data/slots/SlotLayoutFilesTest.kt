@@ -27,7 +27,9 @@ class SlotLayoutFilesTest {
             assertEquals(listOf(CooldownSlot(5338, 0.4, 0.6)), layout.slots)
 
             accountFile.writeText("<Resolution Width=\"1920\" Height=\"1080\"/>\n$slot")
-            assertEquals(1080, SlotLayoutFiles.readAll(folder, account).getValue("456").resolutionHeight)
+            assertEquals(1440, SlotLayoutFiles.readAll(folder, account).getValue("456").resolutionHeight)
+            Files.delete(folder.resolve("GameOption.txt"))
+            assertTrue(SlotLayoutFiles.readAll(folder, account).isEmpty())
         } finally {
             folder.toFile().deleteRecursively()
         }

@@ -1,6 +1,6 @@
 package com.layzen.bdotools.feature.comboassist.data.slots
 
-import com.layzen.bdotools.core.game.parseGameOptionsResolution
+import com.layzen.bdotools.core.game.readGameOptionsResolution
 import com.layzen.bdotools.core.skill.domain.parseKeyBindings
 import java.io.IOException
 import java.nio.charset.StandardCharsets
@@ -36,8 +36,8 @@ internal object SlotLayoutFiles {
     }
 
     /**
-     * Слоты всех персонажей аккаунта [accountDir] по `CharacterNo`. Если в файле аккаунта нет высоты экрана,
-     * читает её из общих настроек клиента в [folder]. У персонажа со скрытыми или пустыми слотами раскладка без слотов.
+     * Слоты всех персонажей аккаунта [accountDir] по `CharacterNo`; разрешение — из `GameOption.txt` в [folder].
+     * У персонажа со скрытыми или пустыми слотами раскладка без слотов.
      */
     fun readAll(folder: Path, accountDir: Path): Map<String, SlotLayout> = characters(folder, accountDir)
 
@@ -51,7 +51,7 @@ internal object SlotLayoutFiles {
     /** Персонажи аккаунта: `CharacterNo` → слоты. Пусто, если файлы не прочитать. */
     private fun characters(folder: Path, accountDir: Path): Map<String, SlotLayout> = try {
         val accountText = readGameFile(accountDir)
-        val height = accountText?.let { parseResolutionHeight(it)?.takeIf { height -> height > 0 } ?: gameOptionsHeight(folder) }
+        val height = readGameOptionsResolution(folder)?.second
         if (accountText == null || height == null) {
             emptyMap()
         } else {
@@ -71,11 +71,6 @@ internal object SlotLayoutFiles {
     } catch (e: IOException) {
         emptyMap()
     }
-
-    /** Высота разрешения из общих настроек клиента, если файл существует и содержит разрешение. */
-    private fun gameOptionsHeight(folder: Path): Int? =
-        folder.resolve("GameOption.txt").takeIf { Files.isRegularFile(it) }
-            ?.let { parseGameOptionsResolution(Files.readAllBytes(it).decodeToString())?.second }
 
     /**
      * Откуда брать видимость элементов: пресет, выбранный в игре после последней записи файла аккаунта

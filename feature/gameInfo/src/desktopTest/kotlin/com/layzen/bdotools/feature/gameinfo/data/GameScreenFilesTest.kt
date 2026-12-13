@@ -11,16 +11,16 @@ import kotlin.test.assertNull
 class GameScreenFilesTest {
     @Test
     fun heightIsDividedByUiScale() {
-        assertEquals(1800.0, parseUiHeight("""<Resolution Width="2560" Height="1440"/><UiScale Value="0.8"/>"""))
+        assertEquals(1800.0, parseUiHeight("""<UiScale Value="0.8"/>""", 1440))
     }
 
     @Test
     fun missingScaleMeansFullSize() {
-        assertEquals(1080.0, parseUiHeight("""<Resolution Width="1920" Height="1080"/>"""))
+        assertEquals(1080.0, parseUiHeight("", 1080))
     }
 
     @Test
-    fun readsFallbackResolutionAndKeepsSelectedAccountScale() {
+    fun usesGameOptionsResolutionEvenWhenAccountHasDifferentResolution() {
         val folder = Files.createTempDirectory("bdo-grid")
         try {
             val selected = (folder / "UserCache" / "123").createDirectories() / "gamevariable.xml"
@@ -30,7 +30,7 @@ class GameScreenFilesTest {
             (folder / "GameOption.txt").writeText("width = 2560\r\nheight = 1440\r\n")
 
             assertEquals(1800.0, readUiHeight(folder, "123"))
-            assertEquals(1080.0, readUiHeight(folder, "456"))
+            assertEquals(1440.0, readUiHeight(folder, "456"))
         } finally {
             folder.toFile().deleteRecursively()
         }
@@ -38,6 +38,6 @@ class GameScreenFilesTest {
 
     @Test
     fun missingResolutionIsUnknown() {
-        assertNull(parseUiHeight("""<UiScale Value="1"/>"""))
+        assertNull(parseUiHeight("""<Resolution Width="1920" Height="1080"/><UiScale Value="1"/>""", null))
     }
 }

@@ -9,7 +9,6 @@ private val UI_DATA = Regex("""<UIData\s+Index="\d+"[^>]*>""")
 /** Номер элемента «История испол. навыков» в `UIData`. */
 private const val HISTORY_INDEX = "158"
 private val UI_SCALE = Regex("""<UiScale\s+Value="([\d.]+)"""")
-private val RESOLUTION_HEIGHT = Regex("""<Resolution\s+Width="\d+"\s+Height="(\d+)"""")
 
 /** `UIData Index` слотов перезарядки 1–20 по порядку: 128–137 и 148–157. */
 private val SLOT_INDICES = (128..137) + (148..157)
@@ -62,9 +61,6 @@ internal fun presetVisibility(accountText: String, preset: Int): String? =
 
 /** «Размер интерфейса» игры (100 % → 1) или `null`. */
 internal fun parseUiScale(accountText: String): Double? = UI_SCALE.find(accountText)?.groupValues?.get(1)?.toDoubleOrNull()
-
-/** Высота разрешения игры в пикселях или `null`. */
-internal fun parseResolutionHeight(accountText: String): Int? = RESOLUTION_HEIGHT.find(accountText)?.groupValues?.get(1)?.toIntOrNull()
 
 /** Записи [tag] с номером слота в атрибуте [slotAttribute] → умение `SkillNo`; пустые (`0`) пропущены. */
 private fun skills(text: String, tag: Regex, slotAttribute: String): Map<Int, Int> = tag.findAll(text)

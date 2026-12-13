@@ -15,15 +15,15 @@ class ChatWritingTest {
 
     @Test
     fun unchangedChatsKeepFileAsIs() {
-        val game = parseGameVariable(text)
+        val game = parseSampleGameVariable(text)
         assertEquals(text, writeChats(text, game.chats, screen))
     }
 
     @Test
     fun detachedTabIsWrittenAndReadBack() {
-        val layout = parseGameVariable(text).layout.withDetachedChat(1)
-        val written = writeChats(text, parseGameVariable(text).changedChats(layout), screen)
-        val reread = parseGameVariable(written).chats
+        val layout = parseSampleGameVariable(text).layout.withDetachedChat(1)
+        val written = writeChats(text, parseSampleGameVariable(text).changedChats(layout), screen)
+        val reread = parseSampleGameVariable(written).chats
         assertEquals(layout.chats.getValue(1), reread.getValue(1))
         // Главное окно и остальной текст не тронуты
         assertTrue(main in written)
@@ -32,12 +32,12 @@ class ChatWritingTest {
 
     @Test
     fun resizedMainKeepsOtherAttributes() {
-        val chat = parseGameVariable(text).chats.getValue(0).withSize(800, 400, screen)
+        val chat = parseSampleGameVariable(text).chats.getValue(0).withSize(800, 400, screen)
         val written = writeChats(text, mapOf(0 to chat), screen)
         val line = written.lines().first { "WindowIndex=\"0\"" in it }
         assertTrue("""SizeX="800" SizeY="400" FontSize="6750318"""" in line)
         assertTrue("""IsCombinedToMainPanel="true"""" in line)
-        assertEquals(chat, parseGameVariable(written).chats.getValue(0))
+        assertEquals(chat, parseSampleGameVariable(written).chats.getValue(0))
     }
 
     @Test

@@ -12,3 +12,11 @@ internal val GAME_VARIABLE_SAMPLE = listOf(
     """	<UIData Index="89" IsShow="true" PendingType="RightBottom" PosX="985" PosY="191" RelativePosX="0.5012500286" RelativePosY="0.7101610303"/>""",
     """	<UIData Index="13" IsShow="true" PendingType="RightBottom" PosX="1148" PosY="48" RelativePosX="0.5014062524" RelativePosY="0.7840088606"/>""",
 ).joinToString("\r\n", postfix = "\r\n")
+
+/** Набор позиций для тестов с разрешением клиента 2560×1440. */
+internal fun parseSampleGameVariable(text: String, preset: GamePreset = GamePreset.General): GameVariable =
+    parseGameVariable(text, preset, 2560 to 1440)
+
+/** Все наборы позиций для тестов с разрешением клиента 2560×1440. */
+internal fun parseSampleGamePresets(text: String): Map<GamePreset, GameVariable> =
+    parseGamePresets(text, 2560 to 1440)
