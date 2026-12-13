@@ -8,6 +8,7 @@ import com.layzen.bdotools.feature.comboassist.data.history.createSkillHistorySo
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboFiles
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboInteractor
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboRepository
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingInteractor
 import com.layzen.bdotools.feature.comboassist.presentation.ComboViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -25,6 +26,7 @@ val comboModule = module {
     single { createDeviceTextFiles() }
     singleOf(::ComboFilesImpl) bind ComboFiles::class
     factoryOf(::ComboInteractor)
+    factoryOf(::HistoryTrackingInteractor)
     viewModelOf(::ComboViewModel)
     single(named("combo")) { comboOverlayContribution() }
 }

@@ -65,6 +65,9 @@ internal fun comboOverlayContribution(): OverlayContribution = OverlayContributi
 private fun ComboOverlayWindows(viewModel: ComboViewModel) {
     if (!viewModel.canWatchGame) return
     val state by viewModel.state.collectAsState()
+    state.historyTracking.selectionArea?.let { area ->
+        HistoryAreaSelector(area, { viewModel.onEvent(ComboEvent.ConfirmHistoryArea(it)) }, { viewModel.onEvent(ComboEvent.CancelHistoryArea) })
+    }
     // видимость слотов снимает экран 10 раз в секунду: подписываемся, только пока её кто-то использует —
     // тултипы умений или показанный трекер; без подписки поток останавливается
     val needsVisibility = state.settings.slotTooltips || (state.overlayShown && state.tracked != null)

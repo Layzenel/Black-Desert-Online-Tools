@@ -76,9 +76,11 @@ internal object SlotLayoutFiles {
      * Откуда брать видимость элементов: пресет, выбранный в игре после последней записи файла аккаунта
      * ([UiPresetLog]), иначе верхний уровень файла аккаунта — игра пишет его при смене персонажа.
      */
-    private fun visibilityText(accountDir: Path, accountText: String): String {
-        val written = gameFile(accountDir)?.getLastModifiedTime()?.toMillis() ?: return accountText
-        return UiPresetLog.selectedAfter(written)?.let { presetVisibility(accountText, it) } ?: accountText
+    fun visibilityText(accountDir: Path, accountText: String): String = try {
+        val written = gameFile(accountDir)?.getLastModifiedTime()?.toMillis()
+        written?.let(UiPresetLog::selectedAfter)?.let { presetVisibility(accountText, it) } ?: accountText
+    } catch (_: IOException) {
+        accountText
     }
 
     /** Слоты с умениями [skills] (номер слота → умение), кроме скрытых [hidden], на местах [centers]. */

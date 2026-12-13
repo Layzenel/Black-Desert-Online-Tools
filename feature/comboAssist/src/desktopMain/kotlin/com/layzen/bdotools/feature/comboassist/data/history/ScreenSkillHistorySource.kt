@@ -6,13 +6,14 @@ import com.layzen.bdotools.feature.comboassist.data.keys.KeyStepWatch
 import com.layzen.bdotools.feature.comboassist.data.rage.BuffListPlace
 import com.layzen.bdotools.feature.comboassist.data.resource.ResourceWatch
 import com.layzen.bdotools.feature.comboassist.data.rage.rageBuffs
-import com.layzen.bdotools.feature.comboassist.data.slots.CooldownSlot
 import com.layzen.bdotools.feature.comboassist.data.slots.CooldownSlotWatch
 import com.layzen.bdotools.feature.comboassist.data.slots.HistoryMerge
 import com.layzen.bdotools.feature.comboassist.data.slots.PlayedLayout
 import com.layzen.bdotools.feature.comboassist.data.slots.SlotLayout
 import com.layzen.bdotools.feature.comboassist.data.slots.SlotLayoutFiles
 import com.layzen.bdotools.feature.comboassist.data.slots.slotVisibility
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingArea
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingState
 import com.layzen.bdotools.feature.comboassist.domain.history.ScreenSlot
 import com.layzen.bdotools.feature.comboassist.domain.history.SkillHistorySource
 import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
@@ -32,11 +33,10 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.awt.Robot
-import java.awt.image.BufferedImage
 import kotlin.time.TimeSource
 
 /**
- * Следит за «Историей испол. навыков» на экране: 20 раз в секунду снимает нижнюю и среднюю строки в настоящем
+ * Следит за «Историей испол. навыков» на экране: 30 раз в секунду снимает нижнюю и среднюю строки в настоящем
  * разрешении экрана (без уменьшения от масштаба Windows). Когда открывается новая строка ([HistoryLines]),
  * иконка сравнивается на каждом кадре, пока не узнана ([IconMatcher]).
  *
@@ -45,8 +45,9 @@ import kotlin.time.TimeSource
  * ([KeyStepWatch]) и расход ресурса ([ResourceWatch]). Чему верить первым — в [HistoryMerge].
  * Ход работы — в [WatchLog].
  *
- * Место истории — `UIData Index="158"` файла аккаунта ([HistoryPlace]), читается при старте слежения: если игрок
- * подвинул историю, игра запишет новое место только при смене персонажа, телепорте или выходе.
+ * Место истории — `UIData Index="158"` файла аккаунта ([HistoryPlace]) или подтверждённая ручная область.
+ * Скрытая или неизвестная история без ручной области не захватывается. Выбор области приостанавливает только
+ * источник истории; слоты, ресурс и клавиши продолжают работать.
  */
 internal class ScreenSkillHistorySource : SkillHistorySource {
     override val supported: Boolean = true
@@ -54,11 +55,13 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
     /** Слоты персонажа, последнего узнанного в [playedSlots]: по ним проверяется, видны ли слоты. */
     @Volatile private var played: SlotLayout? = null
 
-    /**
-     * Слоты персонажа, у которого историю уже прочитали с экрана: она точно видна, даже если файл игры ещё говорит
-     * обратное (игра пишет файл персонажа только при смене персонажа, телепорте и выходе).
-     */
-    @Volatile private var historySeenSlots: List<CooldownSlot>? = null
+    private val historyTracking = DesktopHistoryTracking()
+
+    override fun observeHistoryTracking(): Flow<HistoryTrackingState> = historyTracking.observe()
+    override suspend fun beginHistoryAreaSelection() = historyTracking.beginSelection()
+    override fun confirmHistoryArea(area: HistoryTrackingArea) = historyTracking.confirm(area)
+    override fun cancelHistoryAreaSelection() = historyTracking.cancel()
+    override fun resetHistoryArea() = historyTracking.reset()
 
     /** Иконки умений из слотов для другого потока: [slotVisibility] сравнивает их своим [IconMatcher]. */
     @Volatile private var slotIconsShared: Map<Int, ByteArray> = emptyMap()
@@ -96,14 +99,15 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
         val folder = settings.folder
         val log = WatchLog(folder?.resolve("BDO Tools")?.resolve("comboAssist")?.resolve("watch.log"))
         val matcher = IconMatcher(icons, preferred)
-        val lines = HistoryLines()
-        val iconChange = HistoryIconChange()
         val robot = Robot()
         val start = TimeSource.Monotonic.markNow()
         val accountDir = folder?.let { SlotLayoutFiles.accountDir(it, settings.account) }
         val accountText = accountDir?.let(SlotLayoutFiles::accountText)
         val height = folder?.let(::readGameOptionsResolution)?.second
-        val geometry = HistoryGeometry.forScreen(accountText?.let { HistoryPlace.parse(it, height) })
+        historyTracking.refresh()
+        val historyReader = HistoryFrameReader(matcher::match, log, { geometry ->
+            captureScreen(robot, geometry.logicalRect, geometry.width, geometry.height)
+        })
         val slots = CooldownSlotWatch({
             if (folder != null && accountDir != null) SlotLayoutFiles.readAll(folder, accountDir) else emptyMap()
         }, matcher, log, icons.keys)
@@ -111,10 +115,8 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
         val keys = KeyStepWatch(log)
         val resource = ResourceWatch.of(accountText, height, log)
         currentCoroutineContext().job.invokeOnCompletion { keys.close() }
-        log.line(0, "start: $geometry, icons ${icons.size}, combo ${preferred.size}")
+        log.line(0, "start: history ${historyTracking.current}, icons ${icons.size}, combo ${preferred.size}")
         var gameActive = false
-        // лучший кадр открытой и ещё не узнанной строки: в журнал вместе с картинкой, если узнать не выйдет
-        var miss: Pair<IconMatch, BufferedImage>? = null
         var checkedAt = -FOREGROUND_CHECK_MS
         while (true) {
             val now = start.elapsedNow().inWholeMilliseconds
@@ -128,40 +130,12 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
                 delay(PAUSED_MS)
                 continue
             }
-            val frame = captureScreen(robot, geometry.logicalRect, geometry.width, geometry.height)
-            val bottom = geometry.textPixels(frame, geometry.bottomBand) > geometry.minTextPixels
-            val middle = geometry.textPixels(frame, geometry.middleBand) > geometry.minTextPixels
-            when (val step = lines.onFrame(bottom, middle, now)) {
-                is HistoryLines.Step.Try -> {
-                    val icon = geometry.icon(frame)
-                    val match = matcher.match(icon)
-                    if (step.shift) log.line(now, "line opened by shift")
-                    if (match.accepted) {
-                        lines.recognized()
-                        iconChange.recognized(match.skillNo!!)
-                        historySeenSlots = played?.slots
-                        miss = null
-                        log.line(now, "skill ${match.skillNo} score %.1f second %.1f".format(match.score, match.second))
-                        emitAll(merge.onHistory(match.skillNo!!, now), now, log, history = match.skillNo)
-                    } else if (match.score < (miss?.first?.score ?: Double.MAX_VALUE)) {
-                        // самый похожий кадр строки — в журнал, если строку так и не узнают
-                        miss = match to icon
-                    }
-                }
-                HistoryLines.Step.GaveUp -> {
-                    val best = miss
-                    log.line(now, "not recognized" + (best?.first?.let { ", best ${it.skillNo} score %.1f second %.1f".format(it.score, it.second) } ?: ""))
-                    best?.let { log.miss(now, it.second) }
-                    miss = null
-                }
-                HistoryLines.Step.Idle -> {
-                    val match = matcher.match(geometry.icon(frame))
-                    iconChange.onFrame(match.skillNo.takeIf { match.accepted })?.let { skillNo ->
-                        lines.openedByIcon(now)
-                        historySeenSlots = played?.slots
-                        log.line(now, "line found by icon change: skill $skillNo score %.1f second %.1f".format(match.score, match.second))
-                        emitAll(merge.onHistory(skillNo, now), now, log, history = skillNo)
-                    }
+            val area = historyTracking.captureArea()
+            historyReader.read(area, now)?.let { skillNo ->
+                // выбор или смена настроек могли произойти во время захвата кадра
+                if (area != null && historyTracking.captureArea() == area) {
+                    historyTracking.recognized(area)
+                    emitAll(merge.onHistory(skillNo, now), now, log, history = skillNo)
                 }
             }
             slots.onFrame(robot, now).forEach { skillNo ->
@@ -184,7 +158,7 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
         }
     }
 
-    override fun historyShown(): Boolean = played?.let { it.historyShown || it.slots == historySeenSlots } ?: true
+    override fun historyShown(): Boolean = historyTracking.current.enabled
 
     override suspend fun playedSlots(icon: suspend (Int) -> ByteArray?): List<ScreenSlot>? = withContext(Dispatchers.IO) {
         // игра не на переднем плане — программа за ней не следит: ни снимков экрана, ни чтения файлов, ни загрузки иконок

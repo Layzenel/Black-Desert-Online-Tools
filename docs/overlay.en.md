@@ -8,7 +8,7 @@ Windows app only.
 
 - The overlay shows only while the game is in front. Use Windowed Fullscreen.
 - Clicks on the combo hint and skill details go through to the game, and overlay windows never take focus.
-- If the account file has no screen resolution, the overlay reads it from `GameOption.txt` for cooldown slots.
+- The overlay reads screen resolution from `GameOption.txt`, and element positions and UI scale from `gamevariable.xml`.
 - The app only reads the screen and the cursor position: it never touches the game and never presses keys.
 
 ## Button and menu
@@ -38,7 +38,7 @@ Drag menu tabs to reorder them; the order is saved.
 **"Settings"**
 
 - "Background style" — "Dark" restores the earlier dark tooltip-style backdrop and appears first; "Neutral" keeps the game's graphite backdrop; "Theme" tints the tracker, combo layout and info panel backgrounds and borders using the selected window theme. The choice is saved between launches.
-- "Show grid" and "Grid step (game UI units)" (10, 25 or 50) and a "Grid opacity" slider (20 to 100 %) — a grid over the game screen to line windows up, measured from the crosshair (the screen center). It assumes the game is fullscreen or windowed fullscreen on the primary monitor; the resolution and interface size come from `gamevariable.xml`. If that file omits the resolution, the grid reads it from `GameOption.txt`.
+- "Show grid" and "Grid step (game UI units)" (10, 25 or 50) and a "Grid opacity" slider (20 to 100 %) — a grid over the game screen to line windows up, measured from the crosshair (the screen center). It assumes the game is fullscreen or windowed fullscreen on the primary monitor; resolution comes from `GameOption.txt`, and UI scale from `gamevariable.xml`.
 
 **"Combo"** — saved combos: "Show combo" (the schema of the combo under the cursor appears next to the menu), "Hide
 combo" (game watching stops too) and "Edit combo" (opens the app). In the right half of the screen the menu opens to
@@ -47,6 +47,7 @@ Combos are grouped by class (classes without combos are hidden). The menu lets y
 How to build a combo — [Combo Assist](comboAssist.en.md).
 
 - "Tracker" — the style: "Next" or "Focus".
+- "Skill Usage History" — visibility from the game settings and the current reading area. "Set tracking area" opens a draggable frame with a confirmation check mark and cancellation; the manual area lasts until the app closes. Hidden history is not read without a manual area. "Restore automatic area" returns to the position from the game settings.
 - "Combo layout" — "Show layout", "Vertical" and "Show skill activation keys" on the layout. The orientation applies to the layout and to the combo preview on hover.
 - Skill protection and crowd controls on the layout can be enabled separately from cooldown slot icons. Hover over a skill in the actual layout to see its details.
 - "Overlay size" (20 to 100 %) and "Overlay opacity" — for the tracker and the layout.

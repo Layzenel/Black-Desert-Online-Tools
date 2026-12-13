@@ -2,6 +2,7 @@ package com.layzen.bdotools.feature.comboassist.domain.history
 
 import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * Применённые умения из игры: элемент «История испол. навыков» (`UIData Index="158"`) — новая строка снизу,
@@ -12,6 +13,21 @@ interface SkillHistorySource {
 
     /** Может ли платформа следить за игрой. */
     val supported: Boolean
+
+    /** Состояние видимости истории и выбора ручной области, в том числе без активного трекера. */
+    fun observeHistoryTracking(): Flow<HistoryTrackingState> = flowOf(HistoryTrackingState())
+
+    /** Приостанавливает чтение истории и открывает выбор области. */
+    suspend fun beginHistoryAreaSelection() {}
+
+    /** Подтверждает положение [area], сохраняя размер шаблона открытого выбора. */
+    fun confirmHistoryArea(area: HistoryTrackingArea) {}
+
+    /** Закрывает выбор, сохраняя прежний источник истории. */
+    fun cancelHistoryAreaSelection() {}
+
+    /** Убирает ручную область: история читается только если включена в настройках игры. */
+    fun resetHistoryArea() {}
 
     /**
      * Какие слоты перезарядок персонажа, последнего узнанного [playedSlots], не видны (номера по порядку его слотов),
@@ -42,9 +58,8 @@ interface SkillHistorySource {
     suspend fun playedSlots(icon: suspend (Int) -> ByteArray?): List<ScreenSlot>?
 
     /**
-     * Видна ли «История испол. навыков» у персонажа, последнего узнанного [playedSlots]: по файлу игры (игра пишет его
-     * при смене персонажа, телепорте и выходе, поэтому он отстаёт от игры), а если историю этого персонажа уже
-     * прочитали с экрана — видна независимо от файла. Пока персонаж не узнан или следить нельзя — `true`.
+     * Разрешено ли чтение истории: включена в настройках игры либо подтверждена ручная область.
+     * Не является проверкой текущей видимости исчезающих строк на экране.
      */
     fun historyShown(): Boolean = true
 }
