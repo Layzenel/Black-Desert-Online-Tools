@@ -20,24 +20,24 @@ class SplitHpTest {
 
     @Test
     fun readsInvertedFlag() {
-        assertEquals(false, parseGameVariable(combined).splitHp)
-        assertEquals(true, parseGameVariable(combined.replace("""Index="72" Value="true"""", """Index="72" Value="false"""")).splitHp)
-        assertNull(parseGameVariable(GAME_VARIABLE_SAMPLE).splitHp)
+        assertEquals(false, parseSampleGameVariable(combined).splitHp)
+        assertEquals(true, parseSampleGameVariable(combined.replace("""Index="72" Value="true"""", """Index="72" Value="false"""")).splitHp)
+        assertNull(parseSampleGameVariable(GAME_VARIABLE_SAMPLE).splitHp)
     }
 
     @Test
     fun writesOnlyFlagValue() {
         val written = writeSplitHp(combined, enabled = true)
         assertEquals(combined.replace("""Index="72" Value="true"""", """Index="72" Value="false""""), written)
-        assertEquals(true, parseGameVariable(written).splitHp)
-        assertEquals(true, parseGameVariable(written).customQuickSlots)
+        assertEquals(true, parseSampleGameVariable(written).splitHp)
+        assertEquals(true, parseSampleGameVariable(written).customQuickSlots)
     }
 
     @Test
     fun insertsMissingFlagIntoUiValue() {
         val withoutFlag = combined.replace("\r\n\t<Bool Index=\"72\" Value=\"true\" StorageType=\"1\"/>", "")
         val written = writeSplitHp(withoutFlag, enabled = false)
-        assertEquals(false, parseGameVariable(written).splitHp)
+        assertEquals(false, parseSampleGameVariable(written).splitHp)
         assertEquals(written.count { it == '\n' }, written.count { it == '\r' })
     }
 
@@ -66,7 +66,7 @@ class SplitHpTest {
 
     @Test
     fun changeIsDetected() {
-        val game = parseGameVariable(combined)
+        val game = parseSampleGameVariable(combined)
         assertTrue(game.splitHpChanged(game.layout.withSplitHp(true)))
         assertFalse(game.splitHpChanged(game.layout))
     }

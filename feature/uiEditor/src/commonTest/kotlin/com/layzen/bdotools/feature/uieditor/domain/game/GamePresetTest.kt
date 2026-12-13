@@ -21,7 +21,7 @@ class GamePresetTest {
 
     @Test
     fun readsOnlyPresetsSavedInFile() {
-        val presets = parseGamePresets(text)
+        val presets = parseSampleGamePresets(text)
         assertEquals(setOf(GamePreset.General, GamePreset.Preset2), presets.keys)
         assertEquals(setOf(128), presets.getValue(GamePreset.Preset2).uiData.keys)
         assertEquals(0.344063, presets.getValue(GamePreset.Preset2).uiData.getValue(128).relativeX)
@@ -29,7 +29,7 @@ class GamePresetTest {
 
     @Test
     fun writesIntoChosenPresetOnly() {
-        val game = parseGameVariable(text, GamePreset.Preset2)
+        val game = parseSampleGameVariable(text, GamePreset.Preset2)
         val slot = SlotId(SlotGroup.Cooldown, 1)
         val moved = game.layout.withPosition(slot, requireNotNull(game.layout[slot]).movedBy(9, 0))
 

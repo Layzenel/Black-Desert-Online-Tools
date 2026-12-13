@@ -2,7 +2,7 @@ package com.layzen.bdotools.feature.uieditor.domain.screen
 
 import com.layzen.bdotools.feature.uieditor.domain.game.GAME_VARIABLE_SAMPLE
 import com.layzen.bdotools.feature.uieditor.domain.game.UiData
-import com.layzen.bdotools.feature.uieditor.domain.game.parseGameVariable
+import com.layzen.bdotools.feature.uieditor.domain.game.parseSampleGameVariable
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotGroup
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotId
 import com.layzen.bdotools.feature.uieditor.domain.layout.SlotPosition
@@ -66,7 +66,7 @@ class SlotGeometryTest {
 
     @Test
     fun onlyChangedSlotsAreRewritten() {
-        val game = parseGameVariable(GAME_VARIABLE_SAMPLE)
+        val game = parseSampleGameVariable(GAME_VARIABLE_SAMPLE)
         val first = SlotId(SlotGroup.Cooldown, 1)
         assertEquals(listOf(128), game.changedEntries(game.layout.moved(setOf(first), 10, 0)).map { it.index })
         assertTrue(game.changedEntries(game.layout).isEmpty())
@@ -74,7 +74,7 @@ class SlotGeometryTest {
 
     @Test
     fun visibilityChangeIsRewrittenWithoutMoving() {
-        val game = parseGameVariable(GAME_VARIABLE_SAMPLE)
+        val game = parseSampleGameVariable(GAME_VARIABLE_SAMPLE)
         val third = SlotId(SlotGroup.Cooldown, 3)
         val changed = game.changedEntries(game.layout.withVisibility(third, true)).single()
         assertEquals(game.uiData.getValue(130).copy(isShow = true), changed)

@@ -47,8 +47,8 @@ internal class ResourceWatch(private val bar: ResourceBar?, private val log: Wat
         /** Сколько неудачных снимков сохранить: дальше они одинаковые. */
         private const val MAX_MISSES = 3
 
-        /** Полоска по тексту файла аккаунта [accountText] (`null` — без полоски: нажатия засчитываются сразу). */
-        fun of(accountText: String?, log: WatchLog): ResourceWatch =
-            ResourceWatch(accountText?.let(ResourceBarPlace::parse)?.let(::ResourceBar), log)
+        /** Полоска по [accountText] и высоте из `GameOption.txt`; без места нажатия засчитываются сразу. */
+        fun of(accountText: String?, resolutionHeight: Int?, log: WatchLog): ResourceWatch =
+            ResourceWatch(accountText?.let { ResourceBarPlace.parse(it, resolutionHeight) }?.let(::ResourceBar), log)
     }
 }

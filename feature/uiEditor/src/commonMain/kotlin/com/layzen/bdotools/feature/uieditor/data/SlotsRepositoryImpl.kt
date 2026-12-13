@@ -2,7 +2,6 @@ package com.layzen.bdotools.feature.uieditor.data
 
 import com.layzen.bdotools.core.folder.FolderAccess
 import com.layzen.bdotools.core.game.parseGameOptionsResolution
-import com.layzen.bdotools.core.game.parseGameResolution
 import com.layzen.bdotools.feature.uieditor.domain.error.SlotsError
 import com.layzen.bdotools.feature.uieditor.domain.error.SlotsException
 import com.layzen.bdotools.feature.uieditor.domain.file.LayoutCodec
@@ -53,11 +52,9 @@ class SlotsRepositoryImpl(private val storage: SlotsStorage) : SlotsRepository {
 
     override suspend fun load(account: String, edited: GamePreset): LoadedGame {
         val file = storage.readGameVariable(account)
-        val fallbackResolution = if (parseGameResolution(file.text) == null) {
-            storage.readGameOptions()?.let(::parseGameOptionsResolution)
-        } else null
+        val resolution = storage.readGameOptions()?.let(::parseGameOptionsResolution)
         val presets = try {
-            parseGamePresets(file.text, fallbackResolution)
+            parseGamePresets(file.text, requireNotNull(resolution) { "GameOption.txt resolution not found" })
         } catch (e: IllegalArgumentException) {
             throw SlotsException(SlotsError.NoGameVariable, e.message)
         }

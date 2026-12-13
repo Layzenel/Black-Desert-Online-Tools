@@ -20,6 +20,7 @@ class RegionalSlotLayoutFilesTest {
     private val account = folder.resolve("UserCache/123").createDirectories()
 
     init {
+        folder.resolve("GameOption.txt").writeText("width = 1920\r\nheight = 1080\r\n")
         account.resolve("gamevariable.xml").writeText(
             """<Resolution Width="1920" Height="1080"/>
                 <UIData Index="128" IsShow="true" RelativePosX="0.4" RelativePosY="0.6"/>""",

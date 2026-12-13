@@ -34,7 +34,6 @@ class CooldownSlotParsingTest {
     fun readsCentersAndScale() {
         assertEquals(mapOf(0 to (0.3984375 to 0.5802332163), 10 to (0.59375 to 0.6079955697)), parseSlotCenters(account))
         assertEquals(0.8, parseUiScale(account))
-        assertEquals(1440, parseResolutionHeight(account))
     }
 
     @Test

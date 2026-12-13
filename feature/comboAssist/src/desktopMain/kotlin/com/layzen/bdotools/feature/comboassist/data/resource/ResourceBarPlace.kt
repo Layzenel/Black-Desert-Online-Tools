@@ -1,7 +1,6 @@
 package com.layzen.bdotools.feature.comboassist.data.resource
 
 import com.layzen.bdotools.core.xml.attributesOf
-import com.layzen.bdotools.feature.comboassist.data.slots.parseResolutionHeight
 import com.layzen.bdotools.feature.comboassist.data.slots.parseUiScale
 
 private val HEALTH = Regex("""<UIData\s+Index="13"[^>]*>""")
@@ -19,9 +18,9 @@ private val JOINED_HEALTH = Regex("""<Bool\s+Index="72"\s+Value="(true|false)"""
  */
 internal data class ResourceBarPlace(val centerX: Double?, val centerY: Double?, val uiScale: Double, val resolutionHeight: Int) {
     companion object {
-        /** Место из текста файла аккаунта [accountText] или `null`, если разрешения нет. */
-        fun parse(accountText: String): ResourceBarPlace? {
-            val height = parseResolutionHeight(accountText) ?: return null
+        /** Место из [accountText] с высотой [resolutionHeight] из `GameOption.txt`; без разрешения — `null`. */
+        fun parse(accountText: String, resolutionHeight: Int?): ResourceBarPlace? {
+            val height = resolutionHeight?.takeIf { it > 0 } ?: return null
             val scale = parseUiScale(accountText) ?: 1.0
             val joined = JOINED_HEALTH.find(accountText)?.groupValues?.get(1) == "true"
             val health = HEALTH.find(accountText)?.value?.let(::attributesOf)

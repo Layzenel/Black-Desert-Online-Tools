@@ -1,7 +1,6 @@
 package com.layzen.bdotools.feature.comboassist.data.rage
 
 import com.layzen.bdotools.core.xml.attributesOf
-import com.layzen.bdotools.feature.comboassist.data.slots.parseResolutionHeight
 import com.layzen.bdotools.feature.comboassist.data.slots.parseUiScale
 
 private val BUFF_LIST = Regex("""<UIData\s+Index="119"[^>]*>""")
@@ -16,12 +15,12 @@ private val BUFF_LIST = Regex("""<UIData\s+Index="119"[^>]*>""")
  */
 internal data class BuffListPlace(val centerX: Double, val centerY: Double, val uiScale: Double, val resolutionHeight: Int) {
     companion object {
-        /** Место списка из текста файла аккаунта [accountText] или `null`, если записи или разрешения нет. */
-        fun parse(accountText: String): BuffListPlace? {
+        /** Место списка из [accountText] с высотой [resolutionHeight] из `GameOption.txt`; без них — `null`. */
+        fun parse(accountText: String, resolutionHeight: Int?): BuffListPlace? {
             val attributes = BUFF_LIST.find(accountText)?.value?.let(::attributesOf) ?: return null
             val x = attributes["RelativePosX"]?.toDoubleOrNull() ?: return null
             val y = attributes["RelativePosY"]?.toDoubleOrNull() ?: return null
-            val height = parseResolutionHeight(accountText) ?: return null
+            val height = resolutionHeight?.takeIf { it > 0 } ?: return null
             return BuffListPlace(x, y, parseUiScale(accountText) ?: 1.0, height)
         }
     }

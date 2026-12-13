@@ -1,6 +1,7 @@
 package com.layzen.bdotools.feature.comboassist.data.history
 
 import com.layzen.bdotools.core.folder.GameFolderSettings
+import com.layzen.bdotools.core.game.readGameOptionsResolution
 import com.layzen.bdotools.feature.comboassist.data.keys.KeyStepWatch
 import com.layzen.bdotools.feature.comboassist.data.rage.BuffListPlace
 import com.layzen.bdotools.feature.comboassist.data.resource.ResourceWatch
@@ -72,7 +73,9 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
         val folder = settings.folder
         // файл аккаунта читается один раз и уже в потоке слежения: он большой
         val place by lazy {
-            folder?.let { SlotLayoutFiles.accountDir(it, settings.account) }?.let(SlotLayoutFiles::accountText)?.let(BuffListPlace::parse)
+            val height = folder?.let(::readGameOptionsResolution)?.second
+            folder?.let { SlotLayoutFiles.accountDir(it, settings.account) }?.let(SlotLayoutFiles::accountText)
+                ?.let { BuffListPlace.parse(it, height) }
         }
         return rageBuffs({ place }, folder?.resolve("BDO Tools")?.resolve("comboAssist")?.resolve("rage.log"))
     }
@@ -99,13 +102,14 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
         val start = TimeSource.Monotonic.markNow()
         val accountDir = folder?.let { SlotLayoutFiles.accountDir(it, settings.account) }
         val accountText = accountDir?.let(SlotLayoutFiles::accountText)
-        val geometry = HistoryGeometry.forScreen(accountText?.let(HistoryPlace::parse))
+        val height = folder?.let(::readGameOptionsResolution)?.second
+        val geometry = HistoryGeometry.forScreen(accountText?.let { HistoryPlace.parse(it, height) })
         val slots = CooldownSlotWatch({
             if (folder != null && accountDir != null) SlotLayoutFiles.readAll(folder, accountDir) else emptyMap()
         }, matcher, log, icons.keys)
         val merge = HistoryMerge()
         val keys = KeyStepWatch(log)
-        val resource = ResourceWatch.of(accountText, log)
+        val resource = ResourceWatch.of(accountText, height, log)
         currentCoroutineContext().job.invokeOnCompletion { keys.close() }
         log.line(0, "start: $geometry, icons ${icons.size}, combo ${preferred.size}")
         var gameActive = false

@@ -19,7 +19,7 @@ class StaminaVisibilityTest {
 
     @Test
     fun staminaIsAlwaysVisibleAndHasNoToggle() {
-        val layout = parseGameVariable(text).layout
+        val layout = parseSampleGameVariable(text).layout
         assertFalse(stamina.hasVisibilityToggle)
         assertTrue(layout.isVisible(stamina))
         assertEquals(layout, layout.withVisibility(stamina, false))
@@ -27,7 +27,7 @@ class StaminaVisibilityTest {
 
     @Test
     fun movedStaminaKeepsIsShowFromFile() {
-        val game = parseGameVariable(text)
+        val game = parseSampleGameVariable(text)
         val position = game.layout.getValue(stamina).movedBy(10, 0)
         val entry = game.changedEntries(game.layout.withPosition(stamina, position)).single()
         assertFalse(entry.isShow)

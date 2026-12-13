@@ -4,7 +4,7 @@ import com.layzen.bdotools.feature.uieditor.domain.arrangement.snapLines
 import com.layzen.bdotools.feature.uieditor.domain.file.AnchoredLayout
 import com.layzen.bdotools.feature.uieditor.domain.file.LayoutCodec
 import com.layzen.bdotools.feature.uieditor.domain.game.GAME_VARIABLE_SAMPLE
-import com.layzen.bdotools.feature.uieditor.domain.game.parseGameVariable
+import com.layzen.bdotools.feature.uieditor.domain.game.parseSampleGameVariable
 import com.layzen.bdotools.feature.uieditor.domain.preset.NamedLayout
 import com.layzen.bdotools.feature.uieditor.domain.screen.ScreenSpace
 import kotlin.test.Test
@@ -28,7 +28,7 @@ class ChatWindowTest {
 
     @Test
     fun readsAllChatsWithTabsMarked() {
-        val chats = parseGameVariable(sample).chats
+        val chats = parseSampleGameVariable(sample).chats
         assertEquals(listOf(0, 1, 4), chats.keys.toList())
         assertEquals(listOf(false, true, false), chats.values.map { it.combined })
         val main = chats.getValue(0)

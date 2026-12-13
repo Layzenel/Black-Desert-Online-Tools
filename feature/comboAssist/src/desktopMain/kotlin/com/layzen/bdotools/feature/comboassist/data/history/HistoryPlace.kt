@@ -1,7 +1,6 @@
 package com.layzen.bdotools.feature.comboassist.data.history
 
 import com.layzen.bdotools.core.xml.attributesOf
-import com.layzen.bdotools.feature.comboassist.data.slots.parseResolutionHeight
 import com.layzen.bdotools.feature.comboassist.data.slots.parseUiScale
 
 private val HISTORY = Regex("""<UIData\s+Index="158"[^>]*>""")
@@ -16,12 +15,12 @@ private val HISTORY = Regex("""<UIData\s+Index="158"[^>]*>""")
  */
 internal data class HistoryPlace(val centerX: Double, val centerY: Double, val uiScale: Double, val resolutionHeight: Int) {
     companion object {
-        /** Место истории из текста файла аккаунта [accountText] или `null`, если записи с местом или разрешения нет. */
-        fun parse(accountText: String): HistoryPlace? {
+        /** Место истории из [accountText] с высотой [resolutionHeight] из `GameOption.txt`; без них — `null`. */
+        fun parse(accountText: String, resolutionHeight: Int?): HistoryPlace? {
             val attributes = HISTORY.find(accountText)?.value?.let(::attributesOf) ?: return null
             val x = attributes["RelativePosX"]?.toDoubleOrNull() ?: return null
             val y = attributes["RelativePosY"]?.toDoubleOrNull() ?: return null
-            val height = parseResolutionHeight(accountText) ?: return null
+            val height = resolutionHeight?.takeIf { it > 0 } ?: return null
             return HistoryPlace(x, y, parseUiScale(accountText) ?: 1.0, height)
         }
     }

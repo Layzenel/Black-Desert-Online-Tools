@@ -10,7 +10,7 @@ import kotlin.test.assertFailsWith
 
 class GameVariableParsingTest {
 
-    private val game = parseGameVariable(GAME_VARIABLE_SAMPLE)
+    private val game = parseSampleGameVariable(GAME_VARIABLE_SAMPLE)
 
     @Test
     fun screenComesFromResolutionAndUiScale() {
@@ -43,6 +43,6 @@ class GameVariableParsingTest {
 
     @Test
     fun fileWithoutSlotsIsRejected() {
-        assertFailsWith<IllegalArgumentException> { parseGameVariable("""<Resolution Width="1920" Height="1080"/>""") }
+        assertFailsWith<IllegalArgumentException> { parseSampleGameVariable("""<Resolution Width="1920" Height="1080"/>""") }
     }
 }
