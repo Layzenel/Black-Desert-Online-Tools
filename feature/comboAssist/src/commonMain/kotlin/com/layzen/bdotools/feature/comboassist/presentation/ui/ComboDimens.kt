@@ -40,6 +40,7 @@ internal object ComboDimens {
     val overlayWindowVertical = DpSize(560.dp, 900.dp)
 
     val overlayPanelListHeight = 220.dp
+    val overlayPanelContentHeight = 720.dp
     val upcomingIcon = 32.dp
     val slotTooltipWidth = 420.dp
     val slotTooltipGap = 6.dp

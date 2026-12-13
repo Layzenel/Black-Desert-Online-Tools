@@ -77,6 +77,10 @@ on screen and guides you through the combo. The tracker shows what to press now,
 A separate window can show the **combo layout** — the whole combo with the current step marked, vertical or
 horizontal. Skill activation keys on the layout are turned on in the overlay menu, "Combo" tab → "Combo layout"; the combo preview on hover uses the same orientation.
 
+**Skill Usage History** in the overlay menu → "Combo" shows visibility from the saved game settings and the tracking area in use. When history is enabled, its area is determined automatically. When history is hidden and no manual area has been set, this source is disabled; slots and keys continue working.
+
+If you enabled or moved the history and the game has not saved the settings yet, click "Set tracking area". Drag the frame, align the square with the bottom row icon, and confirm with the check mark. History reading pauses while the frame is open; cancelling keeps the previous area. A manual area overrides the visibility flag until the app closes or you click "Restore automatic area". History must be visible on the primary monitor; the frame size follows the game's UI scale.
+
 > [!IMPORTANT]
 > Turn on "Skill Usage History" in game and run the app **as administrator**: the game runs with administrator
 > rights, and otherwise Windows does not show its key presses to the app. The first time you open the combo
@@ -90,7 +94,7 @@ For skills that are neither in the history nor on a slot, clear "Seen in history
 panel (it is on by default and shared by every cell of the skill): only those skills count by key presses, by the
 character's key bindings. In the cell's "Activation" you pick the command you use for the skill (any from the
 description, one of its variants or your own keys — "Record", hold and release): the tracker shows it and listens only
-to it. If "Skill Usage History" is hidden for the character (per `gamevariable.xml`), the tracker warns about it. A press
+to it. If Skill Usage History is hidden in the saved game settings and no manual area is set, the tracker warns about it and stops reading that source. A press
 does not mean the skill went out (it may be pressed early, during the previous one), so a skill that spends a
 noticeable amount of resource counts only when the resource bar under HP drops (any color, with or without Split HP).
 Cheap skills and skills cast while a key is held count on the press itself; if a guess is wrong, the next history

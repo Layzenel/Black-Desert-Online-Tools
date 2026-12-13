@@ -82,6 +82,16 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun OverlayComboTab(state: ComboState, onEvent: (ComboEvent) -> Unit, onEdit: () -> Unit, onHover: (Combo?) -> Unit = {}) {
+    val scroll = rememberScrollState()
+    Column(
+        Modifier.fillMaxWidth().heightIn(max = ComboDimens.overlayPanelContentHeight).verticalScrollbar(scroll).verticalScroll(scroll),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceM),
+    ) { ComboTabContent(state, onEvent, onEdit, onHover) }
+}
+
+/** Настройки вкладки в ограниченной по высоте прокручиваемой области. */
+@Composable
+private fun ComboTabContent(state: ComboState, onEvent: (ComboEvent) -> Unit, onEdit: () -> Unit, onHover: (Combo?) -> Unit) {
     SectionHeader(stringResource(Res.string.combo_menu_show))
     ComboList(state, onEvent, onHover)
     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceXs)) {
@@ -103,6 +113,7 @@ internal fun OverlayComboTab(state: ComboState, onEvent: (ComboEvent) -> Unit, o
         OptionGroup(OverlayStyle.entries, combo.overlayStyle, { onEvent(ComboEvent.SetOverlayStyle(it)) }, { stringResource(it.title) }, Modifier.fillMaxWidth())
     }
     DescriptionText(stringResource(Res.string.combo_tracker_limits))
+    HistoryTrackingSection(state.historyTracking, onEvent)
     SectionHeader(stringResource(Res.string.combo_panel_schema))
     ToggleSwitch(state.settings.schemaShown, { onEvent(ComboEvent.ToggleSchema) }, label = stringResource(Res.string.combo_schema_show))
     ToggleSwitch(state.settings.schemaKeys, { onEvent(ComboEvent.ToggleSchemaKeys) }, label = stringResource(Res.string.combo_schema_keys))

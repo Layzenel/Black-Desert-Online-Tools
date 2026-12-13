@@ -1,5 +1,6 @@
 package com.layzen.bdotools.feature.comboassist.data.history
 
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingArea
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
 import java.awt.image.BufferedImage
@@ -13,12 +14,14 @@ import kotlin.math.roundToInt
  * @property logicalScale во сколько раз Windows увеличивает интерфейс (125 % → 1.25)
  * @property originX левый край снимка в пикселях экрана
  * @property originY верхний край снимка в пикселях экрана
+ * @property screenBounds границы основного экрана в логических координатах Java
  */
 internal class HistoryGeometry(
     private val scale: Double,
     private val logicalScale: Double,
     private val originX: Int,
     private val originY: Int,
+    private val screenBounds: Rectangle,
 ) {
     private fun px(value: Int) = (value * scale).toInt()
 
@@ -39,8 +42,15 @@ internal class HistoryGeometry(
 
     /** Область снимка в логических координатах Java. */
     val logicalRect = Rectangle(
-        (originX / logicalScale).toInt(), (originY / logicalScale).toInt(),
-        (width / logicalScale).toInt().coerceAtLeast(1), (height / logicalScale).toInt().coerceAtLeast(1),
+        screenBounds.x + (originX / logicalScale).roundToInt(), screenBounds.y + (originY / logicalScale).roundToInt(),
+        (FRAME_WIDTH * scale / logicalScale).roundToInt().coerceAtLeast(1),
+        (FRAME_HEIGHT * scale / logicalScale).roundToInt().coerceAtLeast(1),
+    )
+
+    /** Прямоугольник шаблона в долях основного экрана для ручного выбора. */
+    fun area(): HistoryTrackingArea = HistoryTrackingArea(
+        originX / (screenBounds.width * logicalScale), originY / (screenBounds.height * logicalScale),
+        FRAME_WIDTH * scale / (screenBounds.width * logicalScale), FRAME_HEIGHT * scale / (screenBounds.height * logicalScale),
     )
 
     /** Иконка нижней строки из снимка [frame]. */
@@ -85,17 +95,40 @@ internal class HistoryGeometry(
          */
         fun forScreen(place: HistoryPlace?): HistoryGeometry {
             val config = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
-            val windowsScale = config.defaultTransform.scaleY
-            val width = config.bounds.width * windowsScale
-            val height = config.bounds.height * windowsScale
+            return forBounds(place, config.bounds, config.defaultTransform.scaleY)
+        }
+
+        /** Геометрия шаблона в [area] с учётом DPI основного экрана. */
+        fun forArea(area: HistoryTrackingArea): HistoryGeometry {
+            val config = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
+            return forArea(area, config.bounds, config.defaultTransform.scaleY)
+        }
+
+        /** Геометрия ручного шаблона на экране [bounds]; координаты ограничиваются границами экрана. */
+        fun forArea(area: HistoryTrackingArea, bounds: Rectangle, windowsScale: Double): HistoryGeometry {
+            val bounded = requireNotNull(area.bounded())
+            val width = bounds.width * windowsScale
+            val height = bounds.height * windowsScale
+            return HistoryGeometry(
+                bounded.width * width / FRAME_WIDTH, windowsScale,
+                (bounded.left * width).roundToInt(), (bounded.top * height).roundToInt(), bounds,
+            )
+        }
+
+        /** Геометрия автоматического шаблона на экране [bounds] с DPI [windowsScale]. */
+        fun forBounds(place: HistoryPlace?, bounds: Rectangle, windowsScale: Double): HistoryGeometry {
+            val width = bounds.width * windowsScale
+            val height = bounds.height * windowsScale
             if (place == null) {
                 val scale = height / MEASURED_HEIGHT
-                return HistoryGeometry(scale, windowsScale, (FRAME_X * scale).toInt(), (FRAME_Y * scale).toInt())
+                return HistoryGeometry(scale, windowsScale, (FRAME_X * scale).toInt(), (FRAME_Y * scale).toInt(), bounds)
             }
             val scale = place.uiScale / MEASURED_UI_SCALE * height / place.resolutionHeight
             val x = place.centerX * width + (FRAME_X - MEASURED_CENTER_X) * scale
             val y = place.centerY * height + (FRAME_Y - MEASURED_CENTER_Y) * scale
-            return HistoryGeometry(scale, windowsScale, x.roundToInt().coerceAtLeast(0), y.roundToInt().coerceAtLeast(0))
+            val originX = x.roundToInt().coerceIn(0, (width - FRAME_WIDTH * scale).toInt().coerceAtLeast(0))
+            val originY = y.roundToInt().coerceIn(0, (height - FRAME_HEIGHT * scale).toInt().coerceAtLeast(0))
+            return HistoryGeometry(scale, windowsScale, originX, originY, bounds)
         }
     }
 }

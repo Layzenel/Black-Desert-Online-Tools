@@ -64,6 +64,11 @@ class CooldownSlotParsingTest {
         assertFalse(parseHistoryShown("""<UIData Index="158" IsShow="false"/>"""))
         assertTrue(parseHistoryShown("""<UIData Index="158" IsShow="true" PosX="1"/>"""))
         assertTrue(parseHistoryShown(""))
+        assertNull(parseHistoryVisibility(""))
+        assertNull(parseHistoryVisibility("""<UIData Index="158"/>"""))
+        assertNull(parseHistoryVisibility("""<UIData Index="158" IsShow="unknown"/>"""))
+        assertEquals(false, parseHistoryVisibility("""<UIData Index="158" IsShow="false"/>"""))
+        assertEquals(true, parseHistoryVisibility(account))
     }
 
     @Test

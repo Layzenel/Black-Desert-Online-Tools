@@ -126,7 +126,7 @@
     <string name="combo_reset_title">Combo reset: %1$d s</string>
     <string name="combo_reset_description">How many seconds you can go without combo skills and fillers (not counting cooldown waits) before the tracker starts the combo over.</string>
     <string name="combo_tracker_limits">The tracker relies on "Skill Usage History", cooldown slots and, for skills with "Seen in history or on a slot" cleared, on key presses and resource spending.</string>
-    <string name="combo_history_hidden">"Skill Usage History" is hidden for this character, so the tracker will lose track. Turn it on: "Edit UI" → the eye on "Skill Usage History".</string>
+    <string name="combo_history_hidden">Skill Usage History is hidden in the game settings and is not tracked. Enable it in game or set its area in the overlay menu → "Combo".</string>
     <string name="combo_overlay_vertical">Vertical</string>
     <string name="combo_overlay_rotate_tooltip">Rotate the combo overlay between horizontal and vertical layout</string>
     <string name="combo_overlay_horizontal">Horizontal</string>
@@ -163,7 +163,7 @@
     <string name="combo_notice_limit_hidden">The tracker, the layout and the marks over cooldown slots hide when the slots are covered by a game window: skills, settings, the map or a hidden UI. If only some slots are covered, the marks disappear only from them.</string>
     <string name="combo_notice_limit_rage">The Black Spirit's Rage combo turns on when three rage buffs with a 60 s timer appear in the buff list, and turns off a minute later.</string>
     <string name="combo_notice_tips">Tips</string>
-    <string name="combo_notice_tip_history">Do not cover "Skill Usage History" with other windows and do not move it: the program looks for it in its default place.</string>
+    <string name="combo_notice_tip_history">Do not cover Skill Usage History with other windows. If you enabled or moved it and the game has not saved the settings yet, set its tracking area in the overlay menu → "Combo".</string>
     <string name="combo_notice_tip_resync">If the tracker gets lost, start the combo from its first skill: it will recognize it and continue from there. If that does not help, use no combo skills for a few seconds: the tracker will start the combo over.</string>
     <string name="combo_notice_ok">Got it</string>
     <string name="combo_notice_ok_tooltip">Close the notice window</string>
@@ -171,4 +171,23 @@
     <string name="combo_rage_remove_confirm">Delete the Black Spirit’s Rage combo “%1$s”? The normal combo will remain.</string>
     <string name="combo_schema_shields">Show skill protection modifiers</string>
     <string name="combo_schema_controls">Show skill crowd controls</string>
+    <string name="combo_history_title">Skill Usage History</string>
+    <string name="combo_history_visible">In game settings: enabled</string>
+    <string name="combo_history_invisible">In game settings: hidden</string>
+    <string name="combo_history_unknown">In game settings: unknown</string>
+    <string name="combo_history_source_auto">Tracking area: automatic</string>
+    <string name="combo_history_source_manual">Tracking area: set manually</string>
+    <string name="combo_history_source_disabled">History is not tracked</string>
+    <string name="combo_history_source_selecting">History reading paused: setting the area</string>
+    <string name="combo_history_recognized">Skills are being recognized</string>
+    <string name="combo_history_set_area">Set tracking area</string>
+    <string name="combo_history_set_area_tooltip">Align the frame with the in-game history; the area lasts until the app closes</string>
+    <string name="combo_history_edit_area">Change tracking area</string>
+    <string name="combo_history_reset_area">Restore automatic area</string>
+    <string name="combo_history_reset_area_tooltip">Use the position from the game settings; hidden history will no longer be tracked</string>
+    <string name="combo_history_area_hint">Align the frame with the skill history and the square with the bottom row icon</string>
+    <string name="combo_history_area_confirm">Confirm</string>
+    <string name="combo_history_area_confirm_tooltip">Start reading history from the selected area</string>
+    <string name="combo_history_area_cancel">Cancel</string>
+    <string name="combo_history_area_cancel_tooltip">Close the frame and keep the previous area</string>
 </resources>

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.emptyFlow
 /** Браузер не видит окно игры: следить за историей умений умеет только настольная версия. */
 internal class BrowserSkillHistorySource : SkillHistorySource {
     override val supported: Boolean = false
+    override fun historyShown(): Boolean = false
     override fun hiddenSlots(): Flow<Set<Int>> = flowOf(emptySet())
     override fun rageActive(): Flow<Boolean> = flowOf(false)
     override fun watch(icons: Map<Int, ByteArray>, preferred: Set<Int>, keySteps: () -> List<KeyStep>): Flow<Int> =

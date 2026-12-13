@@ -48,7 +48,12 @@ internal fun parseHiddenHotbar(visibilityText: String): Set<Int> = hidden(visibi
 
 /** Видна ли «История испол. навыков» (`UIData Index="158"`) по [visibilityText]; записи нет — видна. */
 internal fun parseHistoryShown(visibilityText: String): Boolean =
-    UI_DATA.findAll(visibilityText).map { attributesOf(it.value) }.firstOrNull { it["Index"] == HISTORY_INDEX }?.get("IsShow") != "false"
+    parseHistoryVisibility(visibilityText) != false
+
+/** Сохранённая видимость истории: отсутствие записи или неизвестное значение — `null`. */
+internal fun parseHistoryVisibility(visibilityText: String): Boolean? =
+    UI_DATA.findAll(visibilityText).map { attributesOf(it.value) }.firstOrNull { it["Index"] == HISTORY_INDEX }
+        ?.get("IsShow")?.toBooleanStrictOrNull()
 
 /**
  * Записи пресета интерфейса [preset] (`UISettingPreset<N>` файла аккаунта, с нуля) в виде `UIData` — для разбора

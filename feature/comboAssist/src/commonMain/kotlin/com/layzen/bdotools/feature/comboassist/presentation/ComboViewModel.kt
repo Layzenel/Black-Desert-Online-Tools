@@ -9,6 +9,7 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.CellAt
 import com.layzen.bdotools.feature.comboassist.domain.combo.withoutEmptyCells
 import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboInteractor
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingInteractor
 import com.layzen.bdotools.feature.comboassist.domain.combo.withClassGroupMoved
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboRage
 import com.layzen.bdotools.feature.comboassist.domain.combo.cells
@@ -47,8 +48,9 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
  * трекер со временем — [TrainingController].
  *
  * @property interactor сценарии комбо
+ * @property historyTracking настройка источника истории навыков
  */
-class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
+class ComboViewModel(private val interactor: ComboInteractor, private val historyTracking: HistoryTrackingInteractor) : ViewModel() {
     private val editor = EditorController()
     private val training = TrainingController()
     private val mutableState = MutableStateFlow(ComboState())
@@ -79,6 +81,13 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
     val canWatchGame: Boolean get() = interactor.canWatchGame
 
     init {
+        if (interactor.canWatchGame) viewModelScope.launch {
+            historyTracking.observe().collect { tracking ->
+                mutableState.update {
+                    it.copy(historyTracking = tracking, historyHidden = tracking.configuredVisible == false && !tracking.enabled && tracking.selectionArea == null)
+                }
+            }
+        }
         // выключили оверлей — экран, бафы, ресурс и клавиши больше не читаются; включили — слежение возвращается
         if (interactor.canWatchGame) viewModelScope.launch { OverlayOptions.enabled.drop(1).collect { restartWatching() } }
         viewModelScope.launch {
@@ -169,6 +178,10 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
             is ComboEvent.SetMode -> setMode(event.mode)
             is ComboEvent.Press -> trainingStep { training.press(event.skillNo) }
             ComboEvent.ToggleSchema -> updateSettings { it.copy(schemaShown = !it.schemaShown) }
+            ComboEvent.SelectHistoryArea -> { viewModelScope.launch { historyTracking.beginSelection() } }
+            is ComboEvent.ConfirmHistoryArea -> historyTracking.confirm(event.area)
+            ComboEvent.CancelHistoryArea -> historyTracking.cancel()
+            ComboEvent.ResetHistoryArea -> historyTracking.reset()
             ComboEvent.ToggleSchemaShields -> updateSettings { it.copy(schemaShields = !it.schemaShields) }
             ComboEvent.ToggleSchemaControls -> updateSettings { it.copy(schemaControls = !it.schemaControls) }
             ComboEvent.ToggleSchemaKeys -> updateSettings { it.copy(schemaKeys = !it.schemaKeys) }
@@ -311,7 +324,7 @@ class ComboViewModel(private val interactor: ComboInteractor) : ViewModel() {
         while (isActive) {
             interactor.playedCharacter()?.let { played ->
                 val previousClass = mutableState.value.playedClass
-                mutableState.update { it.copy(slots = played.slots, playedClass = played.classKey ?: it.playedClass, historyHidden = !played.historyShown) }
+                mutableState.update { it.copy(slots = played.slots, playedClass = played.classKey ?: it.playedClass) }
                 loadSlotSkills()
                 loadSlotProtections()
                 val s = mutableState.value
