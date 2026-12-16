@@ -1,71 +1,68 @@
 package com.layzen.bdotools.feature.comboassist.data.history.packet
 
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+/** Декодирует действия локального персонажа в одном входящем TCP-соединении. */
+internal class PacketSkillDecoder(
+    private val player: PlayerActorLock = PlayerActorLock(),
+    private val profile: ProtocolProfile? = ProtocolProfiles.legacy,
+    startsAligned: Boolean = false,
+) {
+    private val framer = profile?.let {
+        val actions = it.rules.filter { rule -> rule.kind == MessageKind.ACTION }
+            .mapTo(mutableSetOf()) { rule -> FrameKey(rule.size, rule.opcode) }
+        PacketFramer(it.framing, it.keys, startsAligned, actions)
+    }
+    private val health = ProtocolHealth(profile)
+    private var continuity = 0L
 
-/** Один входящий TCP-поток. Потеря байтов требует синхронизации кадров, но не смены персонажа. */
-internal class PacketSkillDecoder(private val player: PlayerActorLock = PlayerActorLock()) {
-    private var next: Long? = null
-    private var tail = byteArrayOf()
-    private var aligned = false
-
+    /** Обрабатывает очередной TCP-сегмент и возвращает подтверждённые умения в порядке получения. */
     fun feed(sequence: Long, payload: ByteArray): List<Int> {
-        val delta = (sequence - (next ?: sequence)).toInt()
-        if (delta <= -payload.size) return emptyList()
-        if (delta > 0) {
-            aligned = false
-            tail = byteArrayOf()
+        if (profile == null || framer == null) return emptyList()
+        val batch = framer.feed(sequence, payload)
+        if (batch.gaps > 0) player.clearEvidence()
+        val rules = batch.frames.map { profile.rule(it.bytes.size, it.opcode) }
+        var unknown = 0
+        var mismatches = 0
+        for ((index, frame) in batch.frames.withIndex()) {
+            if (rules[index] != null) continue
+            if (profile.knowsOpcode(frame.opcode)) mismatches++ else unknown++
+        }
+        val wasPermitted = health.permitsEvents
+        health.record(batch, unknown, mismatches)
+        if (!wasPermitted || !health.permitsEvents) {
             player.clearEvidence()
+            for (rule in rules) if (rule?.kind == MessageKind.ACTION) health.action(false)
+            return emptyList()
         }
-        next = sequence + payload.size
-        val bytes = tail + if (delta < 0) payload.copyOfRange(-delta, payload.size) else payload
-        val input = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        val skills = mutableListOf<Int>()
-        var offset = 0
-        while (offset + HEADER <= bytes.size) {
-            val size = input.u16(offset)
-            val opcode = input.u16(offset + 3)
-            if (size < HEADER || input.get(offset + 2).toInt() != 0) aligned = false
-            if (!aligned && !knownHeader(size, opcode, input.get(offset + 2))) {
-                offset++
-                continue
-            }
-            if (offset + size > bytes.size) break
-            aligned = true
-            readFrame(input, offset, size, opcode)?.let(skills::add)
-            offset += size
-        }
-        tail = bytes.copyOfRange(offset, bytes.size)
-        return skills
-    }
-
-    private fun knownHeader(size: Int, opcode: Int, flag: Byte) =
-        flag.toInt() == 0 && (size == 70 && opcode == MOVEMENT ||
-            size == 42 && opcode == POSITION || size == 46 && opcode == RESOURCE ||
-            size == 161 && opcode == ACTION)
-
-    // В записи Striker один и тот же actor встречается в личных обновлениях позиции и ресурса.
-    // Действия 0x163e приходят также для соседей. Не выбираем актёра по первому увиденному умению.
-    private fun readFrame(input: ByteBuffer, start: Int, size: Int, opcode: Int): Int? {
-        when {
-            opcode == MOVEMENT && size == 70 -> player.observe(input.getInt(start + 50), "movement")
-            opcode == POSITION && size == 42 -> player.observe(input.getInt(start + 13), "position")
-            opcode == RESOURCE && size == 46 -> player.observe(input.getInt(start + 13), "resource")
-            opcode == ACTION && size == 161 -> {
-                val skill = input.u16(start + 110)
-                if (skill > 0 && player.accept(input.getInt(start + 24), skill, input.u16(start + 108))) return skill
+        return buildList {
+            for ((index, frame) in batch.frames.withIndex()) {
+                if (frame.continuity != continuity) {
+                    player.clearEvidence()
+                    continuity = frame.continuity
+                }
+                val rule = rules[index]
+                if (rule != null) readFrame(frame.bytes, rule)?.let(::add)
             }
         }
-        return null
     }
 
-    private fun ByteBuffer.u16(offset: Int) = getShort(offset).toInt() and 0xffff
+    /** Текущее состояние и агрегаты этого соединения. */
+    fun diagnostics(): ProtocolReport = health.report(player.id != null)
 
-    private companion object {
-        const val HEADER = 5
-        const val MOVEMENT = 0x1aa4
-        const val POSITION = 0x0cc8
-        const val RESOURCE = 0x1222
-        const val ACTION = 0x163e
+    /** Состояние этого соединения для контроля выдачи умений. */
+    val status: ProtocolStatus get() = health.status(player.id != null)
+
+    private fun readFrame(bytes: ByteArray, rule: MessageRule): Int? {
+        val actor = rule.actor.read(bytes).toInt()
+        if (rule.kind != MessageKind.ACTION) {
+            player.observe(actor, rule.kind.name.lowercase())
+            health.actorObserved()
+            return null
+        }
+        val skill = checkNotNull(rule.skill).read(bytes)
+        val flag = checkNotNull(rule.flag).read(bytes)
+        val accepted = skill in 1..Int.MAX_VALUE.toLong() &&
+            player.accept(actor, skill.toInt(), flag, rule.flagValue)
+        health.action(accepted)
+        return if (accepted) skill.toInt() else null
     }
 }

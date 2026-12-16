@@ -65,8 +65,8 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
 
     override fun watch(): Flow<Int> = flow {
         val folder = GameFolderSettings().folder
-        val log = WatchLog(folder?.resolve("BDO Tools")?.resolve("comboAssist")?.resolve("watch.log"))
-        emitAll(packetSkills(log, character.generation))
+        val logFile = folder?.resolve("BDO Tools")?.resolve("comboAssist")?.resolve("watch.log")
+        emitAll(packetSkills(logFile, character.generation))
     }.flowOn(Dispatchers.IO)
 
     override suspend fun playedSlots(icon: suspend (Int) -> ByteArray?): List<ScreenSlot>? = withContext(Dispatchers.IO) {

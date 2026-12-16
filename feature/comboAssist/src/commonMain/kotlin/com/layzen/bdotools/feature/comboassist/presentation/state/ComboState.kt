@@ -71,7 +71,7 @@ data class ComboState(
     val settings: OverlaySettings = OverlaySettings(),
     val importFailed: Boolean = false,
     val playedClass: String? = null,
-    val historyTracking: HistoryTrackingState = HistoryTrackingState(),
+    val historyTracking: HistoryTrackingState = HistoryTrackingState.Inactive,
     val editingRage: Boolean = false,
     val rageActive: Boolean = false,
     val trackerNotice: Boolean = false,

@@ -40,9 +40,10 @@ internal class PlayerActorLock(
         confirmation = null
     }
 
-    fun accept(actor: Int, skill: Int, flag: Int): Boolean {
+    /** Проверяет действие по правилу схемы и ранее подтверждённому ID. */
+    fun accept(actor: Int, skill: Int, flag: Long, expectedFlag: Long = 1): Boolean {
         val reason = when {
-            flag != 1 -> "action flag=$flag"
+            flag != expectedFlag -> "action flag=$flag"
             !valid(actor) -> "invalid actor"
             id == null -> "awaiting actor confirmation"
             id != actor -> "different actor, locked=${id?.hexActor()}"

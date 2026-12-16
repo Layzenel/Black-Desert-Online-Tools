@@ -10,6 +10,7 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.withoutEmptyCells
 import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboInteractor
 import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingInteractor
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingState
 import com.layzen.bdotools.feature.comboassist.domain.combo.withClassGroupMoved
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboRage
 import com.layzen.bdotools.feature.comboassist.domain.combo.cells
@@ -76,7 +77,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
     init {
         if (interactor.canWatchGame) viewModelScope.launch {
             historyTracking.observe().collect { tracking ->
-                mutableState.update { it.copy(historyTracking = tracking) }
+                mutableState.update { if (it.watching) it.copy(historyTracking = tracking) else it }
             }
         }
         // выключили оверлей — экран, бафы, ресурс и клавиши больше не читаются; включили — слежение возвращается
@@ -515,13 +516,13 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
     private fun stopWatching() {
         watcher?.cancel()
         watcher = null
-        mutableState.update { it.copy(watching = false) }
+        mutableState.update { it.copy(watching = false, historyTracking = HistoryTrackingState.Inactive) }
         ensureTicker()
     }
 
     private fun startWatching() {
         restartTraining()
-        mutableState.update { it.copy(watching = true) }
+        mutableState.update { it.copy(watching = true, historyTracking = HistoryTrackingState.Initializing) }
         ensureTicker()
         watcher = viewModelScope.launch {
             val combo = mutableState.value.combo

@@ -38,7 +38,7 @@ internal fun OverlaySettingsPanel(state: ComboState, onEvent: (ComboEvent) -> Un
     val settings = state.settings
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceM)) {
         SectionHeader(stringResource(Res.string.combo_panel_tracker), description = stringResource(Res.string.combo_tracker_limits))
-        PacketTrackingStatus(state.historyTracking.packetsActive)
+        PacketTrackingStatus(state.historyTracking)
         OptionGroup(OverlayStyle.entries, combo.overlayStyle, { onEvent(ComboEvent.SetOverlayStyle(it)) }, { stringResource(it.title) },
             Modifier.widthIn(max = AppTheme.dimens.contentMaxWidth))
         ScaledOverlay(settings.comboScale, settings.comboOpacity) { ComboOverlayContent(combo, state.overlay, state.skills, loadDetails, state.rageTracked) }

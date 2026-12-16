@@ -9,6 +9,7 @@ import com.layzen.bdotools.composable.overlay.OverlayAnchor
 import com.layzen.bdotools.composable.overlay.OverlayContribution
 import com.layzen.bdotools.composable.overlay.OverlayTab
 import com.layzen.bdotools.composable.overlay.ScaledOverlay
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingState
 import com.layzen.bdotools.feature.comboassist.presentation.ComboViewModel
 import com.layzen.bdotools.feature.comboassist.presentation.event.ComboEvent
 import com.layzen.bdotools.feature.comboassist.presentation.ui.ComboDimens
@@ -64,12 +65,21 @@ private fun ComboOverlayWindows(viewModel: ComboViewModel) {
     val visibleSlots = state.slots.filterIndexed { index, _ -> index !in hidden }
     // все слоты закрыты окном игры (умения, настройки, карта) — трекер и схема прячутся вместе с ними
     val slotsCovered = state.slots.isNotEmpty() && visibleSlots.isEmpty()
+    val tracking = when {
+        !state.watching -> HistoryTrackingState.Inactive
+        state.historyTracking == HistoryTrackingState.Inactive -> HistoryTrackingState.Initializing
+        else -> state.historyTracking
+    }
     state.tracked?.let { combo ->
         val settings = state.settings
         if (state.overlayShown && !slotsCovered) {
             GameOverlayWindow(COMBO_ROUTE, OverlayAnchor.BottomCenter, ComboDimens.overlayWindow) {
                 ScaledOverlay(settings.comboScale, settings.comboOpacity) {
-                    ComboOverlayContent(combo, state.overlay, state.skills, viewModel::details, state.rageTracked)
+                    if (tracking == HistoryTrackingState.Ready) {
+                        ComboOverlayContent(combo, state.overlay, state.skills, viewModel::details, state.rageTracked)
+                    } else {
+                        OverlayPanel(rage = false) { PacketTrackingStatus(tracking) }
+                    }
                 }
             }
         }
