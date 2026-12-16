@@ -8,6 +8,7 @@ import java.nio.file.StandardOpenOption
 import javax.imageio.ImageIO
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.time.TimeSource
 
 /**
  * Журнал слежения за историей умений: что увидено на экране и как узнано. Файл
@@ -18,6 +19,9 @@ import kotlin.io.path.name
  * @property file файл журнала или `null`, если папки игры нет
  */
 internal class WatchLog(private val file: Path?) {
+    val start = TimeSource.Monotonic.markNow()
+
+    fun nowMs(): Long = start.elapsedNow().inWholeMilliseconds
 
     init {
         write { log ->

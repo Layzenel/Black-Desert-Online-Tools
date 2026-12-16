@@ -14,8 +14,6 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.withClassGroupMoved
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboRage
 import com.layzen.bdotools.feature.comboassist.domain.combo.cells
 import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
-import com.layzen.bdotools.feature.comboassist.domain.keys.KeyCommand
-import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
 import com.layzen.bdotools.feature.comboassist.domain.skill.ComboStance
 import kotlin.concurrent.Volatile
 import com.layzen.bdotools.feature.comboassist.domain.settings.OverlaySettings
@@ -48,7 +46,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
  * трекер со временем — [TrainingController].
  *
  * @property interactor сценарии комбо
- * @property historyTracking настройка источника истории навыков
+ * @property historyTracking состояние распознавания через PktMon
  */
 class ComboViewModel(private val interactor: ComboInteractor, private val historyTracking: HistoryTrackingInteractor) : ViewModel() {
     private val editor = EditorController()
@@ -58,11 +56,6 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
     private var ticker: Job? = null
     private var watcher: Job? = null
 
-    /** Варианты клавиш умений комбо, за которым следят. */
-    private var keyCommands: Map<Int, KeyCommand> = emptyMap()
-
-    /** Шаги, которые трекер ждёт сейчас, для потока слежения: он читает их из своего потока. */
-    @Volatile private var keySteps: List<KeyStep> = emptyList()
     private var skillsLoader: Job? = null
 
     /** Комбо до каждой правки, последняя — в конце; правки другого комбо при отмене пропускаются ([undo]). */
@@ -83,9 +76,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
     init {
         if (interactor.canWatchGame) viewModelScope.launch {
             historyTracking.observe().collect { tracking ->
-                mutableState.update {
-                    it.copy(historyTracking = tracking, historyHidden = tracking.configuredVisible == false && !tracking.enabled && tracking.selectionArea == null)
-                }
+                mutableState.update { it.copy(historyTracking = tracking) }
             }
         }
         // выключили оверлей — экран, бафы, ресурс и клавиши больше не читаются; включили — слежение возвращается
@@ -178,10 +169,6 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
             is ComboEvent.SetMode -> setMode(event.mode)
             is ComboEvent.Press -> trainingStep { training.press(event.skillNo) }
             ComboEvent.ToggleSchema -> updateSettings { it.copy(schemaShown = !it.schemaShown) }
-            ComboEvent.SelectHistoryArea -> { viewModelScope.launch { historyTracking.beginSelection() } }
-            is ComboEvent.ConfirmHistoryArea -> historyTracking.confirm(event.area)
-            ComboEvent.CancelHistoryArea -> historyTracking.cancel()
-            ComboEvent.ResetHistoryArea -> historyTracking.reset()
             ComboEvent.ToggleSchemaShields -> updateSettings { it.copy(schemaShields = !it.schemaShields) }
             ComboEvent.ToggleSchemaControls -> updateSettings { it.copy(schemaControls = !it.schemaControls) }
             ComboEvent.ToggleSchemaKeys -> updateSettings { it.copy(schemaKeys = !it.schemaKeys) }
@@ -227,7 +214,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
         mutableState.update { editor.reduce(it, event, skills) }
         val after = mutableState.value.combo ?: return
         if (before != null && before != after) rememberEdit(before)
-        val changed = before?.parts()?.map { listOf(it.stepsOnly(), it.fillers, it.pool, it.keyTracked) } != after.parts().map { listOf(it.stepsOnly(), it.fillers, it.pool, it.keyTracked) }
+        val changed = before?.parts()?.map { listOf(it.stepsOnly(), it.fillers, it.pool) } != after.parts().map { listOf(it.stepsOnly(), it.fillers, it.pool) }
         if (!changed) return
         if (watcher?.isActive == true) restartWatching() else restartTraining()
     }
@@ -502,7 +489,6 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
 
     private fun publishTraining() {
         mutableState.update { it.copy(overlay = training.snapshot()) }
-        keySteps = training.keySteps(keyCommands)
     }
 
     /** Пока идёт тренировка, слежение или открыт оверлей — трекер проверяет время и обновляет таймеры. */
@@ -538,10 +524,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
         mutableState.update { it.copy(watching = true) }
         ensureTicker()
         watcher = viewModelScope.launch {
-            val icons = mutableState.value.skills.values.mapNotNull { item -> interactor.icon(item.skill)?.let { item.skillNo to it } }.toMap()
             val combo = mutableState.value.combo
-            val preferred = combo?.parts().orEmpty().flatMap { c -> c.cells().mapNotNull { it.second.skillNo } + c.fillers + c.pool }.toSet()
-            keyCommands = interactor.keyCommands(preferred)
             // комбо под гневом есть — трекер переходит на него, пока висят бафы гнева, и обратно, когда они спали
             if (combo?.rage != null) launch {
                 interactor.rageActive().collect { active ->
@@ -550,7 +533,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
                     restartTraining()
                 }
             } else mutableState.update { it.copy(rageActive = false) }
-            interactor.watchGame(icons, preferred) { keySteps }.collect { skillNo -> trainingStep { training.fromGame(skillNo) } }
+            interactor.watchGame().collect { skillNo -> trainingStep { training.fromGame(skillNo) } }
         }
     }
 

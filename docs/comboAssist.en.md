@@ -8,6 +8,8 @@ The tool is in the Windows app only; the website does not have it. For the in-ga
 
 ## Editor
 
+In training, click each step to advance through your combo. Under "Activation", select or record a key combination to display as a hint for that step.
+
 Dropdown lists have a pinned search field that receives focus when opened. Class selection uses this search inside the list.
 Removing a Black Spirit's Rage combo requires confirmation.
 
@@ -61,8 +63,15 @@ behave in game.
 
 ## In game
 
-The Windows app watches the game by itself while the game is in the foreground: it reads the Skill Usage History
-on screen and guides you through the combo. The tracker shows what to press now, in one of the styles:
+Run BDO Tools **as administrator**, select a combo and turn on its overlay.
+While the game is in the foreground, the tracker counts skills only from incoming game packets through Windows PktMon.
+If PktMon is unavailable or the skill is unconfirmed, the tracker cannot count the step automatically.
+
+- The app processes packets locally without saving them.
+- The tracker locks your character’s Actor ID and ignores skills from other actors. It identifies your actor again after a reconnect or a detected character change.
+- `Documents\Black Desert\BDO Tools\comboAssist\watch.log` records the Actor ID and the reason each detected skill was accepted or rejected.
+
+**Tracker hints**
 
 - **"Next"** — "Now" and the next two skills, with the character's keys; if a step is on cooldown —
   "In N s" and "While you wait" with a filler;
@@ -77,30 +86,6 @@ on screen and guides you through the combo. The tracker shows what to press now,
 A separate window can show the **combo layout** — the whole combo with the current step marked, vertical or
 horizontal. Skill activation keys on the layout are turned on in the overlay menu, "Combo" tab → "Combo layout"; the combo preview on hover uses the same orientation.
 
-**Skill Usage History** in the overlay menu → "Combo" shows visibility from the saved game settings and the tracking area in use. When history is enabled, its area is determined automatically. When history is hidden and no manual area has been set, this source is disabled; slots and keys continue working.
-
-If you enabled or moved the history and the game has not saved the settings yet, click "Set tracking area". Drag the frame, align the square with the bottom row icon, and confirm with the check mark. History reading pauses while the frame is open; cancelling keeps the previous area. A manual area overrides the visibility flag until the app closes or you click "Restore automatic area". History must be visible on the primary monitor; the frame size follows the game's UI scale.
-
-> [!IMPORTANT]
-> Turn on "Skill Usage History" in game and run the app **as administrator**: the game runs with administrator
-> rights, and otherwise Windows does not show its key presses to the app. The first time you open the combo
-> assistant, a window explains how the tracker works and what it cannot do.
-
-The tracker learns what you used from three sources. "Skill Usage History" is the most accurate but up to 0.75 s
-late, and the game skips some skills there (flow follow-ups and animation cancels, such as Seraph's Combo: Bone
-Breaker). If the history skipped a skill that is on a cooldown slot or on the hotbar (with "Quick Slot Settings" on), the tracker
-counts it when the slot goes on cooldown; hidden slots are not watched.
-For skills that are neither in the history nor on a slot, clear "Seen in history or on a slot" in the editor's cell
-panel (it is on by default and shared by every cell of the skill): only those skills count by key presses, by the
-character's key bindings. In the cell's "Activation" you pick the command you use for the skill (any from the
-description, one of its variants or your own keys — "Record", hold and release): the tracker shows it and listens only
-to it. If Skill Usage History is hidden in the saved game settings and no manual area is set, the tracker warns about it and stops reading that source. A press
-does not mean the skill went out (it may be pressed early, during the previous one), so a skill that spends a
-noticeable amount of resource counts only when the resource bar under HP drops (any color, with or without Split HP).
-Cheap skills and skills cast while a key is held count on the press itself; if a guess is wrong, the next history
-line puts the tracker back. Where the history is missing (for example, in the Black Shrine), the tracker relies on
-slots and keys and makes more mistakes.
-
 The tracker, the layout and the marks over cooldown slots hide while the slots are covered by a game window; marks
 disappear only from the covered slots.
 
@@ -109,8 +94,7 @@ world), and without it from the cooldown slots on screen. When the character's c
 class opens; a combo picked in the overlay menu stays until the next class change, also for a character with hidden
 slots.
 
-Use Windowed Fullscreen. The app only reads the screen and key presses: it never touches the game, never intercepts
-input and never presses keys.
+Use Windowed Fullscreen. The app never presses keys for you.
 
 > [!NOTE]
 > The skill database comes from the open data of [bdolytics.com](https://bdolytics.com), so an internet
@@ -119,8 +103,6 @@ input and never presses keys.
 <details>
 <summary>Where combos are kept</summary>
 
-- Windows app — `Documents\Black Desert\BDO Tools\comboAssist\combos.json`, shared by all accounts: a combo is about
-  a class, not an account. Next to it is `watch.log` — what the app saw on screen.
-- Website — in the browser storage.
+Combos for all accounts are stored in `Documents\Black Desert\BDO Tools\comboAssist\combos.json`.
 
 </details>

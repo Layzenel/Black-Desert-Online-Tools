@@ -27,8 +27,6 @@ import com.layzen.bdotools.feature.comboassist.resources.combo_note
 import com.layzen.bdotools.feature.comboassist.resources.combo_note_description
 import com.layzen.bdotools.feature.comboassist.resources.combo_note_placeholder
 import com.layzen.bdotools.feature.comboassist.resources.combo_remove
-import com.layzen.bdotools.feature.comboassist.resources.combo_seen_in_game
-import com.layzen.bdotools.feature.comboassist.resources.combo_seen_in_game_hint
 import com.layzen.bdotools.feature.comboassist.resources.menu_add
 import com.layzen.bdotools.feature.comboassist.resources.menu_cancel
 import com.layzen.bdotools.feature.comboassist.resources.menu_delete
@@ -46,7 +44,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Свойства выбранной ячейки: вставить рядом, развилка, связка, видно ли умение в истории или на слоте, команда активации умения, пометка для трекера, снять выбор, удалить. Кнопки — иконками с подсказками. */
+/** Свойства выбранной ячейки: вставить рядом, развилка, связка, команда активации умения, пометка для трекера, снять выбор, удалить. Кнопки — иконками с подсказками. */
 @Composable
 internal fun CellPanel(state: ComboState, onEvent: (ComboEvent) -> Unit, loadDetails: suspend (Int) -> SkillDetails?) {
     val combo = state.edited ?: return
@@ -75,9 +73,6 @@ internal fun CellPanel(state: ComboState, onEvent: (ComboEvent) -> Unit, loadDet
                 ToggleSwitch(cell.chain, { onEvent(ComboEvent.ToggleChain) }, label = stringResource(Res.string.combo_chain))
             }
             cell.skillNo?.let { skillNo ->
-                HoverTooltip(stringResource(Res.string.combo_seen_in_game_hint)) {
-                    ToggleSwitch(skillNo !in combo.keyTracked, { onEvent(ComboEvent.ToggleKeyTracked) }, label = stringResource(Res.string.combo_seen_in_game))
-                }
                 ActivationPicker(skillNo, cell.keys, onEvent, loadDetails)
             }
             SectionHeader(stringResource(Res.string.combo_note), description = stringResource(Res.string.combo_note_description))

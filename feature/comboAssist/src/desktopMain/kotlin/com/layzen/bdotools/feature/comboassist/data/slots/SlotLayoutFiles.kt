@@ -61,11 +61,10 @@ internal object SlotLayoutFiles {
             val visibility = visibilityText(accountDir, accountText)
             val hiddenSlots = parseHiddenSlots(visibility)
             val hiddenHotbar = parseHiddenHotbar(visibility)
-            val historyShown = parseHistoryShown(visibility)
             characterFiles(accountDir).mapValues { (_, text) ->
                 val slots = visibleSlots(parseSlotSkills(text), hiddenSlots, centers)
                 val hotbar = visibleSlots(parseHotbarSkills(text), hiddenHotbar, hotbarCenters)
-                SlotLayout(slots, scale, height, parseKeyBindings(text), historyShown, hotbar)
+                SlotLayout(slots, scale, height, parseKeyBindings(text), hotbar)
             }
         }
     } catch (e: IOException) {

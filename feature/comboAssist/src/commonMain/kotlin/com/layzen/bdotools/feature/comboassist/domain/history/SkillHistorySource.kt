@@ -1,33 +1,12 @@
 package com.layzen.bdotools.feature.comboassist.domain.history
 
-import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 
-/**
- * Применённые умения из игры: элемент «История испол. навыков» (`UIData Index="158"`) — новая строка снизу,
- * иконка нижней строки сравнивается с иконками умений класса. Читает только экран, в игру не вмешивается.
- * Есть только в настольной версии: в браузере [supported] — `false`, а [watch] ничего не выдаёт.
- */
+/** События PktMon и данные для подсказок оверлея. */
 interface SkillHistorySource {
 
     /** Может ли платформа следить за игрой. */
     val supported: Boolean
-
-    /** Состояние видимости истории и выбора ручной области, в том числе без активного трекера. */
-    fun observeHistoryTracking(): Flow<HistoryTrackingState> = flowOf(HistoryTrackingState())
-
-    /** Приостанавливает чтение истории и открывает выбор области. */
-    suspend fun beginHistoryAreaSelection() {}
-
-    /** Подтверждает положение [area], сохраняя размер шаблона открытого выбора. */
-    fun confirmHistoryArea(area: HistoryTrackingArea) {}
-
-    /** Закрывает выбор, сохраняя прежний источник истории. */
-    fun cancelHistoryAreaSelection() {}
-
-    /** Убирает ручную область: история читается только если включена в настройках игры. */
-    fun resetHistoryArea() {}
 
     /**
      * Какие слоты перезарядок персонажа, последнего узнанного [playedSlots], не видны (номера по порядку его слотов),
@@ -36,14 +15,8 @@ interface SkillHistorySource {
      */
     fun hiddenSlots(): Flow<Set<Int>>
 
-    /**
-     * Номера применённых умений по мере появления в истории, пока поток собирают. [icons] — байты иконок
-     * умений класса (`SkillNo` → webp/png); незнакомая иконка пропускается. [preferred] — умения комбо и филлеры:
-     * среди них иконка ищется сначала, так умения с одинаковой иконкой не путаются с теми, что в комбо.
-     * [keySteps] — шаги, которых трекер ждёт сейчас: умение, которого игра не пишет в историю ,
-     * подтверждается нажатием его клавиш (читаются, но не перехватываются).
-     */
-    fun watch(icons: Map<Int, ByteArray>, preferred: Set<Int>, keySteps: () -> List<KeyStep>): Flow<Int>
+    /** Подтверждённые умения персонажа из PktMon. */
+    fun watch(): Flow<Int>
 
     /**
      * Висят ли в «Списке усилений» (`UIData Index="119"`) три бафа гнева Чёрного духа, пока поток собирают.
@@ -56,10 +29,4 @@ interface SkillHistorySource {
      * умений даёт [icon]. `null`, если игра не на переднем плане, слотов нет или персонажа не понять.
      */
     suspend fun playedSlots(icon: suspend (Int) -> ByteArray?): List<ScreenSlot>?
-
-    /**
-     * Разрешено ли чтение истории: включена в настройках игры либо подтверждена ручная область.
-     * Не является проверкой текущей видимости исчезающих строк на экране.
-     */
-    fun historyShown(): Boolean = true
 }
