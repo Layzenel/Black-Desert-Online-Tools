@@ -2,6 +2,7 @@ package com.layzen.bdotools.feature.comboassist.data.history
 
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
+import java.awt.Point
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
@@ -29,16 +30,42 @@ internal class IconMatcher(private val icons: Map<Int, ByteArray>, private val p
         if (all.accepted) return all
         // умение комбо, на которое кадр похож больше всех, узнаётся и с порогом мягче: иконки умений под гневом
         // в истории другие (2026-11-21: 9776 Серафима — 43.9 при втором 65.3)
-        return if (all.skillNo == inCombo.skillNo && acceptsInCombo(inCombo.score, inCombo.second)) inCombo.copy(lenient = true) else inCombo
+        if (all.skillNo == inCombo.skillNo && acceptsInCombo(inCombo.score, inCombo.second)) {
+            return inCombo.copy(lenient = true)
+        }
+        return alignedMatch(icon, inCombo) ?: inCombo
+    }
+
+    // Ручная рамка может промахнуться на пару пикселей. Ищем сдвиг только для лидера комбо,
+    // затем проверяем отрыв от остальных на том же участке кадра.
+    private fun alignedMatch(icon: BufferedImage, candidate: IconMatch): IconMatch? {
+        val skill = candidate.skillNo ?: return null
+        val target = reference(skill, icon.width) ?: return null
+        val margin = ((icon.width - 1) / 2.0 - icon.width * CIRCLE_SHARE).toInt()
+        val limit = margin.coerceAtMost(MAX_SHIFT)
+        var bestScore = candidate.score
+        var offset: Point? = null
+        for (dy in -limit..limit) for (dx in -limit..limit) {
+            if (dx == 0 && dy == 0) continue
+            val shift = Point(dx, dy)
+            val difference = score(icon, target, shift)
+            if (difference < bestScore) {
+                bestScore = difference
+                offset = shift
+            }
+        }
+        if (offset == null || bestScore > STRICT_SCORE) return null
+        return best(icon, icons.keys.filter { it in preferred }, offset)
+            .takeIf { it.skillNo == skill && it.accepted }
     }
 
     /** Разница кадра [frame] с иконкой умения [skillNo] (чем меньше, тем похожее) или `null`, если иконки нет. */
     fun difference(frame: BufferedImage, skillNo: Int): Double? =
         icons[skillNo]?.let { reference(skillNo, frame.width) }?.let { score(frame, it) }
 
-    private fun best(icon: BufferedImage, candidates: List<Int>): IconMatch {
+    private fun best(icon: BufferedImage, candidates: List<Int>, offset: Point = ORIGIN): IconMatch {
         val size = icon.width
-        val scores = candidates.mapNotNull { no -> reference(no, size)?.let { no to score(icon, it) } }.sortedBy { it.second }
+        val scores = candidates.mapNotNull { no -> reference(no, size)?.let { no to score(icon, it, offset) } }.sortedBy { it.second }
         val first = scores.firstOrNull() ?: return IconMatch(null, Double.MAX_VALUE, Double.MAX_VALUE)
         return IconMatch(first.first, first.second, scores.getOrNull(1)?.second ?: Double.MAX_VALUE)
     }
@@ -63,7 +90,7 @@ internal class IconMatcher(private val icons: Map<Int, ByteArray>, private val p
         ImageIO.read(ByteArrayInputStream(png))
     }.getOrNull()
 
-    private fun score(frame: BufferedImage, reference: BufferedImage): Double {
+    private fun score(frame: BufferedImage, reference: BufferedImage, offset: Point = ORIGIN): Double {
         val size = frame.width
         val center = (size - 1) / 2.0
         val radius = size * CIRCLE_SHARE
@@ -71,7 +98,7 @@ internal class IconMatcher(private val icons: Map<Int, ByteArray>, private val p
         var count = 0
         for (y in 0 until size) for (x in 0 until size) {
             if ((x - center) * (x - center) + (y - center) * (y - center) > radius * radius) continue
-            val a = frame.getRGB(x, y)
+            val a = frame.getRGB(x + offset.x, y + offset.y)
             val b = reference.getRGB(x, y)
             for (shift in CHANNEL_SHIFTS) sum += abs((a shr shift and 0xFF) - (b shr shift and 0xFF))
             count += CHANNEL_SHIFTS.size
@@ -80,6 +107,8 @@ internal class IconMatcher(private val icons: Map<Int, ByteArray>, private val p
     }
 
     private companion object {
+        const val MAX_SHIFT = 2
+        val ORIGIN = Point()
         const val CIRCLE_SHARE = 0.38
         val CHANNEL_SHIFTS = intArrayOf(16, 8, 0)
     }
