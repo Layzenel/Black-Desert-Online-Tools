@@ -59,17 +59,7 @@ class CooldownSlotParsingTest {
         assertEquals(mapOf(0 to (0.46875 to 0.81), 1 to (0.484375 to 0.81), 11 to (0.74 to 0.87)), parseHotbarCenters(text))
     }
 
-    @Test
-    fun historyVisibility() {
-        assertFalse(parseHistoryShown("""<UIData Index="158" IsShow="false"/>"""))
-        assertTrue(parseHistoryShown("""<UIData Index="158" IsShow="true" PosX="1"/>"""))
-        assertTrue(parseHistoryShown(""))
-        assertNull(parseHistoryVisibility(""))
-        assertNull(parseHistoryVisibility("""<UIData Index="158"/>"""))
-        assertNull(parseHistoryVisibility("""<UIData Index="158" IsShow="unknown"/>"""))
-        assertEquals(false, parseHistoryVisibility("""<UIData Index="158" IsShow="false"/>"""))
-        assertEquals(true, parseHistoryVisibility(account))
-    }
+
 
     @Test
     fun presetVisibilityReadsOnlyThatPreset() {

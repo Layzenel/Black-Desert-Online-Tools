@@ -9,7 +9,7 @@ Windows app only.
 - The overlay shows only while the game is in front. Use Windowed Fullscreen.
 - Clicks on the combo hint and skill details go through to the game, and overlay windows never take focus.
 - The overlay reads screen resolution from `GameOption.txt`, and element positions and UI scale from `gamevariable.xml`.
-- The app only reads the screen and the cursor position: it never touches the game and never presses keys.
+- The overlay reads the screen and cursor position. The combo tracker also receives incoming game packets via PktMon. The app never presses keys for you.
 
 ## Button and menu
 
@@ -17,7 +17,7 @@ The BDO Tools icon on top of the game opens the "BDO Tools overlay" menu. The ic
 is remembered.
 Right-click the icon to turn the overlay on or off: when it is off, the icon is faded and overlay windows are hidden,
 but the icon stays. A shield inside the icon instead of the diamond means the game is running as administrator.
-The shield in the app's top bar shows whether it runs as administrator; its tooltip explains what that gives: key presses for the combo tracker, exact ping and the FPS counter.
+The shield in the app's top bar shows whether it runs as administrator; its tooltip explains what that gives: skill tracking via PktMon, exact ping and the FPS counter.
 Any overlay window (tracker, layout, ping) can be dragged with the left mouse button, and its place is remembered.
 While the game hides the cursor (combat mode), the button and windows pass clicks to the game.
 
@@ -47,7 +47,6 @@ Combos are grouped by class (classes without combos are hidden). The menu lets y
 How to build a combo — [Combo Assist](comboAssist.en.md).
 
 - "Tracker" — the style: "Next" or "Focus".
-- "Skill Usage History" — visibility from the game settings and the current reading area. "Set tracking area" opens a draggable frame with a confirmation check mark and cancellation; the manual area lasts until the app closes. Hidden history is not read without a manual area. "Restore automatic area" returns to the position from the game settings.
 - "Combo layout" — "Show layout", "Vertical" and "Show skill activation keys" on the layout. The orientation applies to the layout and to the combo preview on hover.
 - Skill protection and crowd controls on the layout can be enabled separately from cooldown slot icons. Hover over a skill in the actual layout to see its details.
 - "Overlay size" (20 to 100 %) and "Overlay opacity" — for the tracker and the layout.

@@ -7,7 +7,6 @@ private val HOTBAR_SKILL = Regex("""<QuickSlotSkillData\s+Key="\d+"[^>]*>""")
 private val UI_DATA = Regex("""<UIData\s+Index="\d+"[^>]*>""")
 
 /** Номер элемента «История испол. навыков» в `UIData`. */
-private const val HISTORY_INDEX = "158"
 private val UI_SCALE = Regex("""<UiScale\s+Value="([\d.]+)"""")
 
 /** `UIData Index` слотов перезарядки 1–20 по порядку: 128–137 и 148–157. */
@@ -45,15 +44,6 @@ internal fun parseHiddenSlots(visibilityText: String): Set<Int> = hidden(visibil
  * считать их места от позиции панели.
  */
 internal fun parseHiddenHotbar(visibilityText: String): Set<Int> = hidden(visibilityText, HOTBAR_INDICES)
-
-/** Видна ли «История испол. навыков» (`UIData Index="158"`) по [visibilityText]; записи нет — видна. */
-internal fun parseHistoryShown(visibilityText: String): Boolean =
-    parseHistoryVisibility(visibilityText) != false
-
-/** Сохранённая видимость истории: отсутствие записи или неизвестное значение — `null`. */
-internal fun parseHistoryVisibility(visibilityText: String): Boolean? =
-    UI_DATA.findAll(visibilityText).map { attributesOf(it.value) }.firstOrNull { it["Index"] == HISTORY_INDEX }
-        ?.get("IsShow")?.toBooleanStrictOrNull()
 
 /**
  * Записи пресета интерфейса [preset] (`UISettingPreset<N>` файла аккаунта, с нуля) в виде `UIData` — для разбора

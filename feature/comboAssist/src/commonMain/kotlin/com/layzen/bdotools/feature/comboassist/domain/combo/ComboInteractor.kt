@@ -13,8 +13,6 @@ import com.layzen.bdotools.feature.comboassist.domain.skill.skillProtections
 import com.layzen.bdotools.feature.comboassist.domain.history.PlayedCharacter
 import com.layzen.bdotools.feature.comboassist.domain.settings.OverlaySettings
 import com.layzen.bdotools.feature.comboassist.domain.history.SkillHistorySource
-import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
-import com.layzen.bdotools.feature.comboassist.domain.keys.KeyCommand
 import com.layzen.bdotools.core.skill.domain.keyVariants
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -36,7 +34,7 @@ class ComboInteractor(
     private val history: SkillHistorySource,
     private val files: ComboFiles,
 ) {
-    /** Может ли программа следить за историей умений в игре (только настольная версия). */
+    /** Может ли программа распознавать умения в игре (только настольная версия). */
     val canWatchGame: Boolean get() = history.supported
 
     /** Какие слоты перезарядок закрыты окном игры: оверлей на них не рисуется, а закрыты все — трекер прячется. */
@@ -45,30 +43,8 @@ class ComboInteractor(
     /** Висят ли бафы гнева Чёрного духа, пока поток собирают: тогда трекер ведёт комбо под гневом. */
     fun rageActive(): Flow<Boolean> = history.rageActive()
 
-    /**
-     * Применённые в игре умения по их иконкам [icons], пока поток собирают; [preferred] — умения комбо, [keySteps] — шаги, которых трекер
-     * ждёт сейчас (их подтверждают клавиши).
-     */
-    fun watchGame(
-        icons: Map<Int, ByteArray>,
-        preferred: Set<Int>,
-        keySteps: () -> List<KeyStep>,
-    ): Flow<Int> =
-        history.watch(icons, preferred, keySteps)
-
-    /**
-     * Команды умений [skillNos]: варианты клавиш ([keyVariants]) и заметен ли его расход ресурса класса (MP в данных bdolytics).
-     * Умения без подробностей или клавиш пропускаются.
-     */
-    suspend fun keyCommands(skillNos: Set<Int>): Map<Int, KeyCommand> = coroutineScope {
-        skillNos.map { no -> async { no to catalog.details(no)?.text(COOLDOWN_LANGUAGE) } }
-            .awaitAll()
-            .mapNotNull { (no, text) ->
-                val variants = text?.command?.let(::keyVariants)?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-                no to KeyCommand(variants, visibleSpend = text.requiredMp >= VISIBLE_SPEND)
-            }
-            .toMap()
-    }
+    /** Умения текущего персонажа из PktMon. */
+    fun watchGame(): Flow<Int> = history.watch()
 
     /**
      * Персонаж, которым сейчас играют, по слотам перезарядок на экране, или `null`, если не понять. Класс — тот,
@@ -79,7 +55,7 @@ class ComboInteractor(
         val slots = history.playedSlots { no -> skills[no]?.let { catalog.icon(it.icon) } } ?: return null
         val classKey = slots.mapNotNull { skills[it.skillNo]?.classes?.singleOrNull() }
             .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
-        return PlayedCharacter(slots, classKey, history.historyShown())
+        return PlayedCharacter(slots, classKey)
     }
 
     /** Умение [skillNo] из справочника любого класса или `null`, если справочник не скачался или такого нет. */
@@ -168,12 +144,6 @@ class ComboInteractor(
         /** Перезарядка одинакова на всех языках: берётся из английского текста. */
         const val COOLDOWN_LANGUAGE = "en"
 
-        /**
-         * Расход от этого (MP в данных bdolytics) заметен на полоске ресурса — несколько пикселей; дешевле (связки Страйкера
-         * по 5 из ~850) тонет в дрожании замера, и такое умение засчитывается по нажатию.
-         * shortcut: порог в единицах ресурса, а не в доле полоски — у классов с большим запасом может быть мал; уточнить по `watch.log`.
-         */
-        const val VISIBLE_SPEND = 20
 
         /** Строка урона тултипа: проценты с числом ударов или «damage … x множитель», теги цвета между ними. */
         val DAMAGE = Regex("""\d%\s*x\s*\d|damage.{0,80}x\s*[\d.]+""", RegexOption.IGNORE_CASE)

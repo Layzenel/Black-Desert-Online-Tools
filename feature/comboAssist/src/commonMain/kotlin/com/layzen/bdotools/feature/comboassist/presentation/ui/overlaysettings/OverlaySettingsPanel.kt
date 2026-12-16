@@ -11,6 +11,7 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
 import com.layzen.bdotools.feature.comboassist.presentation.event.ComboEvent
 import com.layzen.bdotools.feature.comboassist.presentation.state.ComboState
 import com.layzen.bdotools.feature.comboassist.presentation.ui.overlay.ComboOverlayContent
+import com.layzen.bdotools.feature.comboassist.presentation.ui.overlay.PacketTrackingStatus
 import com.layzen.bdotools.feature.comboassist.presentation.ui.overlay.SchemaOverlay
 import com.layzen.bdotools.feature.comboassist.presentation.ui.overlay.title
 import com.layzen.bdotools.feature.comboassist.resources.Res
@@ -37,6 +38,7 @@ internal fun OverlaySettingsPanel(state: ComboState, onEvent: (ComboEvent) -> Un
     val settings = state.settings
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceM)) {
         SectionHeader(stringResource(Res.string.combo_panel_tracker), description = stringResource(Res.string.combo_tracker_limits))
+        PacketTrackingStatus(state.historyTracking.packetsActive)
         OptionGroup(OverlayStyle.entries, combo.overlayStyle, { onEvent(ComboEvent.SetOverlayStyle(it)) }, { stringResource(it.title) },
             Modifier.widthIn(max = AppTheme.dimens.contentMaxWidth))
         ScaledOverlay(settings.comboScale, settings.comboOpacity) { ComboOverlayContent(combo, state.overlay, state.skills, loadDetails, state.rageTracked) }

@@ -5,7 +5,6 @@ import com.layzen.bdotools.feature.comboassist.domain.skill.ComboStance
 import com.layzen.bdotools.feature.comboassist.domain.combo.CellAt
 import com.layzen.bdotools.feature.comboassist.domain.combo.DropSide
 import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
-import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingArea
 import com.layzen.bdotools.feature.comboassist.presentation.state.ComboMode
 
 /** Действия игрока на экране комбо. */
@@ -68,9 +67,6 @@ sealed interface ComboEvent {
     data object ClearSelection : ComboEvent
     data object ToggleChain : ComboEvent
 
-    /** Переключить у умения выбранной ячейки, видно ли оно в истории или на слоте ([com.layzen.bdotools.feature.comboassist.domain.combo.Combo.keyTracked]). */
-    data object ToggleKeyTracked : ComboEvent
-
     /** Команда активации умения в выбранной ячейке — действия игры, зажатые вместе; `null` — любой вариант команды. */
     data class SetKeyVariant(val actions: Set<String>?) : ComboEvent
     data class SetNote(val text: String) : ComboEvent
@@ -88,18 +84,6 @@ sealed interface ComboEvent {
     data class SetMode(val mode: ComboMode) : ComboEvent
     data class Press(val skillNo: Int) : ComboEvent
     data object ToggleSchema : ComboEvent
-
-    /** Показать рамку для ручного выбора положения истории навыков. */
-    data object SelectHistoryArea : ComboEvent
-
-    /** Подтвердить положение рамки и начать чтение истории из [area]. */
-    data class ConfirmHistoryArea(val area: HistoryTrackingArea) : ComboEvent
-
-    /** Закрыть рамку, сохранив прежнюю область. */
-    data object CancelHistoryArea : ComboEvent
-
-    /** Вернуть область из настроек игры вместо ручной. */
-    data object ResetHistoryArea : ComboEvent
 
     /** Из меню оверлея: показывать под умениями схемы клавиши их применения. */
     data object ToggleSchemaKeys : ComboEvent

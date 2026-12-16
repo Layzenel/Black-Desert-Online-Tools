@@ -2,9 +2,6 @@ package com.layzen.bdotools.feature.comboassist.presentation.controller
 
 import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import com.layzen.bdotools.feature.comboassist.domain.combo.cells
-import com.layzen.bdotools.feature.comboassist.domain.graph.ComboNode
-import com.layzen.bdotools.feature.comboassist.domain.keys.KeyCommand
-import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
 import com.layzen.bdotools.feature.comboassist.domain.skill.ComboSkills
 import com.layzen.bdotools.feature.comboassist.domain.tracker.ComboTracker
 import com.layzen.bdotools.feature.comboassist.domain.tracker.TrackerSettings
@@ -40,29 +37,8 @@ internal class TrainingController {
     /** Игрок применил [skillNo] в предпросмотре: засчитывается всегда, даже если по расчёту оно ещё на перезарядке. */
     fun press(skillNo: Int) { tracker?.let { record(it.onSkill(skillNo, nowMs())) } }
 
-    /** Умение [skillNo] появилось в истории умений игры: оно точно вышло, перезарядку не проверяем. */
+    /** Умение [skillNo] подтверждено PktMon: оно точно вышло, перезарядку не проверяем. */
     fun fromGame(skillNo: Int) { tracker?.let { record(it.onSkill(skillNo, nowMs())) } }
-
-    /**
-     * Шаги, которые можно подтвердить клавишами: те, которых трекер ждёт сейчас, и следующие за ними (строка
-     * истории текущего ещё может не прийти, а продолжение уже жмут). [commands] — варианты клавиш умений.
-     */
-    fun keySteps(commands: Map<Int, KeyCommand>): List<KeyStep> {
-        val tracker = tracker ?: return emptyList()
-        val now = tracker.planner.candidates(tracker.state)
-        val keyTracked = combo?.keyTracked.orEmpty()
-        // умения из истории и со слотов клавишами не подтверждаются: те источники точнее
-        fun step(node: ComboNode, after: Int?): KeyStep? {
-            val skillNo = node.skillNo
-            if (skillNo !in keyTracked) return null
-            val command = commands[skillNo]
-            // выбранная в редакторе команда — единственный вариант: остальные варианты игрок не жмёт
-            val variants = combo?.get(node.at)?.keys?.let(::listOf) ?: command?.variants ?: return null
-            return KeyStep(skillNo, after, variants, command?.visibleSpend ?: false)
-        }
-        val steps = now.mapNotNull { step(it, null) } + now.flatMap { node -> node.next.mapNotNull { step(it, node.skillNo) } }
-        return steps.distinct()
-    }
 
     /** Проверка по времени (обрыв связки, простой); `true`, если что-то случилось. */
     fun tick(): Boolean = tracker?.tick(nowMs())?.also(::record) != null

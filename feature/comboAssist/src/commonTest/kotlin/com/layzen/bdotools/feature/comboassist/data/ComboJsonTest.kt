@@ -8,6 +8,7 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
 import com.layzen.bdotools.feature.comboassist.domain.settings.OverlaySettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class ComboJsonTest {
 
@@ -39,9 +40,12 @@ class ComboJsonTest {
     }
 
     @Test
-    fun keepsKeyTracked() {
-        val combo = Combo("id", "", "striker", listOf(ComboColumn.Single(ComboCell(skillNo = 1))), keyTracked = setOf(3, 2))
-        assertEquals(listOf(combo), parseCombos(combosJson(listOf(combo))))
+    fun ignoresLegacyKeyTrackingOnImportAndOmitsItOnExport() {
+        val legacy = """{"combos":[{"id":"id","name":"","classKey":"striker","columns":[{"cell":{"skill":1}}],"keyTracked":[1]}]}"""
+        val combos = parseCombos(legacy)
+        val expected = Combo("id", "", "striker", listOf(ComboColumn.Single(ComboCell(skillNo = 1))))
+        assertEquals(listOf(expected), combos)
+        assertFalse("keyTracked" in combosJson(combos))
     }
 
     @Test
