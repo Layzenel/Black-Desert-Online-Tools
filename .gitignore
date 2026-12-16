@@ -22,6 +22,7 @@ packet-captures/
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+/prototypes/
 
 # Claude Code: references stay local, skills are committed
 .claude/references/
