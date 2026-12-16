@@ -36,6 +36,12 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        val desktopTest by getting {
+            dependencies {
+                // Нативный декодер Skia для тестов распознавания иконок.
+                runtimeOnly(compose.desktop.currentOs)
+            }
+        }
     }
 }
 

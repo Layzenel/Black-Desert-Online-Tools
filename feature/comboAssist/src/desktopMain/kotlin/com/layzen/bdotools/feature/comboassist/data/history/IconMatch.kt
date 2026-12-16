@@ -13,7 +13,7 @@ internal data class IconMatch(val skillNo: Int?, val score: Double, val second: 
     val accepted: Boolean get() = skillNo != null && (lenient || accepts(score, second))
 }
 
-private const val STRICT_SCORE = 30.0
+internal const val STRICT_SCORE = 30.0
 private const val STRICT_GAP = 10.0
 private const val LOOSE_SCORE = 40.0
 private const val LOOSE_GAP = 20.0
