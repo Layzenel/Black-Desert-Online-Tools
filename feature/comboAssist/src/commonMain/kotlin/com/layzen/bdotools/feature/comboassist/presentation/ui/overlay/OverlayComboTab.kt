@@ -113,7 +113,7 @@ private fun ComboTabContent(state: ComboState, onEvent: (ComboEvent) -> Unit, on
         OptionGroup(OverlayStyle.entries, combo.overlayStyle, { onEvent(ComboEvent.SetOverlayStyle(it)) }, { stringResource(it.title) }, Modifier.fillMaxWidth())
     }
     DescriptionText(stringResource(Res.string.combo_tracker_limits))
-    PacketTrackingStatus(state.historyTracking.packetsActive)
+    PacketTrackingStatus(state.historyTracking)
     SectionHeader(stringResource(Res.string.combo_panel_schema))
     ToggleSwitch(state.settings.schemaShown, { onEvent(ComboEvent.ToggleSchema) }, label = stringResource(Res.string.combo_schema_show))
     ToggleSwitch(state.settings.schemaKeys, { onEvent(ComboEvent.ToggleSchemaKeys) }, label = stringResource(Res.string.combo_schema_keys))

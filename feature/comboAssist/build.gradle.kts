@@ -49,3 +49,13 @@ compose.resources {
     packageOfResClass = "com.layzen.bdotools.feature.comboassist.resources"
     generateResClass = always
 }
+
+val packetProtocolTest = kotlin.targets.getByName("desktop").compilations.getByName("test")
+
+tasks.register<JavaExec>("packetProtocol") {
+    group = "verification"
+    description = "Analyze local annotated PCAP files for changes in the skill protocol"
+    mainClass.set("com.layzen.bdotools.feature.comboassist.data.history.packet.offline.PacketProtocolCliKt")
+    workingDir = rootProject.projectDir
+    classpath(packetProtocolTest.output.allOutputs, packetProtocolTest.runtimeDependencyFiles)
+}

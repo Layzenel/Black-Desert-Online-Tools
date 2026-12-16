@@ -64,6 +64,25 @@ class PacketSkillDecoderTest {
     }
 
     @Test
+    fun allReservedActorIdsAreRejectedEvenWithBothSignals() {
+        for (actor in listOf(0, -1, -1024)) {
+            val lock = PlayerActorLock()
+            val decoder = PacketSkillDecoder(lock)
+            assertEquals(emptyList(), decoder.feed(0, ProtocolProfiles.legacy.syntheticStream(actor)))
+            assertEquals(null, lock.id)
+        }
+    }
+
+    @Test
+    fun catalogSkillAloneDoesNotValidateAnAction() {
+        val wrongFlag = action.copyOf()
+        val unknownOpcode = action.copyOf()
+        ByteBuffer.wrap(wrongFlag).order(ByteOrder.LITTLE_ENDIAN).putShort(108, 0)
+        ByteBuffer.wrap(unknownOpcode).order(ByteOrder.LITTLE_ENDIAN).putShort(3, 0x7f5a)
+        assertEquals(listOf(5348), decoder.feed(0, identity + wrongFlag + unknownOpcode + action))
+    }
+
+    @Test
     fun staleOrInvalidEvidenceCannotLock() {
         val clock = TestTimeSource()
         val lock = PlayerActorLock(clock)

@@ -65,11 +65,13 @@ behave in game.
 
 Run BDO Tools **as administrator**, select a combo and turn on its overlay.
 While the game is in the foreground, the tracker counts skills only from incoming game packets through Windows PktMon.
+The tracker displays “Initializing…” while it identifies your character. Skill prompts appear as soon as the character is confirmed.
 If PktMon is unavailable or the skill is unconfirmed, the tracker cannot count the step automatically.
 
 - The app processes packets locally without saving them.
 - The tracker locks your character’s Actor ID and ignores skills from other actors. It identifies your actor again after a reconnect or a detected character change.
-- `Documents\Black Desert\BDO Tools\comboAssist\watch.log` records the Actor ID and the reason each detected skill was accepted or rejected.
+- Check `Documents\Black Desert\BDO Tools\comboAssist\watch.log` to see whether the tracker is waiting for data or actor confirmation and whether it recognizes the message format. If the format appears incompatible, the tracker pauses automatic step confirmation.
+- Maintainers can use the [capture analysis tool](packetProtocol.en.md) to develop protocol profiles.
 
 **Tracker hints**
 

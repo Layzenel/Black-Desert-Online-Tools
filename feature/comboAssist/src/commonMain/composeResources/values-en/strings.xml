@@ -124,8 +124,10 @@
     <string name="combo_reset_title">Combo reset: %1$d s</string>
     <string name="combo_reset_description">How many seconds you can go without combo skills and fillers (not counting cooldown waits) before the tracker starts the combo over.</string>
     <string name="combo_tracker_limits">To track skills automatically, enable the combo overlay and run BDO Tools as administrator. The tracker uses only Windows PktMon.</string>
-    <string name="combo_packets_active">The tracker is reading skills from game packets.</string>
-    <string name="combo_packets_waiting">Waiting for skills from PktMon.</string>
+    <string name="combo_packets_active">The tracker is ready to detect skills.</string>
+    <string name="combo_packets_waiting">Tracking is off.</string>
+    <string name="combo_packets_initializing">Initializing…</string>
+    <string name="combo_packets_unavailable">Automatic tracking is unavailable.</string>
     <string name="combo_overlay_vertical">Vertical</string>
     <string name="combo_overlay_rotate_tooltip">Rotate the combo overlay between horizontal and vertical layout</string>
     <string name="combo_overlay_horizontal">Horizontal</string>

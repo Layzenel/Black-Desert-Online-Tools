@@ -124,8 +124,10 @@
     <string name="combo_reset_title">Сброс комбо: %1$d с</string>
     <string name="combo_reset_description">Сколько секунд можно не применять умения комбо и филлеры (не считая ожидания перезарядки) — потом трекер начнёт комбо сначала.</string>
     <string name="combo_tracker_limits">Для автоматического отслеживания включи оверлей комбо и запусти BDO Tools от имени администратора. Умения определяются только через PktMon в Windows.</string>
-    <string name="combo_packets_active">Трекер получает умения из пакетов игры.</string>
-    <string name="combo_packets_waiting">Ожидание умений от PktMon.</string>
+    <string name="combo_packets_active">Трекер готов распознавать умения.</string>
+    <string name="combo_packets_waiting">Слежение выключено.</string>
+    <string name="combo_packets_initializing">Инициализация…</string>
+    <string name="combo_packets_unavailable">Автоматический трекер недоступен.</string>
     <string name="combo_overlay_vertical">Вертикально</string>
     <string name="combo_overlay_rotate_tooltip">Повернуть оверлей комбо: расположить его горизонтально или вертикально</string>
     <string name="combo_overlay_horizontal">Горизонтально</string>
