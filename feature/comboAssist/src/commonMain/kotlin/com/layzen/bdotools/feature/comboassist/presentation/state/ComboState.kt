@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.comboassist.presentation.state
 
+import com.layzen.bdotools.feature.comboassist.domain.history.ScreenHistoryState
+import com.layzen.bdotools.feature.comboassist.domain.history.TrackingMode
 import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.feature.comboassist.domain.skill.ComboStance
 import com.layzen.bdotools.feature.comboassist.domain.combo.CellAt
@@ -37,7 +39,7 @@ import com.layzen.bdotools.feature.comboassist.domain.settings.OverlaySettings
  * @property settings настройки окон поверх игры
  * @property importFailed последний выбранный для импорта файл — не файл комбо
  * @property playedClass класс персонажа, которым играют (по слотам на экране); `null` — ещё не узнан
- * @property historyTracking состояние распознавания через PktMon
+ * @property historyTracking состояние выбранного источника умений
  * @property editingRage редактор правит комбо под гневом Чёрного духа, а не обычное
  * @property rageActive в игре висят бафы гнева Чёрного духа: трекер ведёт комбо под гневом, если оно есть
  * @property trackerNotice открыто окно «Как работает трекер» (само — при первом открытии вкладки в настольной версии)
@@ -71,6 +73,7 @@ data class ComboState(
     val settings: OverlaySettings = OverlaySettings(),
     val importFailed: Boolean = false,
     val playedClass: String? = null,
+    val screenHistory: ScreenHistoryState = ScreenHistoryState(),
     val historyTracking: HistoryTrackingState = HistoryTrackingState.Inactive,
     val editingRage: Boolean = false,
     val rageActive: Boolean = false,
@@ -80,6 +83,9 @@ data class ComboState(
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
 ) {
+    /** Источник автоматических шагов трекера. */
+    val trackingMode: TrackingMode get() = settings.trackingMode
+
     /** Редактор правит комбо под гневом: оно выбрано ([editingRage]) и есть у комбо. */
     val rageEdited: Boolean get() = editingRage && combo?.rage != null
 

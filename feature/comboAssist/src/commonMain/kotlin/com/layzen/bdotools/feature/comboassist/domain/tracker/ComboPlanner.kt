@@ -21,12 +21,19 @@ class ComboPlanner(private val graph: ComboGraph, private val skills: ComboSkill
     fun candidates(state: TrackerState): List<ComboNode> {
         state.rescue?.let { return if (it.armed) listOf(graph[it.target]) else emptyList() }
         state.forced?.let { return listOf(graph[it]) }
-        val next = if (state.atStart) graph.start else state.positions.flatMap { graph[it].next }
-        return next.distinct().filter { it.id !in state.burned }
+        return if (state.atStart) graph.start else state.positions.flatMap { next(graph[it], state.burned) }.distinct()
     }
 
-    /** Последний пройденный шаг, если позиция однозначна. */
-    fun current(state: TrackerState): ComboNode? = state.positions.singleOrNull()?.let { graph[it] }
+    /** Все допустимые переходы из текущей позиции к [node] начинают новый проход. */
+    internal fun startsNextPass(state: TrackerState, node: ComboNode): Boolean {
+        if (state.forced != null || state.rescue != null) return false
+        val sources = state.positions.map { graph[it] }.filter { node in next(it, state.burned) }
+        return sources.isNotEmpty() && sources.all { it.wrapsTo(node) }
+    }
+
+    /** Пропуски предыдущего прохода не блокируют его повтор. */
+    private fun next(from: ComboNode, burned: Set<Int>): List<ComboNode> =
+        from.next.filter { it.id !in burned || from.wrapsTo(it) }
 
     /**
      * Связка, которую сейчас нельзя прервать: продолжение после текущего шага. Если игрок может быть в нескольких
@@ -34,22 +41,27 @@ class ComboPlanner(private val graph: ComboGraph, private val skills: ComboSkill
      * умения — тогда возвращается первое из них.
      */
     fun expectedChain(state: TrackerState): ComboNode? {
-        if (state.forced != null || state.rescue != null || state.atStart) return null
+        state.rescue?.let { return if (it.armed) graph[it.target] else null }
+        if (state.forced != null || state.atStart) return null
         val next = state.positions.map { pos -> graph[pos].next.firstOrNull { it.chain && it.id !in state.burned } }
         if (next.any { it == null } || next.map { it!!.skillNo }.distinct().size != 1) return null
         return next.first()
     }
 
     /** Продолжения связки после всех мест, где может быть игрок: при обрыве сгорают все. */
-    fun expectedChains(state: TrackerState): List<ComboNode> =
-        if (expectedChain(state) == null) emptyList() else state.positions.mapNotNull { pos -> graph[pos].next.firstOrNull { it.chain } }
+    fun expectedChains(state: TrackerState): List<ComboNode> {
+        val chain = expectedChain(state) ?: return emptyList()
+        if (state.rescue != null) return listOf(chain)
+        return state.positions.mapNotNull { pos -> graph[pos].next.firstOrNull { it.chain } }
+    }
 
     /** Путь до конца прохода: что жать и когда. Первым шагом бывает вход в оборванную связку. */
     fun predict(state: TrackerState, nowMs: Long): List<PlannedStep> {
         val path = mutableListOf<PlannedStep>()
         val ready = state.readyAt.toMutableMap()
         var t = nowMs
-        var prev = if (state.forced != null || state.rescue != null) null else current(state)
+        var prev: ComboNode? = null
+        var burned: Set<Int> = state.burned
         val used = state.usedAt.toMutableMap()
         var candidates = candidates(state)
         state.rescue?.let { rescue ->
@@ -63,14 +75,16 @@ class ComboPlanner(private val graph: ComboGraph, private val skills: ComboSkill
         }
         while (candidates.isNotEmpty() && path.size < settings.predictLimit) {
             val (node, wait) = pick(candidates, t, ready, used)
-            if (prev != null && prev.wrapsTo(node) && path.isNotEmpty()) break
+            val wraps = prev?.wrapsTo(node) ?: startsNextPass(state, node)
+            if (wraps && path.isNotEmpty()) break
+            if (wraps) burned = emptySet()
             t += wait
             path += PlannedStep(node.skillNo, t, node)
             used[node.id] = t
             ready[node.skillNo] = t + skills.cooldown(node.skillNo)
             t += settings.stepMs
             prev = node
-            candidates = node.next.filter { it.id !in state.burned }
+            candidates = next(node, burned)
         }
         return path
     }

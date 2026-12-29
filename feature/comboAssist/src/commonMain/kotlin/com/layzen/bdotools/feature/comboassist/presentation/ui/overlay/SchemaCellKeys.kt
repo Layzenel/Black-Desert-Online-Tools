@@ -19,7 +19,17 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun SchemaCellKeys(at: CellAt, skillNo: Int, overlay: OverlayState, loadDetails: suspend (Int) -> SkillDetails?, modifier: Modifier = Modifier) {
-    val chosen = overlay.cellKeys[at]
+    SkillCommandKeys(skillNo, loadDetails, modifier, overlay.cellKeys[at])
+}
+
+/** Команда из описания умения или выбранный в редакторе вариант [chosen]. */
+@Composable
+internal fun SkillCommandKeys(
+    skillNo: Int,
+    loadDetails: suspend (Int) -> SkillDetails?,
+    modifier: Modifier = Modifier,
+    chosen: Set<String>? = null,
+) {
     val language = stringResource(Res.string.combo_names_language)
     val details by produceState<SkillDetails?>(null, skillNo, chosen) { if (chosen == null) value = loadDetails(skillNo) }
     val line = chosen?.let { keyVariantLine(it) } ?: details?.text(language)?.command?.let { commandLineFor(it, null) }.orEmpty()

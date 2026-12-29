@@ -46,6 +46,24 @@ class PacketProtocolDiagnosticsTest {
     }
 
     @Test
+    fun unlistedSizesInVariableFamiliesDoNotHideKnownMovementAndPosition() {
+        val positionRule = profile.rules.first { it.kind == MessageKind.POSITION }
+        val mixed = ProtocolProfile("mixed", profile.region, profile.version, profile.framing, profile.rules,
+            setOf(positionRule.opcode))
+        val alternative = profile.syntheticFrame(MessageKind.POSITION, actor = 13).copyOf(positionRule.size + 1)
+        val length = profile.framing.length
+        ByteBuffer.wrap(alternative).order(length.order).putShort(length.offset, alternative.size.toShort())
+        val decoder = PacketSkillDecoder(profile = mixed, startsAligned = true)
+        val identity = profile.syntheticFrame(MessageKind.MOVEMENT, actor = 42) +
+            profile.syntheticFrame(MessageKind.POSITION, actor = 42)
+
+        assertEquals(emptyList(), decoder.feed(0, window(alternative) + identity))
+        assertEquals(ProtocolStatus.HEALTHY, decoder.status)
+        assertTrue(decoder.diagnostics().counters.unknownOpcodes > 0)
+        assertEquals(0L, decoder.diagnostics().counters.sizeMismatches)
+    }
+
+    @Test
     fun aLongIdleDoesNotCountAsDrift() {
         val time = TestTimeSource()
         val decoder = PacketSkillDecoder(PlayerActorLock(time))
@@ -121,6 +139,54 @@ class PacketProtocolDiagnosticsTest {
         sequence += knownWindow.size
         assertEquals(ProtocolStatus.HEALTHY, decoder.diagnostics().status)
         assertEquals(listOf(5348), decoder.feed(sequence, profile.syntheticFrame(MessageKind.ACTION, actor = 42)))
+    }
+
+    @Test
+    fun passiveAttachmentKeepsFirstAlignedMovementAndResource() {
+        val decoder = PacketSkillDecoder()
+        val tail = ByteArray(640) { 0x7f }
+        val stream = profile.syntheticStream()
+
+        assertEquals(emptyList(), decoder.feed(0, tail))
+        assertEquals(ProtocolStatus.AWAITING_ACTOR, decoder.status)
+        assertEquals(listOf(5348), decoder.feed(tail.size.toLong(), stream))
+        assertEquals(ProtocolStatus.HEALTHY, decoder.status)
+        assertTrue(decoder.diagnostics().counters.discardedBytes >= tail.size)
+    }
+
+    @Test
+    fun passiveAttachmentAndFirstAlignedFramesCanShareASegment() {
+        val decoder = PacketSkillDecoder()
+        val stream = profile.syntheticStream()
+
+        assertEquals(listOf(5348), decoder.feed(0, ByteArray(640) { 0x7f } + stream))
+        assertEquals(ProtocolStatus.HEALTHY, decoder.status)
+    }
+
+    @Test
+    fun startupQuarantineRecoversOnlyAfterCleanWindowsAndFreshActorEvidence() {
+        val lock = PlayerActorLock()
+        val decoder = PacketSkillDecoder(lock)
+        val malformed = ByteArray(640) { 0x7f }
+        val movement = window(profile.syntheticFrame(MessageKind.MOVEMENT, actor = 42))
+        val stream = profile.syntheticStream()
+        var sequence = 0L
+
+        fun feed(bytes: ByteArray): List<Int> = decoder.feed(sequence, bytes).also { sequence += bytes.size }
+
+        repeat(4) { assertEquals(emptyList(), feed(malformed)) }
+        assertEquals(ProtocolStatus.UNSUPPORTED_PROFILE, decoder.status)
+        // Первое окно ещё отбрасывает хвост стартовых данных.
+        assertEquals(emptyList(), feed(movement))
+        assertEquals(ProtocolStatus.UNSUPPORTED_PROFILE, decoder.status)
+        assertEquals(emptyList(), feed(movement))
+        assertEquals(ProtocolStatus.UNSUPPORTED_PROFILE, decoder.status)
+        assertEquals(emptyList(), feed(movement + stream))
+        assertEquals(ProtocolStatus.AWAITING_ACTOR, decoder.status)
+        assertEquals(null, lock.id)
+
+        assertEquals(listOf(5348), feed(stream))
+        assertEquals(ProtocolStatus.HEALTHY, decoder.status)
     }
 
     @Test

@@ -14,14 +14,12 @@ import com.layzen.bdotools.uikit.theme.AppTheme
 internal fun nextStepNote(combo: Combo, overlay: OverlayState): String =
     overlay.next?.node?.at?.let { combo[it]?.note }.orEmpty().trim()
 
-/** Пометка шага под трекером: оранжевым, как заметка персонажа в игре, не шире [ComboDimens.noteMaxWidth]. */
+/** Пометка шага рядом с клавишами, не шире [ComboDimens.noteMaxWidth]. */
 @Composable
 internal fun StepNote(note: String, modifier: Modifier = Modifier) {
     if (note.isEmpty()) return
     Text(
         note, modifier.widthIn(max = ComboDimens.noteMaxWidth),
-        style = AppTheme.typography.caption, color = AppTheme.colors.textNote, maxLines = NOTE_LINES, overflow = TextOverflow.Ellipsis,
+        style = AppTheme.typography.caption, color = AppTheme.colors.textNote, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
 }
-
-private const val NOTE_LINES = 2

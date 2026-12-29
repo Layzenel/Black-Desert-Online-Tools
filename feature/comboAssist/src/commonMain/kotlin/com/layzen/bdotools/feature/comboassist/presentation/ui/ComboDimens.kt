@@ -2,6 +2,7 @@ package com.layzen.bdotools.feature.comboassist.presentation.ui
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
 
 /** Размеры экрана комбо и оверлея. */
 internal object ComboDimens {
@@ -48,17 +49,23 @@ internal object ComboDimens {
     val schemaShield = 14.dp
     val schemaShieldStep = 9.dp
     val schemaControl = 14.dp
-    val nextCardHeight = 40.dp
-    val focusIcon = 60.dp
-    val focusUpcomingIcon = 26.dp
+    /** Размер основной части трекера зависит только от режима и показа названия. */
+    fun trackerSize(style: OverlayStyle, showSkillName: Boolean): DpSize {
+        val width = when (style) {
+            OverlayStyle.Next -> if (showSkillName) 216.dp else 148.dp
+            OverlayStyle.Focus -> if (showSkillName) 288.dp else 176.dp
+        }
+        return DpSize(width, 84.dp)
+    }
+    val trackerKeysHeight = 20.dp
     val focusAltIcon = 22.dp
     val forkBadge = 14.dp
-    val focusKeys = DpSize(84.dp, 20.dp)
-    val focusWidth = 118.dp
     val noteMaxWidth = 240.dp
     val cooldownIcon = 12.dp
     val buttonIcon = 16.dp
     val dropArrow = 10.dp
     val dropSlop = 14.dp
-    val poolIcon = 32.dp
+    val poolIcon = 44.dp
+    val poolKeyCellWidth = 92.dp
+    val poolKeyLineHeight = 16.dp
 }

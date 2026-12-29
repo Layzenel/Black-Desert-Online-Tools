@@ -1,6 +1,10 @@
 package com.layzen.bdotools.feature.comboassist.data.history.packet
 
+import com.layzen.bdotools.core.game.CharacterClass
 import java.nio.ByteOrder
+import java.nio.file.Path
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Беззнаковое целое поле в заголовке или теле сообщения. */
 internal data class WireField(val offset: Int, val width: Int, val order: ByteOrder = ByteOrder.LITTLE_ENDIAN) {
@@ -55,6 +59,7 @@ internal data class MessageRule(
     val skill: WireField? = null,
     val flag: WireField? = null,
     val flagValue: Long = 1,
+    val pairedMovementOpcodes: Set<Int> = emptySet(),
 )
 
 /** Валидированное описание одного варианта протокола с явной версией и регионом. */
@@ -64,9 +69,12 @@ internal class ProtocolProfile(
     val version: String,
     val framing: FrameFormat,
     rules: List<MessageRule>,
+    variableSizeOpcodes: Set<Int> = emptySet(),
 ) {
     /** Защищённая копия правил, пригодная для сериализации отчёта. */
     val rules: List<MessageRule> = rules.toList()
+    /** Коды, у которых подтверждённое правило описывает только один из допустимых размеров. */
+    val variableSizeOpcodes: Set<Int> = variableSizeOpcodes.toSet()
     private val byKey = this.rules.associateBy { FrameKey(it.size, it.opcode) }
     private val opcodes = this.rules.mapTo(mutableSetOf()) { it.opcode }
 
@@ -76,12 +84,18 @@ internal class ProtocolProfile(
     init {
         require(listOf(id, region, version).all { it.matches(Regex("[A-Za-z0-9._/-]{1,64}")) })
         require(byKey.size == this.rules.size) { "Conflicting frame keys" }
+        require(this.variableSizeOpcodes.all { it in opcodes }) { "Variable size opcode has no frame rule" }
         val kinds = this.rules.map { it.kind }.toSet()
+        val movementOpcodes = this.rules.filter { it.kind == MessageKind.MOVEMENT }.mapTo(mutableSetOf()) { it.opcode }
         require(MessageKind.ACTION in kinds && MessageKind.MOVEMENT in kinds)
         require(MessageKind.RESOURCE in kinds || MessageKind.POSITION in kinds)
         for (rule in this.rules) {
             require(rule.size in framing.headerSize..framing.maxFrameSize)
             require(rule.opcode.toLong() in 0..framing.opcode.maxValue)
+            if (rule.pairedMovementOpcodes.isNotEmpty()) {
+                require(rule.kind == MessageKind.POSITION || rule.kind == MessageKind.RESOURCE)
+                require(rule.pairedMovementOpcodes.all { it != rule.opcode && it in movementOpcodes })
+            }
             if (rule.kind == MessageKind.ACTION) {
                 require(rule.skill != null && rule.flag != null && rule.flagValue in 0..rule.flag.maxValue)
             } else {
@@ -94,8 +108,8 @@ internal class ProtocolProfile(
     /** Ищет правило только по точному совпадению длины и кода. */
     fun rule(size: Int, opcode: Int): MessageRule? = byKey[FrameKey(size, opcode)]
 
-    /** Отличает новый код от известного кода с неожиданной длиной. */
-    fun knowsOpcode(opcode: Int): Boolean = opcode in opcodes
+    /** Считает незнакомый размер ошибкой только для семейств с фиксированными размерами. */
+    fun expectsFixedSize(opcode: Int): Boolean = opcode in opcodes && opcode !in variableSizeOpcodes
 }
 
 private fun validateFields(fields: List<WireField>, start: Int, end: Int) {
@@ -108,7 +122,7 @@ private fun validateFields(fields: List<WireField>, start: Int, end: Int) {
     }
 }
 
-/** Каталог проверенных профилей. Кандидаты из офлайн-анализа сюда добавляет разработчик. */
+/** Встроенные профили и локальный каталог проверенных профилей. */
 internal object ProtocolProfiles {
     /** Схема контрольной записи страйкера, без вывода о применимости к другим регионам. */
     val legacy = ProtocolProfile(
@@ -123,8 +137,42 @@ internal object ProtocolProfiles {
             MessageRule(MessageKind.ACTION, 161, 0x163e, WireField(24, 4), WireField(110, 2), WireField(108, 2)),
         ),
     )
-    private val approved = listOf(legacy).associateBy { it.id }
+    private val builtInProfiles = listOf(
+        legacy,
+        CurrentProtocolProfiles.movementResource,
+        CurrentProtocolProfiles.movementPosition,
+        CurrentProtocolProfiles.ruDecember26,
+    )
 
-    /** Профиль выбирается явно при запуске. Неизвестный ID запрещает декодирование. */
-    fun selected(): ProtocolProfile? = approved[System.getProperty("bdotools.packetProfile", legacy.id)]
+    /** Встроенная схема по ID для явного выбора и офлайн-проверки. */
+    fun builtIn(id: String): ProtocolProfile? = builtInProfiles.find { it.id == id }
+
+    /**
+     * Профили для нового соединения. Явно заданный каталог имеет приоритет над [defaultCatalog].
+     * Явный ID ограничивает выбор одним профилем.
+     * Неизвестный ID возвращает один `null`, запрещая декодирование.
+     */
+    suspend fun forConnection(defaultCatalog: Path?, classKey: String?): List<ProtocolProfile?> = candidates(
+        System.getProperty("bdotools.packetProfiles") ?: defaultCatalog?.toString(),
+        System.getProperty("bdotools.packetProfile"),
+        classKey,
+    )
+
+    /** Загружает свежий снимок каталога [catalogPath] или ограничивает выбор профилем [selectedId]. */
+    suspend fun candidates(catalogPath: String?, selectedId: String?, classKey: String? = null): List<ProtocolProfile?> {
+        selectedId?.let(::builtIn)?.let { return listOf(it) }
+        val external = if (catalogPath == null) emptyList() else withContext(Dispatchers.IO) {
+            loadProtocolProfiles(catalogPath).filterNot { builtIn(it.id) != null }
+        }
+        val defaults = when (classKey) {
+            CharacterClass.Striker.key, null -> listOf(
+                CurrentProtocolProfiles.ruDecember26, CurrentProtocolProfiles.movementResource, legacy,
+            )
+            else -> listOf(CurrentProtocolProfiles.forClass(classKey) ?: legacy)
+        }
+        return if (selectedId == null) defaults + external.take(MAX_CANDIDATES - defaults.size)
+        else listOf(external.find { it.id == selectedId })
+    }
+
+    private const val MAX_CANDIDATES = 8
 }

@@ -19,13 +19,19 @@ import com.layzen.bdotools.uikit.icons.icon
 import com.layzen.bdotools.uikit.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 
-/** Щиты защиты в верхнем правом углу умения схемы и круглые значки контролей по его нижнему краю. */
+/** Щиты защиты в верхнем правом углу умения оверлея и круглые значки контролей по его нижнему краю. */
 @Composable
-internal fun SchemaSkillMarks(traits: SkillTraits?, shields: Boolean, controls: Boolean, content: @Composable () -> Unit) {
+internal fun SchemaSkillMarks(
+    traits: SkillTraits?,
+    shields: Boolean,
+    controls: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val protections = if (shields) traits?.protections.orEmpty().toList() else emptyList()
     val colors = protections.associateWith { shieldColor(it) }
     val outline = AppTheme.colors.track
-    Box {
+    Box(modifier) {
         content()
         if (protections.isNotEmpty()) Canvas(Modifier.matchParentSize()) {
             protections.asReversed().forEachIndexed { index, protection ->

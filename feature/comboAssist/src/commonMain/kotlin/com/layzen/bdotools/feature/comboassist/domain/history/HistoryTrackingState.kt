@@ -1,6 +1,6 @@
 package com.layzen.bdotools.feature.comboassist.domain.history
 
-/** Готовность автоматического трекера по данным PktMon. */
+/** Готовность выбранного источника автоматического трекера. */
 enum class HistoryTrackingState {
     Inactive,
     Initializing,

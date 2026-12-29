@@ -23,6 +23,10 @@ fun main(args: Array<String>) {
 
 /** Выполняет команду, возвращая только обезличенный текстовый отчёт. */
 internal fun protocolCommand(args: List<String>): String = when (args.firstOrNull()) {
+    "discover" -> {
+        require(args.size == 3)
+        discoverActions(Path.of(args[1]), args[2].split(',').map(String::toInt))
+    }
     "inspect" -> {
         require(args.size in 3..4)
         inspect(loadProfile(args[1]), Path.of(args[2]), args.getOrNull(3)?.toInt() ?: 8889)
@@ -54,7 +58,7 @@ internal fun protocolCommand(args: List<String>): String = when (args.firstOrNul
             Path.of(args[4]), loadAnnotations(Path.of(args[5])),
         )
     }
-    else -> throw IllegalArgumentException("Expected inspect, compare, propose or verify")
+    else -> throw IllegalArgumentException("Expected discover, inspect, compare, propose or verify")
 }
 
 private data class LabeledCapture(val profile: ProtocolProfile, val path: Path, val labels: Annotations) {

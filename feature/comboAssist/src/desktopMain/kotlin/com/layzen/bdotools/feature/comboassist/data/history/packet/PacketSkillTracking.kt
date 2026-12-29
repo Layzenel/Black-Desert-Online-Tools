@@ -12,6 +12,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
@@ -22,13 +24,14 @@ import java.nio.file.Path
 private val captureLock = Mutex()
 
 /** Шаги автоматического трекера поступают исключительно из PktMon. */
-internal fun packetSkills(logFile: Path?, character: StateFlow<Long>): Flow<Int> = channelFlow<Int> {
+internal fun packetSkills(logFile: Path?, character: StateFlow<Long>, classKey: Flow<String?>): Flow<Int> = channelFlow<Int> {
     captureLock.withLock {
         try {
             val log = WatchLog(logFile)
-            character.collectLatest {
+            val catalog = logFile?.resolveSibling("packet-profiles.json")
+            character.combine(classKey, ::Pair).distinctUntilChanged().collectLatest { (_, activeClass) ->
                 PacketTracking.state.value = HistoryTrackingState.Initializing
-                observePackets(log)
+                observePackets(log, catalog, activeClass)
             }
         } finally {
             PacketTracking.state.value = HistoryTrackingState.Inactive
@@ -36,11 +39,10 @@ internal fun packetSkills(logFile: Path?, character: StateFlow<Long>): Flow<Int>
     }
 }.flowOn(Dispatchers.IO)
 
-private suspend fun ProducerScope<Int>.observePackets(log: WatchLog) {
+private suspend fun ProducerScope<Int>.observePackets(log: WatchLog, catalog: Path?, classKey: String?) {
     var lastStatus = ""
     var connection: GameConnection? = null
     var reader: PacketSkillReader? = null
-    val profile = ProtocolProfiles.selected()
     fun status(message: String) {
         if (message != lastStatus) log.line(log.nowMs(), "PktMon: $message")
         lastStatus = message
@@ -50,10 +52,13 @@ private suspend fun ProducerScope<Int>.observePackets(log: WatchLog) {
             try {
                 val game = checkNotNull(GameConnection.current()) { "No game connection" }
                 val activeReader = if (connection == game) checkNotNull(reader) else {
+                    val profiles = ProtocolProfiles.forConnection(catalog, classKey)
                     reader?.finish()
-                    connection = game
-                    status("new stream")
-                    PacketSkillReader(log, profile).also { reader = it }
+                    status("new stream class=${classKey ?: "unknown"}")
+                    PacketSkillReader(log, profiles).also {
+                        reader = it
+                        connection = game
+                    }
                 }
                 PktMonCapture().collect(game) { sequence, payload, capturedMs ->
                     activeReader.read(

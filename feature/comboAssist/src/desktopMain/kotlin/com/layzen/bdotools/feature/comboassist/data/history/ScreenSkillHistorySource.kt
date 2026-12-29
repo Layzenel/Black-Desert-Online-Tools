@@ -1,5 +1,20 @@
 package com.layzen.bdotools.feature.comboassist.data.history
 
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingState
+import com.layzen.bdotools.feature.comboassist.domain.history.ScreenHistoryState
+import com.layzen.bdotools.feature.comboassist.data.keys.KeyStepWatch
+import com.layzen.bdotools.feature.comboassist.data.resource.ResourceWatch
+import com.layzen.bdotools.feature.comboassist.data.slots.CooldownSlotWatch
+import com.layzen.bdotools.feature.comboassist.data.slots.HistoryMerge
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingArea
+import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.FlowCollector
+import kotlin.time.TimeSource
 import com.layzen.bdotools.core.folder.GameFolderSettings
 import com.layzen.bdotools.core.game.readGameOptionsResolution
 import com.layzen.bdotools.feature.comboassist.data.history.packet.packetSkills
@@ -27,12 +42,21 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.awt.Robot
 
-/** Умения получает PktMon. Экран используется для подсказок слотов и режима гнева. */
+/** Источник умений для выбранного режима и общих подсказок оверлея. */
 internal class ScreenSkillHistorySource : SkillHistorySource {
     override val supported: Boolean = true
+    override val screenTrackingState = MutableStateFlow(HistoryTrackingState.Inactive)
 
     /** Слоты персонажа, последнего узнанного в [playedSlots]: по ним проверяется, видны ли слоты. */
     @Volatile private var played: SlotLayout? = null
+
+    private val historyTracking = DesktopHistoryTracking()
+
+    override fun observeHistoryTracking(): Flow<ScreenHistoryState> = historyTracking.observe()
+    override suspend fun beginHistoryAreaSelection() = historyTracking.beginSelection()
+    override fun confirmHistoryArea(area: HistoryTrackingArea) = historyTracking.confirm(area)
+    override fun cancelHistoryAreaSelection() = historyTracking.cancel()
+    override fun resetHistoryArea() = historyTracking.reset()
 
     private val character = CharacterSession()
 
@@ -63,11 +87,94 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
     /** Сравнение со слотами; создаётся заново, только когда добавились иконки, — так уменьшенные иконки не пересчитываются. */
     private var slotMatcher = IconMatcher(emptyMap(), emptySet())
 
-    override fun watch(): Flow<Int> = flow {
+    override fun watch(classKey: Flow<String?>): Flow<Int> = flow {
         val folder = GameFolderSettings().folder
         val logFile = folder?.resolve("BDO Tools")?.resolve("comboAssist")?.resolve("watch.log")
-        emitAll(packetSkills(logFile, character.generation))
+        emitAll(packetSkills(logFile, character.generation, classKey))
     }.flowOn(Dispatchers.IO)
+
+    override fun watchScreen(
+        icons: Map<Int, ByteArray>,
+        preferred: Set<Int>,
+        keySteps: () -> List<KeyStep>,
+    ): Flow<Int> = flow<Int> {
+        screenTrackingState.value = HistoryTrackingState.Initializing
+        scanScreen(icons, preferred, keySteps)
+    }.catch {
+        screenTrackingState.value = HistoryTrackingState.Unavailable
+        awaitCancellation()
+    }.onCompletion {
+        screenTrackingState.value = HistoryTrackingState.Inactive
+    }.flowOn(Dispatchers.IO)
+
+    private suspend fun FlowCollector<Int>.scanScreen(
+        icons: Map<Int, ByteArray>,
+        preferred: Set<Int>,
+        keySteps: () -> List<KeyStep>,
+    ) {
+        val settings = GameFolderSettings()
+        val folder = settings.folder
+        val log = WatchLog(folder?.resolve("BDO Tools")?.resolve("comboAssist")?.resolve("history.log"))
+        val matcher = IconMatcher(icons, preferred)
+        val robot = Robot()
+        val start = TimeSource.Monotonic.markNow()
+        val accountDir = folder?.let { SlotLayoutFiles.accountDir(it, settings.account) }
+        val accountText = accountDir?.let(SlotLayoutFiles::accountText)
+        val height = folder?.let(::readGameOptionsResolution)?.second
+        historyTracking.refresh()
+        val historyReader = HistoryFrameReader(matcher::match, log, { geometry ->
+            captureScreen(robot, geometry.logicalRect, geometry.width, geometry.height)
+        })
+        val slots = CooldownSlotWatch({
+            if (folder != null && accountDir != null) SlotLayoutFiles.readAll(folder, accountDir) else emptyMap()
+        }, matcher, log, icons.keys)
+        val merge = HistoryMerge()
+        val resource = ResourceWatch.of(accountText, height, log)
+        log.line(0, "start: history ${historyTracking.current}, icons ${icons.size}, combo ${preferred.size}")
+        var gameActive = false
+        var checkedAt = -FOREGROUND_CHECK_MS
+        KeyStepWatch(log).use { keys ->
+            while (true) {
+                val now = start.elapsedNow().inWholeMilliseconds
+                // игра не на переднем плане — экран не снимается: свёрнутая или в другом окне игра ничего не применяет
+                if (now - checkedAt >= FOREGROUND_CHECK_MS) {
+                    gameActive = isGameForeground()
+                    checkedAt = now
+                }
+                if (!gameActive) {
+                    keys.onFrame(now, active = false, played?.keys, keySteps, merge, resource = null)
+                    delay(PAUSED_MS)
+                    continue
+                }
+                screenTrackingState.value = HistoryTrackingState.Ready
+                val area = historyTracking.captureArea()
+                historyReader.read(area, now)?.let { skillNo ->
+                    // выбор или смена настроек могли произойти во время захвата кадра
+                    if (area != null && historyTracking.captureArea() == area) {
+                        historyTracking.recognized(area)
+                        emitAll(merge.onHistory(skillNo, now), now, log, history = skillNo)
+                    }
+                }
+                slots.onFrame(robot, now).forEach { skillNo ->
+                    log.line(now, "slot $skillNo on cooldown")
+                    merge.onSlot(skillNo, now)
+                }
+                val drops = resource.onFrame(robot, now)
+                keys.onFrame(now, active = true, played?.keys, keySteps, merge, drops)
+                emitAll(merge.onTick(now), now, log, history = null)
+                // период кадра считается от его начала: время снимков и разбора не прибавляется к паузе
+                delay((FRAME_MS - (start.elapsedNow().inWholeMilliseconds - now)).coerceAtLeast(MIN_PAUSE_MS))
+            }
+        }
+    }
+
+    /** Выпускает умения [skills]; все, кроме узнанного в истории [history], дописаны слотом или клавишами — это видно в журнале. */
+    private suspend fun FlowCollector<Int>.emitAll(skills: List<Int>, now: Long, log: WatchLog, history: Int?) {
+        skills.forEach { skillNo ->
+            if (skillNo != history) log.line(now, "skill $skillNo added without history (slot or keys)")
+            emit(skillNo)
+        }
+    }
 
     override suspend fun playedSlots(icon: suspend (Int) -> ByteArray?): List<ScreenSlot>? = withContext(Dispatchers.IO) {
         // игра не на переднем плане — программа за ней не следит: ни снимков экрана, ни чтения файлов, ни загрузки иконок
@@ -100,6 +207,14 @@ internal class ScreenSkillHistorySource : SkillHistorySource {
     }
 
     private companion object {
+        /** Период кадра и минимальная пауза между снимками. */
+        const val FRAME_MS = 33L
+        const val MIN_PAUSE_MS = 5L
+
+        /** Проверка фокуса игры и пауза в фоне. */
+        const val FOREGROUND_CHECK_MS = 300L
+        const val PAUSED_MS = 300L
+
         /** Сколько иконок слотов качать одновременно. */
         const val ICON_DOWNLOADS = 16
 

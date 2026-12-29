@@ -15,9 +15,8 @@ import com.layzen.bdotools.feature.comboassist.domain.tracker.TrackerEvent
  * @property pass номер прохода; 0 — комбо ещё не начато
  * @property cooldownLeft сколько осталось до отката, мс, по номеру навыка (только умения на перезарядке)
  * @property filler умение-филлер на время ожидания или `null`
- * @property pool умения пула комбо: трекер показывает их всегда, отдельно от пути
  * @property cellKeys выбранные в редакторе команды шагов ([com.layzen.bdotools.feature.comboassist.domain.combo.ComboCell.keys])
- * @property previousSkill последнее применённое умение: по нему выбирается строка команды следующего
+ * @property previousSkill последний засчитанный шаг или вход в восстановление связки для выбора строки команды
  * @property event последнее событие трекера, пока оно свежее
  * @property nowMs момент снимка
  */
@@ -30,7 +29,6 @@ data class OverlayState(
     val pass: Int = 0,
     val cooldownLeft: Map<Int, Long> = emptyMap(),
     val filler: Int? = null,
-    val pool: List<Int> = emptyList(),
     val cellKeys: Map<CellAt, Set<String>> = emptyMap(),
     val previousSkill: Int? = null,
     val event: TrackerEvent? = null,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -53,7 +55,7 @@ import com.layzen.bdotools.uikit.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-/** Ряды опциональных умений и филлеров под схемой комбо. */
+/** Прокручиваемые ряды дополнительных умений с доступной кнопкой добавления. */
 @Composable
 internal fun ExtraSkillsEditor(state: ComboState, onEvent: (ComboEvent) -> Unit, loadDetails: suspend (Int) -> SkillDetails?, paletteDrag: PaletteDrag) {
     val combo = state.edited ?: return
@@ -126,24 +128,32 @@ private fun ExtraSkillIcons(
     onRemove: (Int) -> Unit,
     onMove: ((Int, Int) -> Unit)?,
 ) {
-    val step = with(LocalDensity.current) { (ComboDimens.editorIcon + AppTheme.dimens.spaceXs).toPx() }
+    val spacing = AppTheme.dimens.spaceXs
+    val step = with(LocalDensity.current) { (ComboDimens.editorIcon + spacing).toPx() }
     var dragged by remember { mutableStateOf<Int?>(null) }
     var offset by remember { mutableFloatStateOf(0f) }
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceXs)) {
-        skills.forEach { skillNo ->
-            val drag = onMove?.let { move ->
-                PoolDrag(
-                    onStart = { dragged = skillNo; offset = 0f },
-                    onMove = { offset += it },
-                    onEnd = {
-                        val by = (offset / step).roundToInt()
-                        if (by != 0) move(skillNo, by)
-                        dragged = null
-                    },
-                    onCancel = { dragged = null },
-                )
+    Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
+        if (skills.isNotEmpty()) {
+            Row(
+                Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(spacing),
+            ) {
+                skills.forEach { skillNo ->
+                    val drag = onMove?.let { move ->
+                        PoolDrag(
+                            onStart = { dragged = skillNo; offset = 0f },
+                            onMove = { offset += it },
+                            onEnd = {
+                                val by = (offset / step).roundToInt()
+                                if (by != 0) move(skillNo, by)
+                                dragged = null
+                            },
+                            onCancel = { dragged = null },
+                        )
+                    }
+                    ExtraSkill(skillNo, items[skillNo], if (dragged == skillNo) offset else null, drag, { onRemove(skillNo) }, loadDetails)
+                }
             }
-            ExtraSkill(skillNo, items[skillNo], if (dragged == skillNo) offset else null, drag, { onRemove(skillNo) }, loadDetails)
         }
         var open by remember { mutableStateOf(false) }
         AddCellSlot(addLabel) { open = true }

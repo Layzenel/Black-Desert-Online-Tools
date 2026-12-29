@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.comboassist.presentation.event
 
+import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingArea
+import com.layzen.bdotools.feature.comboassist.domain.history.TrackingMode
 import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.feature.comboassist.domain.skill.ComboStance
 import com.layzen.bdotools.feature.comboassist.domain.combo.CellAt
@@ -9,6 +11,13 @@ import com.layzen.bdotools.feature.comboassist.presentation.state.ComboMode
 
 /** Действия игрока на экране комбо. */
 sealed interface ComboEvent {
+    data class SetTrackingMode(val mode: TrackingMode) : ComboEvent
+    data object SelectHistoryArea : ComboEvent
+    data class ConfirmHistoryArea(val area: HistoryTrackingArea) : ComboEvent
+    data object CancelHistoryArea : ComboEvent
+    data object ResetHistoryArea : ComboEvent
+    data object ToggleKeyTracked : ComboEvent
+
     data class SelectCombo(val id: String) : ComboEvent
     data object NewCombo : ComboEvent
     data class Rename(val name: String) : ComboEvent
@@ -85,6 +94,30 @@ sealed interface ComboEvent {
     data class Press(val skillNo: Int) : ComboEvent
     data object ToggleSchema : ComboEvent
 
+    /** Задать ориентацию схемы выбранного комбо. */
+    data class SetSchemaVertical(val vertical: Boolean) : ComboEvent
+
+    /** Показывать отдельное окно перезарядок опциональных умений. */
+    data class SetPoolShown(val shown: Boolean) : ComboEvent
+
+    /** Задать ориентацию окна перезарядок опциональных умений. */
+    data class SetPoolVertical(val vertical: Boolean) : ComboEvent
+
+    /** Показывать команды под опциональными умениями. */
+    data class SetPoolKeys(val shown: Boolean) : ComboEvent
+
+    /** Показывать щиты защиты на опциональных умениях. */
+    data class SetPoolShields(val shown: Boolean) : ComboEvent
+
+    /** Показывать значки контролей на опциональных умениях. */
+    data class SetPoolControls(val shown: Boolean) : ComboEvent
+
+    /** Переместить откаты опциональных умений внутрь трекера или вернуть в отдельное окно. */
+    data class SetPoolInTracker(val embedded: Boolean) : ComboEvent
+
+    /** Показать название текущего умения в трекере. */
+    data class SetTrackerSkillName(val shown: Boolean) : ComboEvent
+
     /** Из меню оверлея: показывать под умениями схемы клавиши их применения. */
     data object ToggleSchemaKeys : ComboEvent
 
@@ -98,7 +131,6 @@ sealed interface ComboEvent {
 
     /** Закрыть окно «Как работает трекер»: при следующем открытии вкладки оно само больше не появится. */
     data object CloseTrackerNotice : ComboEvent
-    data object ToggleVertical : ComboEvent
     data class SetOverlayStyle(val style: OverlayStyle) : ComboEvent
 
     /** Из меню оверлея: открыть комбо [id] в оверлее и сразу следить за игрой. */

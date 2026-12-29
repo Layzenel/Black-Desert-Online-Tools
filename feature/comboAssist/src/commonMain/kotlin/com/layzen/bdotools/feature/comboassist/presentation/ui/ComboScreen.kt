@@ -225,7 +225,7 @@ fun ComboScreen(state: ComboState, canWatchGame: Boolean, onEvent: (ComboEvent) 
             rage = true,
         )
     }
-    if (state.trackerNotice) TrackerNoticeDialog { onEvent(ComboEvent.CloseTrackerNotice) }
+    if (state.trackerNotice) TrackerNoticeDialog(state.trackingMode) { onEvent(ComboEvent.CloseTrackerNotice) }
     val deleted = state.combo
     if (state.deleteAsked && deleted != null) {
         val name = deleted.name.ifBlank { stringResource(Res.string.combo_untitled) }

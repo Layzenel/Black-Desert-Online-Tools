@@ -6,6 +6,7 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.ComboCell
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboColumn
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboRage
 import com.layzen.bdotools.feature.comboassist.domain.settings.OverlaySettings
+import com.layzen.bdotools.feature.comboassist.domain.history.TrackingMode
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -27,6 +28,14 @@ private class SettingsDto(
     val resetSeconds: Int = 5,
     val schemaShields: Boolean = false,
     val schemaControls: Boolean = false,
+    val poolShown: Boolean = true,
+    val poolVertical: Boolean = false,
+    val poolKeys: Boolean = false,
+    val poolShields: Boolean = false,
+    val poolControls: Boolean = false,
+    val poolInTracker: Boolean = false,
+    val useSkillHistory: Boolean = true,
+    val trackerSkillName: Boolean = true,
 )
 
 /** Комбо в файле; колонка — либо `cell`, либо `lanes`. */
@@ -38,6 +47,7 @@ private class ComboDto(
     val columns: List<ColumnDto> = emptyList(),
     val fillers: List<Int> = emptyList(),
     val pool: List<Int> = emptyList(),
+    val keyTracked: List<Int> = emptyList(),
     val vertical: Boolean = false,
     val overlayStyle: String = OverlayStyle.Next.name,
     val rage: RageDto? = null,
@@ -67,6 +77,7 @@ internal fun parseCombos(text: String): List<Combo> = json.decodeFromString<Comb
         columns = dto.columns.withoutOptional(),
         fillers = dto.fillers,
         pool = (dto.pool + dto.columns.optionalSkills()).distinct(),
+        keyTracked = dto.keyTracked.toSet(),
         vertical = dto.vertical,
         overlayStyle = OverlayStyle.entries.firstOrNull { it.name == dto.overlayStyle } ?: OverlayStyle.Next,
         rage = dto.rage?.let { rage -> ComboRage(rage.columns.withoutOptional(), rage.fillers, (rage.pool + rage.columns.optionalSkills()).distinct()) },
@@ -75,7 +86,29 @@ internal fun parseCombos(text: String): List<Combo> = json.decodeFromString<Comb
 
 /** Настройки оверлея из файла комбо; неверный файл — исключение, как у [parseCombos]. */
 internal fun parseSettings(text: String): OverlaySettings =
-    json.decodeFromString<ComboFileDto>(text).settings.let { OverlaySettings(it.slotTooltips, it.comboScale, it.comboOpacity, it.schemaShown, it.schemaKeys, it.slotShields, it.slotControls, it.trackerNoticeSeen, it.resetSeconds, it.schemaShields, it.schemaControls) }
+    json.decodeFromString<ComboFileDto>(text).settings.let {
+        OverlaySettings(
+            slotTooltips = it.slotTooltips,
+            comboScale = it.comboScale,
+            comboOpacity = it.comboOpacity,
+            schemaShown = it.schemaShown,
+            schemaKeys = it.schemaKeys,
+            slotShields = it.slotShields,
+            slotControls = it.slotControls,
+            trackerNoticeSeen = it.trackerNoticeSeen,
+            resetSeconds = it.resetSeconds,
+            schemaShields = it.schemaShields,
+            schemaControls = it.schemaControls,
+            poolShown = it.poolShown,
+            poolVertical = it.poolVertical,
+            poolKeys = it.poolKeys,
+            poolShields = it.poolShields,
+            poolControls = it.poolControls,
+            poolInTracker = it.poolInTracker,
+            trackingMode = if (it.useSkillHistory) TrackingMode.History else TrackingMode.Packets,
+            trackerSkillName = it.trackerSkillName,
+        )
+    }
 
 /** Записывает комбо [combos] и настройки [settings] в формат файла. */
 internal fun combosJson(combos: List<Combo>, settings: OverlaySettings = OverlaySettings()): String = json.encodeToString(
@@ -89,12 +122,33 @@ internal fun combosJson(combos: List<Combo>, settings: OverlaySettings = Overlay
                 columns = combo.columns.map { it.toDto() },
                 fillers = combo.fillers,
                 pool = combo.pool,
+                keyTracked = combo.keyTracked.sorted(),
                 vertical = combo.vertical,
                 overlayStyle = combo.overlayStyle.name,
                 rage = combo.rage?.let { rage -> RageDto(rage.columns.map { it.toDto() }, rage.fillers, rage.pool) },
             )
         },
-        settings = settings.let { SettingsDto(it.slotTooltips, it.comboScale, it.comboOpacity, it.schemaShown, it.schemaKeys, it.slotShields, it.slotControls, it.trackerNoticeSeen, it.resetSeconds, it.schemaShields, it.schemaControls) },
+        settings = SettingsDto(
+            slotTooltips = settings.slotTooltips,
+            comboScale = settings.comboScale,
+            comboOpacity = settings.comboOpacity,
+            schemaShown = settings.schemaShown,
+            schemaKeys = settings.schemaKeys,
+            slotShields = settings.slotShields,
+            slotControls = settings.slotControls,
+            trackerNoticeSeen = settings.trackerNoticeSeen,
+            resetSeconds = settings.resetSeconds,
+            schemaShields = settings.schemaShields,
+            schemaControls = settings.schemaControls,
+            poolShown = settings.poolShown,
+            poolVertical = settings.poolVertical,
+            poolKeys = settings.poolKeys,
+            poolShields = settings.poolShields,
+            poolControls = settings.poolControls,
+            poolInTracker = settings.poolInTracker,
+            useSkillHistory = settings.trackingMode == TrackingMode.History,
+            trackerSkillName = settings.trackerSkillName,
+        ),
     ),
 )
 

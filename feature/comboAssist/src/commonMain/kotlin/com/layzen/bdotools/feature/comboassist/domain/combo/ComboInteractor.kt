@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.comboassist.domain.combo
 
+import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
+import com.layzen.bdotools.feature.comboassist.domain.keys.KeyCommand
 import com.layzen.bdotools.core.game.CharacterClass
 import com.layzen.bdotools.core.skill.domain.CrowdControl
 import com.layzen.bdotools.core.skill.domain.Skill
@@ -44,7 +46,7 @@ class ComboInteractor(
     fun rageActive(): Flow<Boolean> = history.rageActive()
 
     /** Умения текущего персонажа из PktMon. */
-    fun watchGame(): Flow<Int> = history.watch()
+    fun watchGame(classKey: Flow<String?>): Flow<Int> = history.watch(classKey)
 
     /**
      * Персонаж, которым сейчас играют, по слотам перезарядок на экране, или `null`, если не понять. Класс — тот,
@@ -72,6 +74,21 @@ class ComboInteractor(
 
     /** Сохраняет новый порядок комбо [ids]. */
     suspend fun reorder(ids: List<String>) = combos.reorder(ids)
+
+    /** Команды для подтверждаемых вводом шагов и признаки заметного расхода ресурса. */
+    suspend fun keyCommands(skillNos: Set<Int>): Map<Int, KeyCommand> = coroutineScope {
+        skillNos.map { no -> async { no to catalog.details(no)?.text(COOLDOWN_LANGUAGE) } }
+            .awaitAll()
+            .mapNotNull { (no, text) ->
+                val variants = text?.command?.let(::keyVariants)?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                no to KeyCommand(variants, visibleSpend = text.requiredMp >= VISIBLE_RESOURCE_SPEND)
+            }
+            .toMap()
+    }
+
+    /** Объединяет наблюдения истории, слотов и ввода в экранном режиме. */
+    fun watchScreen(icons: Map<Int, ByteArray>, preferred: Set<Int>, keySteps: () -> List<KeyStep>): Flow<Int> =
+        history.watchScreen(icons, preferred, keySteps)
 
     /** Настройки оверлея. */
     suspend fun settings(): OverlaySettings = combos.settings()
@@ -144,6 +161,9 @@ class ComboInteractor(
         /** Перезарядка одинакова на всех языках: берётся из английского текста. */
         const val COOLDOWN_LANGUAGE = "en"
 
+
+        /** Минимальный расход ресурса, заметный на полоске при подтверждении ввода. */
+        const val VISIBLE_RESOURCE_SPEND = 20
 
         /** Строка урона тултипа: проценты с числом ударов или «damage … x множитель», теги цвета между ними. */
         val DAMAGE = Regex("""\d%\s*x\s*\d|damage.{0,80}x\s*[\d.]+""", RegexOption.IGNORE_CASE)

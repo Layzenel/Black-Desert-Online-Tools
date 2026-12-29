@@ -1,5 +1,9 @@
 package com.layzen.bdotools.feature.comboassist.data.history.packet.offline
 
+import com.layzen.bdotools.feature.comboassist.data.history.packet.ProtocolProfileFile as ProfileFile
+import com.layzen.bdotools.feature.comboassist.data.history.packet.ProtocolProfileFile.Field as FieldFile
+import com.layzen.bdotools.feature.comboassist.data.history.packet.ProtocolProfileFile.Frame as FrameFile
+import com.layzen.bdotools.feature.comboassist.data.history.packet.ProtocolProfileFile.Rule as RuleFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files

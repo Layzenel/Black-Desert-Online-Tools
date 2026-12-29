@@ -6,7 +6,7 @@ package com.layzen.bdotools.feature.comboassist.domain.combo
  *
  * @property columns колонки по порядку
  * @property fillers умения, которые оверлей предлагает, пока ждёт перезарядку
- * @property pool умения, которые трекер показывает всегда ([Combo.pool])
+ * @property pool опциональные умения для окна перезарядок ([Combo.pool])
  */
 data class ComboRage(val columns: List<ComboColumn>, val fillers: List<Int> = emptyList(), val pool: List<Int> = emptyList()) {
     companion object {
