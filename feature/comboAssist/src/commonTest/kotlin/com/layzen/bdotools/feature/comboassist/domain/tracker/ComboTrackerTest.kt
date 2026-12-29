@@ -76,26 +76,63 @@ class ComboTrackerTest {
     }
 
     @Test
-    fun chainRescuedThroughAnotherLauncher() {
+    fun laterComboSkillInterruptsAChainWithoutJumpingToThatSkill() {
         val combo = Combo(
+            id = "c", name = "c", classKey = "striker",
+            columns = listOf(
+                ComboColumn.Single(ComboCell(CRIMSON_FANG)),
+                ComboColumn.Single(ComboCell(DEATHSTRIKE, chain = true)),
+                ComboColumn.Single(ComboCell(BOMBARDMENT, chain = true)),
+                ComboColumn.Single(ComboCell(ANKLE_HOOK)),
+                ComboColumn.Single(ComboCell(ROARING_TIGER)),
+            ),
+        )
+        val tracker = tracker(combo)
+        tracker.onSkill(CRIMSON_FANG, 0)
+        val event = assertIs<TrackerEvent.Off>(tracker.onSkill(ROARING_TIGER, step))
+        assertIs<ChainRecovery.Skip>(event.chain)
+        assertEquals(ANKLE_HOOK, tracker.planner.predict(tracker.state, step).first().skillNo)
+        assertEquals(null, tracker.state.previousSkill)
+    }
+
+    private fun rescueTracker() = tracker(
+        Combo(
             id = "c", name = "c", classKey = "striker", fillers = listOf(ANKLE_HOOK, ADAMANTINE),
             columns = listOf(
                 ComboColumn.Single(ComboCell(CRIMSON_FANG)),
                 ComboColumn.Single(ComboCell(DEATHSTRIKE, chain = true)),
                 ComboColumn.Single(ComboCell(BOMBARDMENT, chain = true)),
             ),
-        )
-        val tracker = tracker(combo)
+        ),
+    )
+
+    @Test
+    fun chainRescuedThroughAnotherLauncher() {
+        val tracker = rescueTracker()
         tracker.onSkill(CRIMSON_FANG, 0)
         val event = tracker.onSkill(ANKLE_HOOK, step)
         assertEquals(ChainRecovery.Rescue(tracker.graph[1], ADAMANTINE), event.chain)
         val entry = tracker.planner.predict(tracker.state, 2 * step).first()
         assertTrue(entry.isEntry && entry.skillNo == ADAMANTINE)
         tracker.onSkill(ADAMANTINE, 2 * step)
+        assertEquals(ADAMANTINE, tracker.state.previousSkill)
         assertIs<TrackerEvent.Step>(tracker.onSkill(DEATHSTRIKE, 3 * step))
         assertEquals("2", tracker.label())
         assertEquals(1, tracker.state.pass)
         assertTrue(tracker.state.burned.isEmpty())
+    }
+
+    @Test
+    fun unrelatedSkillInterruptsArmedRescue() {
+        val tracker = rescueTracker()
+        tracker.onSkill(CRIMSON_FANG, 0)
+        tracker.onSkill(ANKLE_HOOK, step)
+        assertTrue(assertIs<TrackerEvent.Step>(tracker.onSkill(ADAMANTINE, 2 * step)).rescueEntry)
+
+        assertNotNull(assertIs<TrackerEvent.Off>(tracker.onSkill(SUPPRESSION, 3 * step)).chain)
+        assertTrue(tracker.state.rescue?.armed != true)
+        assertEquals(null, tracker.state.previousSkill)
+        assertTrue(tracker.planner.predict(tracker.state, 3 * step).isNotEmpty())
     }
 
     @Test
@@ -124,21 +161,104 @@ class ComboTrackerTest {
     }
 
     @Test
-    fun outOfOrderSkillMovesPositionToIt() {
-        val tracker = tracker()
-        val (_, t) = tracker.follow(1)
-        val event = tracker.onSkill(ROARING_TIGER, t)
-        assertIs<TrackerEvent.ErrorForward>(event)
-        assertEquals("6.1", tracker.label()) // позиция — на нажатом умении, подсказка — со следующего за ним
-        assertEquals(StrikerFixture.KNEE_HAMMER, tracker.planner.predict(tracker.state, t + step).first().skillNo)
+    fun shortIdleDeadlineWaitsForChainTimeoutAndItsRecovery() {
+        val combo = Combo(
+            id = "c", name = "c", classKey = "striker",
+            columns = listOf(
+                ComboColumn.Single(ComboCell(CRIMSON_FANG)),
+                ComboColumn.Single(ComboCell(DEATHSTRIKE, chain = true)),
+                ComboColumn.Single(ComboCell(BOMBARDMENT, chain = true)),
+                ComboColumn.Single(ComboCell(ANKLE_HOOK)),
+            ),
+        )
+        val tracker = ComboTracker(combo, StrikerFixture.skills, TrackerSettings(idleMs = 1_000))
+        tracker.onSkill(CRIMSON_FANG, 0)
+        assertEquals(null, tracker.tick(1_100))
+        assertEquals(DEATHSTRIKE, tracker.planner.predict(tracker.state, 1_100).first().skillNo)
+
+        assertIs<ChainRecovery.Skip>(assertIs<TrackerEvent.ChainTimeout>(tracker.tick(1_501)).chain)
+        assertEquals(ANKLE_HOOK, tracker.planner.predict(tracker.state, 1_501).first().skillNo)
+        assertEquals(null, tracker.tick(2_500))
+        assertEquals(ResetReason.Idle, assertIs<TrackerEvent.Reset>(tracker.tick(2_502)).reason)
     }
 
     @Test
-    fun skillPressedInsteadOfFirstStartsComboFromIt() {
+    fun outOfOrderSkillKeepsPositionAndUpdatesItsCooldown() {
         val tracker = tracker()
-        tracker.onSkill(CRIMSON_FANG, 0) // вместо первого шага — третий
-        assertEquals("3", tracker.label())
-        assertEquals(DEATHSTRIKE, tracker.planner.predict(tracker.state, step).first().skillNo)
+        val (_, t) = tracker.follow(1)
+        val previous = tracker.state.previousSkill
+        val event = tracker.onSkill(ROARING_TIGER, t)
+        assertIs<TrackerEvent.Off>(event)
+        assertEquals("1.1", tracker.label())
+        assertEquals(previous, tracker.state.previousSkill)
+        assertEquals(5000L, tracker.state.cooldownLeft(ROARING_TIGER, t))
+        assertEquals(ADAMANTINE, tracker.planner.predict(tracker.state, t + step).first().skillNo)
+    }
+
+    @Test
+    fun laterSkillCannotStartTheCombo() {
+        val tracker = tracker()
+        assertIs<TrackerEvent.Off>(tracker.onSkill(CRIMSON_FANG, 0))
+        assertTrue(tracker.state.atStart)
+        assertEquals(null, tracker.state.previousSkill)
+        assertEquals(StrikerFixture.WOLF_FANG, tracker.planner.predict(tracker.state, step).first().skillNo)
+    }
+
+    @Test
+    fun repeatedUnrelatedSkillsDoNotResetTheComboButIdlingDoes() {
+        val route = listOf(CRIMSON_FANG, ANKLE_HOOK, ROARING_TIGER)
+        val combo = Combo("c", "c", "striker", columns = route.map { ComboColumn.Single(ComboCell(it)) })
+        val tracker = tracker(combo)
+        tracker.onSkill(CRIMSON_FANG, 0)
+        repeat(8) { index ->
+            val now = (index + 1) * step
+            assertIs<TrackerEvent.Off>(tracker.onSkill(SUPPRESSION, now))
+            assertEquals(null, tracker.tick(now))
+        }
+        assertEquals("1", tracker.label())
+        assertEquals(CRIMSON_FANG, tracker.state.previousSkill)
+        assertEquals(ANKLE_HOOK, tracker.planner.predict(tracker.state, 8 * step).first().skillNo)
+        assertIs<TrackerEvent.Step>(tracker.onSkill(ANKLE_HOOK, 8 * step))
+        assertEquals("2", tracker.label())
+
+        assertEquals(ResetReason.Idle, assertIs<TrackerEvent.Reset>(tracker.tick(11_500)).reason)
+        assertTrue(tracker.state.atStart)
+    }
+
+    @Test
+    fun burnedOpeningStepsReturnInTheNextPassAfterAnUnrelatedSkill() {
+        val route = listOf(CRIMSON_FANG, ANKLE_HOOK, ROARING_TIGER)
+        val combo = Combo("c", "c", "striker", columns = route.map { ComboColumn.Single(ComboCell(it)) })
+        val tracker = tracker(combo)
+        tracker.follow(3)
+        tracker.state.burned += setOf(0, 1)
+        assertIs<TrackerEvent.Off>(tracker.onSkill(SUPPRESSION, 3 * step))
+        assertEquals(route, tracker.planner.predict(tracker.state, 4 * step).map { it.skillNo })
+
+        assertTrue(assertIs<TrackerEvent.Step>(tracker.onSkill(CRIMSON_FANG, 4 * step)).wrapped)
+        assertEquals(2, tracker.state.pass)
+        assertTrue(tracker.state.burned.isEmpty())
+    }
+
+    @Test
+    fun skippedOpeningStepReturnsWhenBothForkExitsWrap() {
+        val combo = Combo(
+            id = "c", name = "c", classKey = "striker",
+            columns = listOf(
+                ComboColumn.Single(ComboCell(CRIMSON_FANG)),
+                ComboColumn.Single(ComboCell(ANKLE_HOOK)),
+                ComboColumn.Fork(List(2) { listOf(ComboCell(ROARING_TIGER)) }),
+            ),
+        )
+        val tracker = tracker(combo)
+        tracker.onSkill(CRIMSON_FANG, 0)
+        tracker.onSkill(ANKLE_HOOK, step)
+        assertIs<TrackerEvent.Step>(tracker.onSkill(ROARING_TIGER, 2 * step))
+        tracker.state.burned += 0
+        assertEquals(2, tracker.state.positions.size)
+        assertEquals(CRIMSON_FANG, tracker.planner.predict(tracker.state, 3 * step).first().skillNo)
+        assertTrue(assertIs<TrackerEvent.Step>(tracker.onSkill(CRIMSON_FANG, 3 * step)).wrapped)
+        assertTrue(tracker.state.burned.isEmpty())
     }
 
     @Test
@@ -177,7 +297,7 @@ class ComboTrackerTest {
         columns = listOf(
             ComboColumn.Fork(
                 listOf(
-                    listOf(ComboCell(StrikerFixture.KNEE_HAMMER), ComboCell(CRIMSON_FANG), ComboCell(DEATHSTRIKE, chain = true), ComboCell(BOMBARDMENT, chain = true)),
+                    listOf(ComboCell(CRIMSON_FANG), ComboCell(DEATHSTRIKE, chain = true), ComboCell(BOMBARDMENT, chain = true)),
                     listOf(ComboCell(CRIMSON_FANG), ComboCell(DEATHSTRIKE, chain = true), ComboCell(BOMBARDMENT, chain = true), ComboCell(ROARING_TIGER)),
                 ),
             ),
@@ -188,7 +308,7 @@ class ComboTrackerTest {
     fun chainBreaksEvenWhenPositionIsAmbiguous() {
         val tracker = tracker(twoLanes)
         tracker.onSkill(CRIMSON_FANG, 0) // с начала: Алый коготь есть в обеих ветках
-        val event = tracker.onSkill(StrikerFixture.ANKLE_HOOK, step)
+        val event = assertIs<TrackerEvent.Off>(tracker.onSkill(StrikerFixture.ANKLE_HOOK, step))
         assertNotNull(event.chain)
         assertTrue(tracker.state.burned.size >= 2)
     }

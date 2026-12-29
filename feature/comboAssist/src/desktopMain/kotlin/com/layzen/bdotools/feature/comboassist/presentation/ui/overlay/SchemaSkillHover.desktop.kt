@@ -26,6 +26,7 @@ import kotlin.math.roundToInt
 internal actual fun SchemaSkillHover(
     item: SkillItem?,
     loadDetails: suspend (Int) -> SkillDetails?,
+    preferVertical: Boolean,
     content: @Composable () -> Unit,
 ) {
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -54,5 +55,5 @@ internal actual fun SchemaSkillHover(
             }
         }
     }) { content() }
-    if (item != null && shown && cursorShown) anchor?.let { SchemaSkillTooltipWindow(item, it, loadDetails) }
+    if (item != null && shown && cursorShown) anchor?.let { SchemaSkillTooltipWindow(item, it, loadDetails, preferVertical) }
 }

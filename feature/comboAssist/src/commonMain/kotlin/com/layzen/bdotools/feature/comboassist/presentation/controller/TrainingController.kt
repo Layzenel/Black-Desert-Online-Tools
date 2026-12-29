@@ -1,5 +1,8 @@
 package com.layzen.bdotools.feature.comboassist.presentation.controller
 
+import com.layzen.bdotools.feature.comboassist.domain.graph.ComboNode
+import com.layzen.bdotools.feature.comboassist.domain.keys.KeyCommand
+import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
 import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import com.layzen.bdotools.feature.comboassist.domain.combo.cells
 import com.layzen.bdotools.feature.comboassist.domain.skill.ComboSkills
@@ -37,8 +40,27 @@ internal class TrainingController {
     /** Игрок применил [skillNo] в предпросмотре: засчитывается всегда, даже если по расчёту оно ещё на перезарядке. */
     fun press(skillNo: Int) { tracker?.let { record(it.onSkill(skillNo, nowMs())) } }
 
-    /** Умение [skillNo] подтверждено PktMon: оно точно вышло, перезарядку не проверяем. */
+    /** Умение [skillNo] распознано выбранным источником. */
     fun fromGame(skillNo: Int) { tracker?.let { record(it.onSkill(skillNo, nowMs())) } }
+
+    /** Шаги, для которых экранный режим сейчас может учитывать ввод. */
+    fun keySteps(commands: Map<Int, KeyCommand>): List<KeyStep> {
+        val tracker = tracker ?: return emptyList()
+        val now = tracker.planner.candidates(tracker.state)
+        val keyTracked = combo?.keyTracked.orEmpty()
+        // умения из истории и со слотов клавишами не подтверждаются: те источники точнее
+        fun step(node: ComboNode, after: Int?): KeyStep? {
+            val skillNo = node.skillNo
+            if (skillNo !in keyTracked) return null
+            val command = commands[skillNo]
+            // выбранная в редакторе команда — единственный вариант: остальные варианты игрок не жмёт
+            val variants = combo?.get(node.at)?.keys?.let(::listOf) ?: command?.variants ?: return null
+            return KeyStep(skillNo, after, variants, command?.visibleSpend ?: false)
+        }
+        val steps = now.mapNotNull { step(it, null) } + now.flatMap { node -> node.next.mapNotNull { step(it, node.skillNo) } }
+        return steps.distinct()
+    }
+
 
     /** Проверка по времени (обрыв связки, простой); `true`, если что-то случилось. */
     fun tick(): Boolean = tracker?.tick(nowMs())?.also(::record) != null
@@ -59,9 +81,8 @@ internal class TrainingController {
             pass = if (state.atStart) 0 else state.pass,
             cooldownLeft = state.readyAt.mapValues { (it.value - now).coerceAtLeast(0) }.filterValues { it > 0 },
             filler = tracker.planner.filler(state, combo?.fillers.orEmpty(), now, wait),
-            pool = combo?.pool.orEmpty(),
             cellKeys = combo?.cells().orEmpty().mapNotNull { (at, cell) -> cell.keys?.let { at to it } }.toMap(),
-            previousSkill = state.history.lastOrNull(),
+            previousSkill = state.previousSkill,
             event = lastEvent?.takeIf { now - lastEventMs < EVENT_FRESH_MS },
             nowMs = now,
         )

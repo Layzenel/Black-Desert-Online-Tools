@@ -25,6 +25,51 @@ class PacketSkillDecoderTest {
     }
 
     @Test
+    fun firstActionWaitsForSecondIndependentActorSignal() {
+        val movement = identity.copyOfRange(0, 70)
+        val position = identity.copyOfRange(70, identity.size)
+        for (delay in listOf(19, 92)) {
+            val clock = TestTimeSource()
+            val reader = PacketSkillDecoder(PlayerActorLock(clock), startsAligned = true)
+            assertEquals(emptyList(), reader.feed(0, movement + action))
+            clock += delay.milliseconds
+            assertEquals(listOf(5348), reader.feed((movement.size + action.size).toLong(), position))
+            assertEquals(1L, reader.diagnostics().counters.confirmedSkills)
+            assertEquals(0L, reader.diagnostics().counters.rejectedActions)
+        }
+    }
+
+    @Test
+    fun pendingActionIsDroppedOnTimeoutGapOrOtherActorConfirmation() {
+        val movement = identity.copyOfRange(0, 70)
+        val position = identity.copyOfRange(70, identity.size)
+        val initial = movement + action
+        val otherIdentity = frame(70, 0x1aa4, 50, 12) + frame(42, 0xcc8, 13, 12)
+        for ((delay, gap, next) in listOf(
+            Triple(101, 0, position),
+            Triple(19, 1, identity),
+            Triple(19, 0, otherIdentity),
+        )) {
+            val clock = TestTimeSource()
+            val reader = PacketSkillDecoder(PlayerActorLock(clock), startsAligned = true)
+            assertEquals(emptyList(), reader.feed(0, initial))
+            clock += delay.milliseconds
+            assertEquals(emptyList(), reader.feed(initial.size.toLong() + gap, next))
+            assertEquals(0L, reader.diagnostics().counters.confirmedSkills)
+            assertEquals(1L, reader.diagnostics().counters.rejectedActions)
+        }
+    }
+
+    @Test
+    fun firstActionInBackgroundIsNotDeferred() {
+        val reader = PacketSkillDecoder(startsAligned = true, canDeferAction = { false })
+        val movement = identity.copyOfRange(0, 70)
+        val position = identity.copyOfRange(70, identity.size)
+        assertEquals(emptyList(), reader.feed(0, movement + action + position))
+        assertEquals(1L, reader.diagnostics().counters.rejectedActions)
+    }
+
+    @Test
     fun splitHeaderOverlapAndRetransmissionAcrossSequenceWrap() {
         val stream = byteArrayOf(7, 9, 1) + identity + action + action
         val start = 0xfffffff0L
@@ -86,17 +131,70 @@ class PacketSkillDecoderTest {
     fun staleOrInvalidEvidenceCannotLock() {
         val clock = TestTimeSource()
         val lock = PlayerActorLock(clock)
-        lock.observe(-1, "position")
-        lock.observe(-1, "movement")
-        lock.observe(42, "movement")
+        lock.observe(-1, MessageKind.POSITION, 2)
+        lock.observe(-1, MessageKind.MOVEMENT, 1)
+        lock.observe(42, MessageKind.MOVEMENT, 1)
         clock += 1500.milliseconds
-        lock.observe(12, "resource")
+        lock.observe(12, MessageKind.RESOURCE, 3)
         clock += 1500.milliseconds
-        lock.observe(42, "resource")
+        lock.observe(42, MessageKind.RESOURCE, 3)
         assertEquals(null, lock.id)
-        lock.observe(42, "movement")
+        lock.observe(42, MessageKind.MOVEMENT, 1)
         assertEquals(42, lock.id)
         assertFalse(lock.accept(42, 5348, 0))
+    }
+
+    @Test
+    fun interleavedActorsDoNotOverwriteRecentEvidence() {
+        val lock = PlayerActorLock(TestTimeSource())
+        lock.observe(42, MessageKind.RESOURCE, 3)
+        lock.observe(12, MessageKind.RESOURCE, 3)
+        lock.observe(87, MessageKind.MOVEMENT, 1)
+        assertEquals(null, lock.id)
+
+        lock.observe(42, MessageKind.MOVEMENT, 1)
+        assertEquals(42, lock.id)
+        assertFalse(lock.accept(12, 5348, 1))
+    }
+
+    @Test
+    fun identityRequiresTwoDifferentOpcodesEvenWhenFrameSizesDiffer() {
+        val lock = PlayerActorLock(TestTimeSource())
+        val sharedOpcode = 0x0c60
+        lock.observe(42, MessageKind.MOVEMENT, sharedOpcode)
+        lock.observe(42, MessageKind.POSITION, sharedOpcode)
+        assertEquals(null, lock.id)
+
+        lock.observe(42, MessageKind.RESOURCE, 0x131a)
+        assertEquals(42, lock.id)
+    }
+
+    @Test
+    fun aSameOpcodeObservationDoesNotOverwriteIndependentEvidence() {
+        val lock = PlayerActorLock(TestTimeSource())
+        lock.observe(42, MessageKind.MOVEMENT, 0x1be5)
+        lock.observe(42, MessageKind.MOVEMENT, 0x0c60)
+
+        lock.observe(42, MessageKind.POSITION, 0x0c60)
+        assertEquals(42, lock.id)
+    }
+
+    @Test
+    fun positionCanRequireTheValidatedMovementFamily() {
+        val lock = PlayerActorLock(TestTimeSource())
+        val validatedMotion = 0x1cea
+        val positionOpcode = 0x0c60
+        val otherMotion = 0x1be5
+
+        lock.observe(42, MessageKind.MOVEMENT, otherMotion)
+        lock.observe(42, MessageKind.POSITION, positionOpcode, setOf(validatedMotion))
+        assertEquals(null, lock.id)
+
+        lock.observe(42, MessageKind.MOVEMENT, otherMotion)
+        assertEquals(null, lock.id)
+
+        lock.observe(42, MessageKind.MOVEMENT, validatedMotion)
+        assertEquals(42, lock.id)
     }
 
     @Test

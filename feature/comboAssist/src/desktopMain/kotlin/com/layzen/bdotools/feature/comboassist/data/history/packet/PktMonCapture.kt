@@ -10,6 +10,7 @@ import com.sun.jna.ptr.PointerByReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -29,20 +30,33 @@ internal class PktMonCapture {
 
     suspend fun collect(game: GameConnection, onSegment: (Long, ByteArray, Long) -> Unit) = withContext(Dispatchers.IO) {
         check(isRunningAsAdmin()) { "Administrator required" }
-        val api = PktMonApi.instance
+        val filter = PktMonFilter(game)
+        capture(game, PktMonApi.instance, filter::install, onSegment)
+    }
+
+    /** Владеет сеансом и фильтром до завершения чтения или отмены. */
+    internal suspend fun capture(
+        game: GameConnection,
+        api: PktMonApi,
+        installFilter: (PktMonApi, Pointer, Pointer) -> Unit,
+        onSegment: (Long, ByteArray, Long) -> Unit,
+    ) {
+        currentCoroutineContext().ensureActive()
         val handle = open("initialize") { api.PacketMonitorInitialize(0x10000, null, it) }
         try {
             val name = WString("BDO-${UUID.randomUUID()}")
             val session = open("session") { api.PacketMonitorCreateLiveSession(handle, name, it) }
             try {
-                PktMonFilter(game).install(api, handle, session)
+                currentCoroutineContext().ensureActive()
+                installFilter(api, handle, session)
+                currentCoroutineContext().ensureActive()
                 stream(api, handle, session, game, onSegment)
             } finally {
                 api.PacketMonitorCloseSessionHandle(session)
             }
         } finally {
-            api.PacketMonitorUninitialize(handle)
             queue.cancel()
+            api.PacketMonitorUninitialize(handle)
         }
     }
 
@@ -72,11 +86,13 @@ internal class PktMonCapture {
         }
         try {
             checkPktMon(api.PacketMonitorAttachOutputToSession(session, stream), "attach")
+            currentCoroutineContext().ensureActive()
             checkPktMon(api.PacketMonitorSetSessionActive(session, 1), "activate")
             try {
                 read(game, onSegment)
             } finally {
-                api.PacketMonitorSetSessionActive(session, 0)
+                queue.cancel()
+                checkPktMon(api.PacketMonitorSetSessionActive(session, 0), "deactivate")
             }
         } finally {
             api.PacketMonitorCloseRealtimeStream(stream)

@@ -2,9 +2,7 @@ package com.layzen.bdotools.feature.comboassist.data.slots
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class CooldownSlotParsingTest {
     private val character = """
@@ -59,7 +57,14 @@ class CooldownSlotParsingTest {
         assertEquals(mapOf(0 to (0.46875 to 0.81), 1 to (0.484375 to 0.81), 11 to (0.74 to 0.87)), parseHotbarCenters(text))
     }
 
-
+    @Test
+    fun historyVisibility() {
+        assertNull(parseHistoryVisibility(""))
+        assertNull(parseHistoryVisibility("""<UIData Index="158"/>"""))
+        assertNull(parseHistoryVisibility("""<UIData Index="158" IsShow="unknown"/>"""))
+        assertEquals(false, parseHistoryVisibility("""<UIData Index="158" IsShow="false"/>"""))
+        assertEquals(true, parseHistoryVisibility(account))
+    }
 
     @Test
     fun presetVisibilityReadsOnlyThatPreset() {

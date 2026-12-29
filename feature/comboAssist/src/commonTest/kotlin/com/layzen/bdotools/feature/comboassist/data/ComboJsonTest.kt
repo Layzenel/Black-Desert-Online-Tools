@@ -6,9 +6,11 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.ComboColumn
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboRage
 import com.layzen.bdotools.feature.comboassist.domain.combo.OverlayStyle
 import com.layzen.bdotools.feature.comboassist.domain.settings.OverlaySettings
+import com.layzen.bdotools.feature.comboassist.domain.history.TrackingMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ComboJsonTest {
 
@@ -27,6 +29,27 @@ class ComboJsonTest {
     }
 
     @Test
+    fun keepsPoolWindowSettings() {
+        val settings = OverlaySettings(
+            poolShown = false, poolVertical = true, poolKeys = true, poolShields = true, poolControls = true,
+            poolInTracker = true, trackerSkillName = false,
+        )
+        assertEquals(settings, parseSettings(combosJson(emptyList(), settings)))
+    }
+
+    @Test
+    fun oldSettingsShowPoolWindowHorizontally() {
+        val settings = parseSettings("""{"settings":{}}""")
+        assertTrue(settings.poolShown)
+        assertFalse(settings.poolVertical)
+        assertFalse(settings.poolKeys)
+        assertFalse(settings.poolShields)
+        assertFalse(settings.poolControls)
+        assertFalse(settings.poolInTracker)
+        assertTrue(settings.trackerSkillName)
+    }
+
+    @Test
     fun keepsRageCombo() {
         val rage = ComboRage(listOf(ComboColumn.Single(ComboCell(skillNo = 2, chain = true))), fillers = listOf(3))
         val combo = Combo("id", "", "seraph", listOf(ComboColumn.Single(ComboCell(skillNo = 1))), rage = rage)
@@ -40,12 +63,25 @@ class ComboJsonTest {
     }
 
     @Test
-    fun ignoresLegacyKeyTrackingOnImportAndOmitsItOnExport() {
+    fun keepsKeyTrackingOnImportAndExport() {
         val legacy = """{"combos":[{"id":"id","name":"","classKey":"striker","columns":[{"cell":{"skill":1}}],"keyTracked":[1]}]}"""
         val combos = parseCombos(legacy)
-        val expected = Combo("id", "", "striker", listOf(ComboColumn.Single(ComboCell(skillNo = 1))))
+        val expected = Combo("id", "", "striker", listOf(ComboColumn.Single(ComboCell(skillNo = 1))), keyTracked = setOf(1))
         assertEquals(listOf(expected), combos)
-        assertFalse("keyTracked" in combosJson(combos))
+        assertEquals(combos, parseCombos(combosJson(combos)))
+    }
+
+    @Test
+    fun trackingModeDefaultsToHistoryAndPersistsExplicitChoice() {
+        assertEquals(TrackingMode.History, OverlaySettings().trackingMode)
+        assertEquals(TrackingMode.History, parseSettings("{}").trackingMode)
+        assertEquals(TrackingMode.History, parseSettings("""{"settings":{}}""").trackingMode)
+        for (mode in TrackingMode.entries) {
+            val settings = OverlaySettings(trackingMode = mode)
+            assertEquals(settings, parseSettings(combosJson(emptyList(), settings)))
+        }
+        assertEquals(TrackingMode.History, parseSettings("""{"settings":{"useSkillHistory":true}}""").trackingMode)
+        assertEquals(TrackingMode.Packets, parseSettings("""{"settings":{"useSkillHistory":false}}""").trackingMode)
     }
 
     @Test

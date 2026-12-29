@@ -1,10 +1,12 @@
 package com.layzen.bdotools.feature.comboassist.presentation.ui.overlay
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -44,15 +46,8 @@ import com.layzen.bdotools.feature.comboassist.resources.combo_menu_hide_tooltip
 import com.layzen.bdotools.feature.comboassist.resources.combo_menu_show
 import com.layzen.bdotools.feature.comboassist.resources.menu_edit
 import com.layzen.bdotools.feature.comboassist.resources.menu_hide
-import com.layzen.bdotools.feature.comboassist.resources.combo_overlay_vertical
 import com.layzen.bdotools.feature.comboassist.resources.combo_panel_scale
-import com.layzen.bdotools.feature.comboassist.resources.combo_panel_schema
 import com.layzen.bdotools.feature.comboassist.resources.combo_panel_tracker
-import com.layzen.bdotools.feature.comboassist.resources.combo_schema_shields
-import com.layzen.bdotools.feature.comboassist.resources.combo_schema_controls
-import com.layzen.bdotools.feature.comboassist.resources.combo_schema_keys
-import com.layzen.bdotools.feature.comboassist.resources.combo_schema_show
-import com.layzen.bdotools.feature.comboassist.resources.combo_tracker_limits
 import com.layzen.bdotools.feature.comboassist.resources.combo_panel_opacity
 import com.layzen.bdotools.feature.comboassist.resources.combo_untitled
 import com.layzen.bdotools.uikit.components.ActionButton
@@ -64,9 +59,7 @@ import com.layzen.bdotools.uikit.components.ExpandArrow
 import com.layzen.bdotools.uikit.components.rememberReorderState
 import com.layzen.bdotools.uikit.components.ReorderState
 import com.layzen.bdotools.uikit.components.reorderItem
-import com.layzen.bdotools.uikit.components.OptionGroup
 import com.layzen.bdotools.uikit.components.SectionHeader
-import com.layzen.bdotools.uikit.components.ToggleSwitch
 import com.layzen.bdotools.uikit.components.ValueSlider
 import com.layzen.bdotools.uikit.components.verticalScrollbar
 import com.layzen.bdotools.uikit.icons.title
@@ -81,17 +74,29 @@ import org.jetbrains.compose.resources.stringResource
  * и непрозрачность.
  */
 @Composable
-internal fun OverlayComboTab(state: ComboState, onEvent: (ComboEvent) -> Unit, onEdit: () -> Unit, onHover: (Combo?) -> Unit = {}) {
+internal fun OverlayComboTab(
+    state: ComboState,
+    onEvent: (ComboEvent) -> Unit,
+    onEdit: () -> Unit,
+    onHover: (Combo?) -> Unit,
+    trackerPreview: @Composable (OverlayStyle) -> Unit,
+) {
     val scroll = rememberScrollState()
     Column(
-        Modifier.fillMaxWidth().heightIn(max = ComboDimens.overlayPanelContentHeight).verticalScrollbar(scroll).verticalScroll(scroll),
+        Modifier.fillMaxWidth().heightIn(max = ComboDimens.overlayPanelContentHeight).overlayMenuScroll(scroll),
         verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceM),
-    ) { ComboTabContent(state, onEvent, onEdit, onHover) }
+    ) { ComboTabContent(state, onEvent, onEdit, onHover, trackerPreview) }
 }
 
 /** Настройки вкладки в ограниченной по высоте прокручиваемой области. */
 @Composable
-private fun ComboTabContent(state: ComboState, onEvent: (ComboEvent) -> Unit, onEdit: () -> Unit, onHover: (Combo?) -> Unit) {
+private fun ComboTabContent(
+    state: ComboState,
+    onEvent: (ComboEvent) -> Unit,
+    onEdit: () -> Unit,
+    onHover: (Combo?) -> Unit,
+    trackerPreview: @Composable (OverlayStyle) -> Unit,
+) {
     SectionHeader(stringResource(Res.string.combo_menu_show))
     ComboList(state, onEvent, onHover)
     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceXs)) {
@@ -108,21 +113,16 @@ private fun ComboTabContent(state: ComboState, onEvent: (ComboEvent) -> Unit, on
             Modifier.weight(1f),
         )
     }
-    SectionHeader(stringResource(Res.string.combo_panel_tracker))
-    state.combo?.let { combo ->
-        OptionGroup(OverlayStyle.entries, combo.overlayStyle, { onEvent(ComboEvent.SetOverlayStyle(it)) }, { stringResource(it.title) }, Modifier.fillMaxWidth())
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceS)) {
+        SectionHeader(stringResource(Res.string.combo_panel_tracker))
+        state.combo?.let { combo ->
+            TrackerStyleOptions(combo.overlayStyle, { onEvent(ComboEvent.SetOverlayStyle(it)) }, Modifier.fillMaxWidth(), trackerPreview)
+        }
+        TrackerNameToggle(state.settings, onEvent)
     }
-    DescriptionText(stringResource(Res.string.combo_tracker_limits))
-    PacketTrackingStatus(state.historyTracking)
-    SectionHeader(stringResource(Res.string.combo_panel_schema))
-    ToggleSwitch(state.settings.schemaShown, { onEvent(ComboEvent.ToggleSchema) }, label = stringResource(Res.string.combo_schema_show))
-    ToggleSwitch(state.settings.schemaKeys, { onEvent(ComboEvent.ToggleSchemaKeys) }, label = stringResource(Res.string.combo_schema_keys))
-    ToggleSwitch(state.settings.schemaShields, { onEvent(ComboEvent.ToggleSchemaShields) }, label = stringResource(Res.string.combo_schema_shields))
-    ToggleSwitch(state.settings.schemaControls, { onEvent(ComboEvent.ToggleSchemaControls) }, label = stringResource(Res.string.combo_schema_controls))
-    state.combo?.let { combo ->
-        ToggleSwitch(combo.vertical, { onEvent(ComboEvent.ToggleVertical) }, label = stringResource(Res.string.combo_overlay_vertical))
-    }
+    TrackingModeTabs(state, onEvent)
     val settings = state.settings
+    OverlayLayoutSettings(settings, state.combo?.vertical, onEvent)
     val scale = settings.comboScale.coerceIn(OverlayScalePercent)
     SectionHeader(stringResource(Res.string.combo_panel_scale, scale))
     ValueSlider(
@@ -164,7 +164,7 @@ private fun ComboList(state: ComboState, onEvent: (ComboEvent) -> Unit, onHover:
     val isOpen = { classKey: String -> classReorder.dragged == null && classKey in openClasses }
     val visible = grouped.filter { isOpen(it.classKey) }
     val reorder = rememberReorderState { from, to -> groupedMove(state.combos, visible, from, to).let { (a, b) -> onEvent(ComboEvent.MoveCombo(a, b)) } }
-    Column(Modifier.fillMaxWidth().heightIn(max = ComboDimens.overlayPanelListHeight).verticalScrollbar(scroll).verticalScroll(scroll)) {
+    Column(Modifier.fillMaxWidth().heightIn(max = ComboDimens.overlayPanelListHeight).overlayMenuScroll(scroll)) {
         grouped.forEachIndexed { groupedIndex, combo ->
             val classKey = combo.classKey
             if (groupedIndex == 0 || grouped[groupedIndex - 1].classKey != classKey) {
@@ -189,6 +189,14 @@ private fun ComboList(state: ComboState, onEvent: (ComboEvent) -> Unit, onHover:
             if (index >= 0) key(combo.id) { ComboRow(state, combo, index, reorder, untitled, onEvent) { over -> if (over) hovered = combo else if (hovered?.id == combo.id) hovered = null } }
         }
     }
+}
+
+/** Оставляет дорожке всю ширину захвата, включая отступы, за пределами элементов меню. */
+@Composable
+private fun Modifier.overlayMenuScroll(scroll: ScrollState): Modifier {
+    val dimens = AppTheme.dimens
+    val gutter = dimens.scrollbarHoverWidth + dimens.scrollbarInset * 2
+    return verticalScrollbar(scroll).padding(end = gutter).verticalScroll(scroll)
 }
 
 /** Строка комбо в раскрытом классе: [index] — среди видимых строк, [onOver] — курсор над строкой или ушёл с неё. */

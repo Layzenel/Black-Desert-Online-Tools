@@ -31,9 +31,11 @@ import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
 import kotlin.math.roundToInt
 
-/** Неактивируемое сквозное окно карточки: измеряется независимо от схемы и появляется уже на своём месте. */
+/** Неактивируемое сквозное окно карточки: измеряется отдельно от оверлея и появляется уже на своём месте. */
 @Composable
-internal fun SchemaSkillTooltipWindow(item: SkillItem, anchor: Rectangle, loadDetails: suspend (Int) -> SkillDetails?) {
+internal fun SchemaSkillTooltipWindow(
+    item: SkillItem, anchor: Rectangle, loadDetails: suspend (Int) -> SkillDetails?, preferVertical: Boolean,
+) {
     val details by produceState<Result<SkillDetails?>?>(null, item.skillNo) {
         value = Result.success(loadDetails(item.skillNo))
     }
@@ -57,7 +59,8 @@ internal fun SchemaSkillTooltipWindow(item: SkillItem, anchor: Rectangle, loadDe
         }
         fun place(size: DpSize) {
             val dimensions = Dimension(size.width.value.roundToInt(), size.height.value.roundToInt())
-            val position = schemaTooltipPosition(anchor, dimensions, screen, gap)
+            val position = if (preferVertical) poolTooltipPosition(anchor, dimensions, screen, gap)
+            else schemaTooltipPosition(anchor, dimensions, screen, gap)
             // Вместе меняем размеры и позицию: новая карточка не рисуется на старом месте или обрезанной.
             window.setBounds(position.x, position.y, dimensions.width, dimensions.height)
             state.size = size

@@ -51,9 +51,12 @@ internal class ProtocolHealth(private val profile: ProtocolProfile?) {
     private var windowDiscarded = 0L
     private var windowMismatches = 0
     private var windowRecognized = 0
+    private var windowHasGap = false
     private var badWindows = 0
     private var cleanWindows = 0
     private var drift = false
+    // До фиксации актёра продолжаем искать признаки известного формата в том же соединении.
+    private var startupQuarantined = false
     private var terminal = profile == null
     private var reason = if (terminal) "profile-not-approved" else "no-payload"
     private var errorPercent = 0L
@@ -61,8 +64,14 @@ internal class ProtocolHealth(private val profile: ProtocolProfile?) {
     /** Разрешает обработку событий только при подходящей схеме. */
     val permitsEvents: Boolean get() = !terminal && !drift
 
-    /** Применяет агрегаты сегмента до разбора его действий. */
-    fun record(batch: FramedBatch, unknown: Int, mismatches: Int) {
+    /** Два последовательных окна с кадрами этого профиля и без потери границ. */
+    val hasCleanAlignment: Boolean get() = cleanWindows >= 2
+
+    /** Применяет агрегаты сегмента до разбора действий. [hasActor] отмечает уже подтверждённое соединение. */
+    fun record(batch: FramedBatch, unknown: Int, mismatches: Int, hasActor: Boolean) {
+        val seekingFirstBoundary = resyncs == 0L && validFrames == 0L &&
+            !windowHasGap && batch.gaps == 0 && batch.invalidHeaders == 0
+        val joinedMidFrame = seekingFirstBoundary && !drift && batch.resyncs == 1
         inputBytes += batch.inputBytes
         validFrames += batch.frames.size - mismatches
         invalidHeaders += batch.invalidHeaders
@@ -73,12 +82,23 @@ internal class ProtocolHealth(private val profile: ProtocolProfile?) {
         unknownOpcodes += unknown
         sizeMismatches += mismatches
         if (terminal || batch.inputBytes == 0) return
+        if (batch.gaps > 0) {
+            cleanWindows = 0
+            windowHasGap = true
+        }
+        // У пассивного захвата перед первым якорем может быть хвост уже начатого кадра.
+        // Сохраняем его в диагностике, но не переносим в окно после подтверждённой границы.
+        if (joinedMidFrame) {
+            windowBytes = 0
+            windowDiscarded = 0
+            badWindows = 0
+        }
         windowBytes += batch.inputBytes
         windowFrames += batch.frames.size
-        windowDiscarded += batch.discardedBytes
+        if (!joinedMidFrame) windowDiscarded += batch.discardedBytes
         windowMismatches += mismatches
         windowRecognized += batch.frames.size - unknown - mismatches
-        if (windowFrames >= 32 || windowDiscarded >= 512) closeWindow()
+        if (windowFrames >= 32 || windowDiscarded >= 512) closeWindow(hasActor, seekingFirstBoundary)
     }
 
     /** Отмечает наблюдение одного из сигналов идентичности. */
@@ -109,14 +129,14 @@ internal class ProtocolHealth(private val profile: ProtocolProfile?) {
 
     /** Состояние без создания снимка счётчиков. */
     fun status(hasActor: Boolean): ProtocolStatus = when {
-        terminal -> ProtocolStatus.UNSUPPORTED_PROFILE
+        terminal || startupQuarantined -> ProtocolStatus.UNSUPPORTED_PROFILE
         drift -> ProtocolStatus.SUSPECTED_DRIFT
         inputBytes == 0L -> ProtocolStatus.AWAITING_DATA
         !hasActor -> ProtocolStatus.AWAITING_ACTOR
         else -> ProtocolStatus.HEALTHY
     }
 
-    private fun closeWindow() {
+    private fun closeWindow(hasActor: Boolean, seekingFirstBoundary: Boolean) {
         val framingRate = windowDiscarded * 100 / windowBytes.coerceAtLeast(1)
         val sizeRate = windowMismatches * 100L / windowFrames.coerceAtLeast(1)
         errorPercent = maxOf(framingRate.coerceAtMost(100), sizeRate)
@@ -125,19 +145,27 @@ internal class ProtocolHealth(private val profile: ProtocolProfile?) {
         if (framingLost || sizesChanged) {
             cleanWindows = 0
             badWindows++
-            drift = true
-            terminal = badWindows >= 3
+            drift = drift || sizesChanged || !seekingFirstBoundary || badWindows >= 3
+            if (badWindows >= 3) {
+                terminal = hasActor
+                startupQuarantined = !hasActor
+            }
             reason = if (framingLost) "framing-loss" else "known-opcode-size-mismatch"
         } else {
             badWindows = 0
-            val clean = windowFrames >= 32 && windowRecognized > 0 && windowDiscarded == 0L && windowMismatches == 0
-            cleanWindows = if (drift && clean) cleanWindows + 1 else 0
-            if (cleanWindows >= 2) drift = false
+            val clean = windowFrames >= 32 && windowRecognized > 0 && windowDiscarded == 0L &&
+                windowMismatches == 0 && !windowHasGap
+            cleanWindows = if (clean) (cleanWindows + 1).coerceAtMost(2) else 0
+            if (cleanWindows >= 2) {
+                drift = false
+                startupQuarantined = false
+            }
         }
         windowBytes = 0
         windowFrames = 0
         windowDiscarded = 0
         windowMismatches = 0
         windowRecognized = 0
+        windowHasGap = false
     }
 }

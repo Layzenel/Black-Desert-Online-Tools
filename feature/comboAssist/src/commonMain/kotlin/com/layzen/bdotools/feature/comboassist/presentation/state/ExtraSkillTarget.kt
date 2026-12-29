@@ -17,10 +17,13 @@ internal enum class ExtraSkillTarget {
     /** Умения класса, доступные для добавления в этот ряд. */
     fun candidates(state: ComboState): List<SkillItem> {
         val combo = state.edited ?: return emptyList()
-        val used = combo.cells().mapNotNull { it.second.skillNo }.toSet() + combo.pool + combo.fillers
+        if (this == Optional) {
+            val added = combo.pool.toSet()
+            return state.skills.values.filter { it.skillNo !in added }
+        }
+        val used = combo.cells().mapNotNull { it.second.skillNo }.toSet() + combo.fillers
         return state.skills.values.filter {
-            it.skillNo !in used && !it.skill.onlyAfter && it.skill.cooldownMs > 0 &&
-                (this != Filler || it.damage != false)
+            it.skillNo !in used && !it.skill.onlyAfter && it.skill.cooldownMs > 0 && it.damage != false
         }
     }
 }

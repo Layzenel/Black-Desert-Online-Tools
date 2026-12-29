@@ -1,12 +1,8 @@
 package com.layzen.bdotools.feature.comboassist.data.history.packet.offline
 
-import com.layzen.bdotools.feature.comboassist.data.history.packet.FrameFormat
-import com.layzen.bdotools.feature.comboassist.data.history.packet.MessageKind
-import com.layzen.bdotools.feature.comboassist.data.history.packet.MessageRule
 import com.layzen.bdotools.feature.comboassist.data.history.packet.ProtocolProfile
+import com.layzen.bdotools.feature.comboassist.data.history.packet.ProtocolProfileFile
 import com.layzen.bdotools.feature.comboassist.data.history.packet.ProtocolProfiles
-import com.layzen.bdotools.feature.comboassist.data.history.packet.WireField
-import java.nio.ByteOrder
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.serialization.Serializable
@@ -68,68 +64,10 @@ internal data class Annotations(
         time in (episode.startMs - toleranceMs)..(episode.endMs + toleranceMs)
 }
 
-/** Формат поля в локальном JSON профиля. */
-@Serializable
-internal data class FieldFile(val offset: Int, val width: Int, val endian: String = "LE") {
-    /** Собирает поле без исполнения пользовательского кода. */
-    fun toField() = WireField(offset, width, byteOrder(endian))
-}
-
-/** Формат заголовка в локальном JSON профиля. */
-@Serializable
-internal data class FrameFile(
-    val headerSize: Int,
-    val length: FieldFile,
-    val opcode: FieldFile,
-    val guard: FieldFile,
-    val guardValue: Long,
-    val maxFrameSize: Int = 65535,
-) {
-    /** Собирает проверяемые параметры нарезки потока. */
-    fun toFormat() = FrameFormat(headerSize, length.toField(), opcode.toField(), guard.toField(), guardValue, maxFrameSize)
-}
-
-/** Правило для семейства сообщений в локальном JSON профиля. */
-@Serializable
-internal data class RuleFile(
-    val kind: String,
-    val size: Int,
-    val opcode: Int,
-    val actor: FieldFile,
-    val skill: FieldFile? = null,
-    val flag: FieldFile? = null,
-    val flagValue: Long = 1,
-) {
-    /** Собирает правило для проверки по реальной логике декодера. */
-    fun toRule() = MessageRule(
-        MessageKind.valueOf(kind), size, opcode, actor.toField(), skill?.toField(), flag?.toField(), flagValue,
-    )
-}
-
-/** Версионируемое описание формата профиля для offline-проверки. */
-@Serializable
-internal data class ProfileFile(
-    val id: String,
-    val region: String,
-    val version: String,
-    val framing: FrameFile,
-    val rules: List<RuleFile>,
-) {
-    /** Проверяет схему и создаёт тот же профиль, который использует рабочий декодер. */
-    fun toProfile() = ProtocolProfile(id, region, version, framing.toFormat(), rules.map(RuleFile::toRule))
-}
-
-private fun byteOrder(endian: String) = when (endian) {
-    "LE" -> ByteOrder.LITTLE_ENDIAN
-    "BE" -> ByteOrder.BIG_ENDIAN
-    else -> throw IllegalArgumentException("Invalid field endian; expected LE or BE")
-}
-
 private val parser = Json { encodeDefaults = true }
 
 internal fun loadProfile(argument: String): ProtocolProfile =
-    if (argument == "legacy") ProtocolProfiles.legacy
-    else parseFile<ProfileFile>(Path.of(argument), "profile").toProfile()
+    ProtocolProfiles.builtIn(argument) ?: parseFile<ProtocolProfileFile>(Path.of(argument), "profile").toProfile()
 
 internal fun loadAnnotations(path: Path): Annotations = parseFile(path, "annotations")
 

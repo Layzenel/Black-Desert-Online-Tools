@@ -95,7 +95,7 @@ internal fun trace(profile: ProtocolProfile, path: Path, labels: Annotations): P
         for (frame in batch.frames) {
             val rule = profile.rule(frame.bytes.size, frame.opcode)
             if (rule != null && rule.kind != MessageKind.ACTION) {
-                player.observe(rule.actor.read(frame.bytes).toInt(), rule.kind.name.lowercase())
+                player.observe(rule.actor.read(frame.bytes).toInt(), rule)
             }
             if (episode < 0) continue
             capturedBytes += frame.bytes.size

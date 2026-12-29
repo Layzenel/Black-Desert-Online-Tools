@@ -130,7 +130,8 @@ private fun SchemaCell(
     framedTooltips: Boolean,
 ) {
     val id = overlay.nodeAt[at]
-    val next = overlay.next?.node?.id == id && id != null
+    // У восстановительного входа нет ячейки в комбо. Подсветка остаётся на цели связки.
+    val next = id != null && overlay.plan.firstNotNullOfOrNull { it.node }?.id == id
     val current = id in overlay.current
     val alpha by animateFloatAsState(
         when {
@@ -142,6 +143,7 @@ private fun SchemaCell(
     )
     val frame by animateColorAsState(
         when {
+            next && overlay.next?.isEntry == true -> AppTheme.colors.accentBlue
             next -> if (overlay.waitMs > 0) AppTheme.colors.badgeNew else AppTheme.colors.accentGold
             current -> AppTheme.colors.textBeige
             else -> AppTheme.colors.border
@@ -159,7 +161,7 @@ private fun SchemaCell(
                 click.graphicsLayer { this.alpha = alpha * pulse; scaleX = scale; scaleY = scale },
                 frame = frame, frameWidth = if (next) ComboDimens.nextFrame else ComboDimens.frame,
                 cooldownLeftMs = overlay.cooldownLeft[skillNo] ?: 0, cooldownMs = item?.skill?.cooldownMs ?: 0,
-                crossed = id in overlay.burned,
+                crossed = !next && id in overlay.burned,
             )
         }
     }

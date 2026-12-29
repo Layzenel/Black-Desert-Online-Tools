@@ -1,8 +1,12 @@
 package com.layzen.bdotools.feature.comboassist.domain.history
 
+import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 
-/** События PktMon и данные для подсказок оверлея. */
+/** Источники умений в игре и данные для подсказок оверлея. */
 interface SkillHistorySource {
 
     /** Может ли платформа следить за игрой. */
@@ -15,8 +19,19 @@ interface SkillHistorySource {
      */
     fun hiddenSlots(): Flow<Set<Int>>
 
-    /** Подтверждённые умения персонажа из PktMon. */
-    fun watch(): Flow<Int>
+    /** Готовность чтения истории, слотов и ввода в экранном режиме. */
+    val screenTrackingState: StateFlow<HistoryTrackingState>
+
+    /** Распознаёт применение по экрану и вводу, пока поток собирают. */
+    fun watchScreen(icons: Map<Int, ByteArray>, preferred: Set<Int>, keySteps: () -> List<KeyStep>): Flow<Int> = emptyFlow()
+    fun observeHistoryTracking(): Flow<ScreenHistoryState> = flowOf(ScreenHistoryState())
+    suspend fun beginHistoryAreaSelection() {}
+    fun confirmHistoryArea(area: HistoryTrackingArea) {}
+    fun cancelHistoryAreaSelection() {}
+    fun resetHistoryArea() {}
+
+    /** Подтверждённые умения персонажа из PktMon. [classKey] меняется при распознавании класса. */
+    fun watch(classKey: Flow<String?>): Flow<Int>
 
     /**
      * Висят ли в «Списке усилений» (`UIData Index="119"`) три бафа гнева Чёрного духа, пока поток собирают.

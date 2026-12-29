@@ -5,9 +5,9 @@ package com.layzen.bdotools.feature.comboassist.domain.combo
  * [com.layzen.bdotools.feature.comboassist.domain.settings.OverlaySettings.schemaShown].
  */
 enum class OverlayStyle {
-    /** Карточка «что жать сейчас» и два следующих умения. */
+    /** «Команда» показывает текущий шаг. Имя Next используется в сохранённых комбо. */
     Next,
 
-    /** Крупная иконка текущего шага с клавишами, рядом два следующих, внизу полоска прогресса. */
+    /** «Лента» показывает текущий и ближайшие шаги. Имя Focus используется в сохранённых комбо. */
     Focus,
 }

@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.comboassist.presentation
 
+import com.layzen.bdotools.feature.comboassist.domain.keys.KeyCommand
+import com.layzen.bdotools.feature.comboassist.domain.keys.KeyStep
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.layzen.bdotools.composable.overlay.OverlayOptions
@@ -11,6 +13,7 @@ import com.layzen.bdotools.feature.comboassist.domain.combo.Combo
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboInteractor
 import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingInteractor
 import com.layzen.bdotools.feature.comboassist.domain.history.HistoryTrackingState
+import com.layzen.bdotools.feature.comboassist.domain.history.TrackingMode
 import com.layzen.bdotools.feature.comboassist.domain.combo.withClassGroupMoved
 import com.layzen.bdotools.feature.comboassist.domain.combo.ComboRage
 import com.layzen.bdotools.feature.comboassist.domain.combo.cells
@@ -22,6 +25,7 @@ import com.layzen.bdotools.feature.comboassist.domain.tracker.TrackerSettings
 import com.layzen.bdotools.feature.comboassist.domain.skill.ComboSkills
 import com.layzen.bdotools.feature.comboassist.presentation.controller.EditorController
 import com.layzen.bdotools.feature.comboassist.presentation.controller.TrainingController
+import com.layzen.bdotools.feature.comboassist.presentation.controller.TrackingSession
 import com.layzen.bdotools.feature.comboassist.presentation.event.ComboEvent
 import com.layzen.bdotools.feature.comboassist.presentation.state.ComboMode
 import com.layzen.bdotools.feature.comboassist.presentation.state.ComboState
@@ -32,6 +36,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -39,6 +44,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
@@ -47,7 +55,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
  * трекер со временем — [TrainingController].
  *
  * @property interactor сценарии комбо
- * @property historyTracking состояние распознавания через PktMon
+ * @property historyTracking состояние выбранного источника
  */
 class ComboViewModel(private val interactor: ComboInteractor, private val historyTracking: HistoryTrackingInteractor) : ViewModel() {
     private val editor = EditorController()
@@ -55,7 +63,9 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
     private val mutableState = MutableStateFlow(ComboState())
     private var skills = ComboSkills.Empty
     private var ticker: Job? = null
-    private var watcher: Job? = null
+    private var keyCommands = emptyMap<Int, KeyCommand>()
+    @Volatile private var keySteps = emptyList<KeyStep>()
+    private val trackingSession = TrackingSession()
 
     private var skillsLoader: Job? = null
 
@@ -75,12 +85,17 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
     val canWatchGame: Boolean get() = interactor.canWatchGame
 
     init {
+        if (interactor.canWatchGame) viewModelScope.launch { trackingSession.collect(::watchSource) }
+        // выключили оверлей — экран, бафы, ресурс и клавиши больше не читаются; включили — слежение возвращается
         if (interactor.canWatchGame) viewModelScope.launch {
-            historyTracking.observe().collect { tracking ->
-                mutableState.update { if (it.watching) it.copy(historyTracking = tracking) else it }
+            mutableState.map { it.trackingMode }.distinctUntilChanged().collectLatest { mode ->
+                if (mode == TrackingMode.History) {
+                    historyTracking.observeScreen().collect { screen ->
+                        mutableState.update { it.copy(screenHistory = screen) }
+                    }
+                }
             }
         }
-        // выключили оверлей — экран, бафы, ресурс и клавиши больше не читаются; включили — слежение возвращается
         if (interactor.canWatchGame) viewModelScope.launch { OverlayOptions.enabled.drop(1).collect { restartWatching() } }
         viewModelScope.launch {
             val combos = interactor.combos()
@@ -169,7 +184,28 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
             ComboEvent.ImportCombos -> importCombos()
             is ComboEvent.SetMode -> setMode(event.mode)
             is ComboEvent.Press -> trainingStep { training.press(event.skillNo) }
+            is ComboEvent.SetTrackingMode -> {
+                if (mutableState.value.trackingMode != event.mode) {
+                    historyTracking.cancel()
+                    updateSettings { it.copy(trackingMode = event.mode) }
+                    restartWatching()
+                }
+            }
+            ComboEvent.SelectHistoryArea -> viewModelScope.launch {
+                historyTracking.beginSelection()
+                if (mutableState.value.trackingMode != TrackingMode.History) historyTracking.cancel()
+            }
+            is ComboEvent.ConfirmHistoryArea -> historyTracking.confirm(event.area)
+            ComboEvent.CancelHistoryArea -> historyTracking.cancel()
+            ComboEvent.ResetHistoryArea -> historyTracking.reset()
             ComboEvent.ToggleSchema -> updateSettings { it.copy(schemaShown = !it.schemaShown) }
+            is ComboEvent.SetPoolShown -> updateSettings { it.copy(poolShown = event.shown) }
+            is ComboEvent.SetPoolVertical -> updateSettings { it.copy(poolVertical = event.vertical) }
+            is ComboEvent.SetPoolKeys -> updateSettings { it.copy(poolKeys = event.shown) }
+            is ComboEvent.SetPoolShields -> updateSettings { it.copy(poolShields = event.shown) }
+            is ComboEvent.SetPoolControls -> updateSettings { it.copy(poolControls = event.shown) }
+            is ComboEvent.SetPoolInTracker -> updateSettings { it.copy(poolInTracker = event.embedded) }
+            is ComboEvent.SetTrackerSkillName -> updateSettings { it.copy(trackerSkillName = event.shown) }
             ComboEvent.ToggleSchemaShields -> updateSettings { it.copy(schemaShields = !it.schemaShields) }
             ComboEvent.ToggleSchemaControls -> updateSettings { it.copy(schemaControls = !it.schemaControls) }
             ComboEvent.ToggleSchemaKeys -> updateSettings { it.copy(schemaKeys = !it.schemaKeys) }
@@ -189,10 +225,10 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
                 if (event.save) restartTraining()
             }
             is ComboEvent.SetOverlayStyle -> changeOverlayLook { it.copy(overlayStyle = event.style) }
-            ComboEvent.ToggleVertical -> changeOverlayLook { it.copy(vertical = !it.vertical) }
+            is ComboEvent.SetSchemaVertical -> changeOverlayLook { it.copy(vertical = event.vertical) }
             ComboEvent.HideCombo -> {
                 mutableState.update { it.copy(overlayShown = false, rageActive = false) }
-                stopWatching()
+                restartWatching()
             }
             is ComboEvent.EditRage -> mutableState.update { editor.refresh(it.copy(editingRage = event.rage, selection = null), skills) }
             ComboEvent.AddRage -> changeRage(ComboRage.Empty, editing = true)
@@ -215,9 +251,9 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
         mutableState.update { editor.reduce(it, event, skills) }
         val after = mutableState.value.combo ?: return
         if (before != null && before != after) rememberEdit(before)
-        val changed = before?.parts()?.map { listOf(it.stepsOnly(), it.fillers, it.pool) } != after.parts().map { listOf(it.stepsOnly(), it.fillers, it.pool) }
+        val changed = before?.parts()?.map { listOf(it.stepsOnly(), it.fillers, it.pool, it.keyTracked) } != after.parts().map { listOf(it.stepsOnly(), it.fillers, it.pool, it.keyTracked) }
         if (!changed) return
-        if (watcher?.isActive == true) restartWatching() else restartTraining()
+        if (mutableState.value.watching) restartWatching() else restartTraining()
     }
 
     /** Запоминает комбо [before] до правки для Ctrl+Z; старые правки сверх [HISTORY_LIMIT] забываются, отменённые — тоже. */
@@ -247,7 +283,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
             editor.refresh(s.copy(combo = next, selection = null, dirty = true, editingRage = s.editingRage && next.rage != null), skills)
         }
         publishHistory()
-        if (watcher?.isActive == true) restartWatching() else restartTraining()
+        if (mutableState.value.watching) restartWatching() else restartTraining()
     }
 
     /** Сохранённые комбо в новом порядке: [from] встаёт на место [to]. */
@@ -274,7 +310,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
         mutableState.update { s ->
             editor.refresh(s.copy(combo = saved, selection = null, dirty = saved.id !in s.combos.map { it.id }, editingRage = s.editingRage && saved.rage != null), skills)
         }
-        if (watcher?.isActive == true) restartWatching() else restartTraining()
+        if (mutableState.value.watching) restartWatching() else restartTraining()
     }
 
     /** Есть ли что отменить и повторить у открытого комбо — для кнопок над редактором. */
@@ -290,7 +326,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
             val combo = s.combo?.copy(rage = rage) ?: return@update s
             editor.refresh(s.copy(combo = combo, editingRage = editing, selection = if (editing) CellAt(0) else null, dirty = true), skills)
         }
-        if (watcher?.isActive == true) restartWatching() else restartTraining()
+        if (mutableState.value.watching) restartWatching() else restartTraining()
     }
 
     /**
@@ -439,7 +475,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
             )
         }
         if (saved != combo && mutableState.value.combo == saved) {
-            if (watcher?.isActive == true) restartWatching() else restartTraining()
+            if (mutableState.value.watching) restartWatching() else restartTraining()
         }
     }
 
@@ -489,6 +525,7 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
     private fun trainingStep(action: () -> Unit) { action(); publishTraining() }
 
     private fun publishTraining() {
+        if (mutableState.value.trackingMode == TrackingMode.History) keySteps = training.keySteps(keyCommands)
         mutableState.update { it.copy(overlay = training.snapshot()) }
     }
 
@@ -509,33 +546,59 @@ class ComboViewModel(private val interactor: ComboInteractor, private val histor
 
     /** Перезапускает слежение за игрой; пока оверлей комбо скрыт, экран, бафы, ресурс и клавиши не читаются. */
     private fun restartWatching() {
-        stopWatching()
-        if (mutableState.value.combo != null && mutableState.value.overlayShown && OverlayOptions.enabled.value) startWatching()
-    }
-
-    private fun stopWatching() {
-        watcher?.cancel()
-        watcher = null
-        mutableState.update { it.copy(watching = false, historyTracking = HistoryTrackingState.Inactive) }
+        val state = mutableState.value
+        val enabled = state.combo != null && state.overlayShown && OverlayOptions.enabled.value
+        val mode = state.trackingMode.takeIf { enabled }
+        keyCommands = emptyMap()
+        keySteps = emptyList()
+        if (enabled) restartTraining()
+        val status = if (enabled) HistoryTrackingState.Initializing else HistoryTrackingState.Inactive
+        mutableState.update { it.copy(watching = enabled, historyTracking = status) }
+        trackingSession.select(mode)
         ensureTicker()
     }
 
-    private fun startWatching() {
-        restartTraining()
-        mutableState.update { it.copy(watching = true, historyTracking = HistoryTrackingState.Initializing) }
-        ensureTicker()
-        watcher = viewModelScope.launch {
-            val combo = mutableState.value.combo
-            // комбо под гневом есть — трекер переходит на него, пока висят бафы гнева, и обратно, когда они спали
-            if (combo?.rage != null) launch {
+    private suspend fun watchSource(mode: TrackingMode) = coroutineScope {
+        val status = launch {
+            historyTracking.observe(mode).collect { tracking ->
+                mutableState.update { if (it.watching && it.trackingMode == mode) it.copy(historyTracking = tracking) else it }
+            }
+        }
+        val combo = mutableState.value.combo
+        val rage = if (combo?.rage != null) {
+            launch {
                 interactor.rageActive().collect { active ->
                     if (active == mutableState.value.rageActive) return@collect
                     mutableState.update { it.copy(rageActive = active) }
                     restartTraining()
                 }
-            } else mutableState.update { it.copy(rageActive = false) }
-            interactor.watchGame().collect { skillNo -> trainingStep { training.fromGame(skillNo) } }
+            }
+        } else {
+            mutableState.update { it.copy(rageActive = false) }
+            null
         }
+        try {
+            val source = when (mode) {
+                TrackingMode.History -> screenSource(checkNotNull(combo))
+                TrackingMode.Packets -> interactor.watchGame(mutableState.map { it.playedClass ?: it.combo?.classKey })
+            }
+            source.collect { skillNo -> trainingStep { training.fromGame(skillNo) } }
+        } finally {
+            status.cancel()
+            rage?.cancel()
+        }
+    }
+
+    private suspend fun screenSource(combo: Combo): Flow<Int> {
+        val preferred = combo.parts().flatMap { part ->
+            part.cells().mapNotNull { it.second.skillNo } + part.fillers + part.pool
+        }.toSet()
+        val icons = mutableState.value.skills.values.mapNotNull { item ->
+            interactor.icon(item.skill)?.let { item.skillNo to it }
+        }.toMap()
+        keyCommands = interactor.keyCommands(combo.keyTracked)
+        publishTraining()
+        return interactor.watchScreen(icons, preferred) { keySteps }
     }
 
     /** Ячейки комбо без пометок: пометка шагов не меняет, и трекер из-за неё не начинается заново. */

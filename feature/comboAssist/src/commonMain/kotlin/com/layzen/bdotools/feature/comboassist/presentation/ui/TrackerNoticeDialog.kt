@@ -10,17 +10,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.layzen.bdotools.feature.comboassist.domain.history.TrackingMode
 import com.layzen.bdotools.feature.comboassist.resources.Res
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_intro
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_limit_admin
+import com.layzen.bdotools.feature.comboassist.resources.combo_notice_limit_history
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_limit_hidden
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_limit_rage
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_limits
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_ok
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_ok_tooltip
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_source_packets
+import com.layzen.bdotools.feature.comboassist.resources.combo_notice_source_history
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_sources
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_tip_resync
+import com.layzen.bdotools.feature.comboassist.resources.combo_notice_tip_history
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_tips
 import com.layzen.bdotools.feature.comboassist.resources.combo_notice_title
 import com.layzen.bdotools.uikit.components.ActionButton
@@ -33,21 +37,26 @@ import com.layzen.bdotools.uikit.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Разделы окна: заголовок и пункты. */
-private val SECTIONS: List<Pair<StringResource, List<StringResource>>> = listOf(
-    Res.string.combo_notice_sources to listOf(Res.string.combo_notice_source_packets),
-    Res.string.combo_notice_limits to listOf(
-        Res.string.combo_notice_limit_admin, Res.string.combo_notice_limit_hidden, Res.string.combo_notice_limit_rage,
-    ),
-    Res.string.combo_notice_tips to listOf(Res.string.combo_notice_tip_resync),
-)
+/** Разделы справки с подсказками для выбранного источника. */
+private fun sections(mode: TrackingMode): List<Pair<StringResource, List<StringResource>>> {
+    val packets = mode == TrackingMode.Packets
+    val source = if (packets) Res.string.combo_notice_source_packets else Res.string.combo_notice_source_history
+    val limitation = if (packets) Res.string.combo_notice_limit_admin else Res.string.combo_notice_limit_history
+    val tips = if (packets) listOf(Res.string.combo_notice_tip_resync)
+        else listOf(Res.string.combo_notice_tip_history, Res.string.combo_notice_tip_resync)
+    return listOf(
+        Res.string.combo_notice_sources to listOf(source),
+        Res.string.combo_notice_limits to listOf(limitation, Res.string.combo_notice_limit_hidden, Res.string.combo_notice_limit_rage),
+        Res.string.combo_notice_tips to tips,
+    )
+}
 
 /**
  * Окно «Как работает трекер»: откуда он знает о применённых умениях, его ограничения и советы. Само открывается
  * при первом открытии помощника комбо в настольной версии; закрыть — [onClose] (кнопка, крестик, Esc).
  */
 @Composable
-internal fun TrackerNoticeDialog(onClose: () -> Unit) {
+internal fun TrackerNoticeDialog(mode: TrackingMode, onClose: () -> Unit) {
     ModalWindow(
         title = stringResource(Res.string.combo_notice_title),
         onDismissRequest = onClose,
@@ -60,7 +69,7 @@ internal fun TrackerNoticeDialog(onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceM),
         ) {
             Text(stringResource(Res.string.combo_notice_intro), style = AppTheme.typography.body, color = AppTheme.colors.textPrimary)
-            SECTIONS.forEach { (title, points) ->
+            sections(mode).forEach { (title, points) ->
                 SectionHeader(stringResource(title))
                 BulletList(points.map { stringResource(it) })
             }

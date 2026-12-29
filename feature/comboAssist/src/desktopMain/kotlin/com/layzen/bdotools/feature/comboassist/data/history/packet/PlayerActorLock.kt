@@ -1,5 +1,7 @@
 package com.layzen.bdotools.feature.comboassist.data.history.packet
 
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /** Один персонаж на одном соединении. Подтверждённый ID живёт до закрытия наблюдателя. */
@@ -10,34 +12,59 @@ internal class PlayerActorLock(
     var id: Int? = null
         private set
 
-    private var movement: Int? = null
-    private var confirmation: Int? = null
-    private var confirmationType = ""
-    private var movementAt = clock.markNow()
-    private var confirmationAt = clock.markNow()
+    private data class Observation(
+        val kind: MessageKind,
+        val opcode: Int,
+        val timestamp: TimeMark,
+        val pairedMovementOpcodes: Set<Int>,
+    ) {
+        fun recent(): Boolean = timestamp.elapsedNow().inWholeMilliseconds <= 2000
+    }
 
-    fun observe(actor: Int, kind: String) {
+    private val movements = linkedMapOf<Int, List<Observation>>()
+    private val confirmations = linkedMapOf<Int, List<Observation>>()
+
+    /** Сопоставляет недавние сигналы для одного актёра из разных семейств сообщений. */
+    fun observe(actor: Int, rule: MessageRule) = observe(actor, rule.kind, rule.opcode, rule.pairedMovementOpcodes)
+
+    internal fun observe(actor: Int, kind: MessageKind, opcode: Int, pairedMovementOpcodes: Set<Int> = emptySet()) {
         if (id != null || !valid(actor)) return
-        if (kind == "movement") {
-            movement = actor
-            movementAt = clock.markNow()
-        } else {
-            confirmation = actor
-            confirmationAt = clock.markNow()
-            confirmationType = kind
+        val isMovement = kind == MessageKind.MOVEMENT
+        val supporting = (if (isMovement) confirmations else movements)[actor]?.firstOrNull {
+            val movementOpcode = if (isMovement) opcode else it.opcode
+            val allowed = if (isMovement) it.pairedMovementOpcodes else pairedMovementOpcodes
+            it.opcode != opcode && it.recent() && (allowed.isEmpty() || movementOpcode in allowed)
         }
-        if (movementAt.elapsedNow().inWholeMilliseconds > 2000 ||
-            confirmationAt.elapsedNow().inWholeMilliseconds > 2000) return
-        if (movement == actor && confirmation == actor) {
-            id = actor
-            report("actor locked=${actor.hexActor()} reason=movement+$confirmationType")
+        if (supporting == null) {
+            val observations = if (isMovement) movements else confirmations
+            val previous = observations.remove(actor).orEmpty().filter {
+                it.recent() && (it.opcode != opcode || it.pairedMovementOpcodes != pairedMovementOpcodes)
+            }
+            if (observations.size >= 128) observations.remove(observations.keys.first())
+            observations[actor] = listOf(Observation(kind, opcode, clock.markNow(), pairedMovementOpcodes)) + previous
+            return
         }
+        val confirmationType = if (isMovement) supporting.kind else kind
+        val movementOpcode = if (isMovement) opcode else supporting.opcode
+        val confirmationOpcode = if (isMovement) supporting.opcode else opcode
+        id = actor
+        clearEvidence()
+        report("actor locked=${actor.hexActor()} reason=movement+${confirmationType.name.lowercase()} " +
+            "movementOpcode=$movementOpcode confirmationOpcode=$confirmationOpcode")
     }
 
     /** Разрыв TCP-последовательности сбрасывает только неполные свидетельства. */
     fun clearEvidence() {
-        movement = null
-        confirmation = null
+        movements.clear()
+        confirmations.clear()
+    }
+
+    /** Срок ожидания второго сигнала для уже наблюдавшегося актёра. */
+    fun confirmationDeadline(actor: Int): TimeMark? {
+        if (id != null || !valid(actor)) return null
+        val hasEvidence = movements[actor].orEmpty().any { it.recent() } ||
+            confirmations[actor].orEmpty().any { it.recent() }
+        return if (hasEvidence) clock.markNow() + 100.milliseconds else null
     }
 
     /** Проверяет действие по правилу схемы и ранее подтверждённому ID. */

@@ -41,11 +41,11 @@ Removing a Black Spirit's Rage combo requires confirmation.
   Long descriptions scroll. On the canvas, the tooltip opens next to the skill icon.
 - **"Fillers"** are suggested while the next step is on cooldown. To add a filler, Shift-click a skill in the list
   on the left or drag it into the filler row. The "+" button opens a search by name or activation keys.
-- **"Optional skills"** — below the cell editing: skills the tracker always shows, apart from the steps (protection, buffs,
-  dodges — what you use as the fight goes), in the order you set. To add a skill, right-click it in the list on the left
+- **"Optional skills"** are below the cell editor. Add as many situational skills as you need, such as protection, buffs,
+  and dodges. To add a skill, right-click it in the list on the left
   or drag it into the optional skills row. The "+" button opens a search by name or activation keys.
-  Use "Start input" to record a keyboard and mouse combination. Drag to reorder, or use the corner cross or right-click to remove a skill. A ready skill has a
-  gold frame, one on cooldown shows seconds. Optional cells of older combos move here on their own.
+  Use "Start input" to record a keyboard and mouse combination. Drag to reorder, or use the corner cross or right-click to remove a skill.
+  Optional cells of older combos move here on their own.
 - The editor warns about empty cells and about a chain continuation without its starter. Saving removes empty cells.
 
 ## Overlay settings
@@ -64,9 +64,15 @@ behave in game.
 ## In game
 
 Run BDO Tools **as administrator**, select a combo and turn on its overlay.
-While the game is in the foreground, the tracker counts skills only from incoming game packets through Windows PktMon.
-The tracker displays “Initializing…” while it identifies your character. Skill prompts appear as soon as the character is confirmed.
-If PktMon is unavailable or the skill is unconfirmed, the tracker cannot count the step automatically.
+In the overlay menu, "Combo" defaults to "Skill history". The app remembers your choice and tracks skills while the game is in the foreground.
+
+Switching to "Skill history" closes the PktMon session before screen reading starts. "Hide combo" and turning off the overlay stop tracking. Showing the combo again starts the selected source.
+
+**"Skill history"** reads icons in the history and detects when cooldown slots start cooling down. If the game has not saved the history position, select its area manually on this tab. The manual area lasts until the app restarts.
+
+For a skill absent from both history and slots, turn off "Visible in history or on a slot" in the editor. The tracker uses keyboard and mouse events through Raw Input, the hotbar layout and resource consumption for costly skills. Input can be less accurate. The screen mode writes `history.log` next to `watch.log`.
+
+**"Packet capture"** uses Windows PktMon. For Striker, the tracker selects among three formats. If it is waiting for character confirmation, move or use a skill. If PktMon is unavailable, you can switch to skill history manually.
 
 - The app processes packets locally without saving them.
 - The tracker locks your character’s Actor ID and ignores skills from other actors. It identifies your actor again after a reconnect or a detected character change.
@@ -75,18 +81,22 @@ If PktMon is unavailable or the skill is unconfirmed, the tracker cannot count t
 
 **Tracker hints**
 
-- **"Next"** — "Now" and the next two skills, with the character's keys; if a step is on cooldown —
-  "In N s" and "While you wait" with a filler;
-- **"Focus"** — a large icon of the current step with its keys under it, the next two beside it, a progress bar
-  below; step changes are animated;
-- optional skills: under the tracker in rows of 7 in "Next", on the left in at most two rows in "Focus";
-- the step note, if there is one, is shown under the tracker;
-- if you used a skill out of order or another fork branch, the hint continues from it; if a chain broke, it shows how to get back in;
-- if you press no combo, filler or optional skills for longer than "Combo reset" (a slider in the overlay menu, "Combo" tab;
-  5 s by default, not counting cooldown waits), the combo starts over.
+- **"Command"** shows the current skill and its keys.
+- **"Ribbon"** shows the current skill and the upcoming combo steps.
+- Turning off "Show skill name" narrows the tracker and hides the "Start with" and "Now" prompts.
+- Hover over a style to preview it below or above its button. "Command" is narrower than "Ribbon". At a given style
+  and scale, the width stays fixed as steps change. Activation keys appear on a single line.
+- Between chains, the tracker waits for the next valid combo step even if you use another skill. Any available fork
+  branch is valid. If another skill breaks a chain, the tracker shows how to continue the combo.
+- If you use no skills for longer than "Combo reset" (a slider in the "Combo" tab of the overlay menu, 5 s by default,
+  excluding cooldown waits), the combo starts over.
 
 A separate window can show the **combo layout** — the whole combo with the current step marked, vertical or
 horizontal. Skill activation keys on the layout are turned on in the overlay menu, "Combo" tab → "Combo layout"; the combo preview on hover uses the same orientation.
+
+Optional skill cooldowns can appear in a separate movable window or at the bottom of the tracker with "In tracker".
+"Keys", "Protection", and "Crowd control" are available in both placements. Hover over an icon to see its skill details.
+Orientation applies to the separate window.
 
 The tracker, the layout and the marks over cooldown slots hide while the slots are covered by a game window; marks
 disappear only from the covered slots.
