@@ -11,7 +11,7 @@ class PingSettingsRepositoryImplTest {
     /** Хранилище в памяти. */
     private class MemoryStorage(var text: String? = null) : PingSettingsStorage {
         override fun read(): String? = text
-        override fun write(text: String) { this.text = text }
+        override suspend fun write(text: String) { this.text = text }
     }
 
     @Test

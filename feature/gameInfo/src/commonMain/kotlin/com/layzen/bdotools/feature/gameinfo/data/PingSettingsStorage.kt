@@ -6,7 +6,7 @@ interface PingSettingsStorage {
     fun read(): String?
 
     /** Сохраняет [text]. */
-    fun write(text: String)
+    suspend fun write(text: String)
 }
 
 /** Хранилище своей платформы: в настольной версии — `Preferences` пользователя, на сайте — `localStorage`. */

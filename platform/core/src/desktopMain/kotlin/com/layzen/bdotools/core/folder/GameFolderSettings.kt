@@ -6,7 +6,8 @@ import java.nio.file.Path
 import java.util.prefs.Preferences
 import javax.swing.filechooser.FileSystemView
 
-private const val GAME_FOLDER_NAME = "Black Desert"
+/** Имя папки игры в системной папке «Документы». */
+internal const val GAME_FOLDER_NAME = "Black Desert"
 
 // Узел остался с тех пор, как папку выбирали только портреты. Менять его нельзя: установленные программы
 // забудут выбранную папку

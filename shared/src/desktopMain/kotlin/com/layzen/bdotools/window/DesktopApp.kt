@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.layzen.bdotools.AppRoot
 import com.layzen.bdotools.AppScreen
+import com.layzen.bdotools.core.diagnostics.DesktopDiagnostics
 import com.layzen.bdotools.composable.overlay.OverlayContribution
 import com.layzen.bdotools.composable.overlay.OverlayHost
 import com.layzen.bdotools.core.folder.GameFolderSettings
@@ -41,6 +42,16 @@ fun ApplicationScope.DesktopApp(title: String, icon: Painter) {
     var askClose by remember { mutableStateOf(false) }
     var raise by remember { mutableIntStateOf(0) }
     val backStack = remember { mutableStateListOf<Destination>(Destination.Tab(AppTab.Portraits)) }
+    val current = backStack.lastOrNull()
+    LaunchedEffect(current, visible) {
+        val screen = when (current) {
+            is Destination.Tab -> current.tab.route
+            Destination.Settings -> "settings"
+            Destination.Showcase -> "showcase"
+            null -> "none"
+        }
+        DesktopDiagnostics.screen(screen, visible)
+    }
     val state = rememberWindowState(placement = WindowPlacement.Maximized)
     val owner = remember { object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() } }
     val show: () -> Unit = {

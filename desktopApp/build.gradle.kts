@@ -16,6 +16,7 @@ kotlin {
         val desktopMain by getting {
             dependencies {
                 implementation(project(":shared"))
+                implementation(project(":platform:core"))
                 implementation(compose.desktop.currentOs)
                 implementation(libs.kotlinx.coroutines.swing)
             }
@@ -50,7 +51,7 @@ compose.desktop {
             description = "Unofficial fan tools for Black Desert Online, not affiliated with Pearl Abyss"
             vendor = "Layzen"
             // Список от задачи suggestRuntimeModules: без них урезанная JRE не запустит программу
-            modules("java.instrument", "java.net.http", "java.prefs", "jdk.security.auth", "jdk.unsupported")
+            modules("java.instrument", "java.management", "java.net.http", "java.prefs", "jdk.security.auth", "jdk.unsupported")
 
             windows {
                 menuGroup = "BDO Tools"

@@ -1,6 +1,7 @@
 package com.layzen.bdotools.feature.screenshoteditor.data
 
 import com.layzen.bdotools.feature.screenshoteditor.domain.file.ScreenshotEntry
+import com.layzen.bdotools.core.diagnostics.DesktopDiagnostics
 import com.layzen.bdotools.feature.screenshoteditor.domain.watch.COMPLETE_TAIL_BYTES
 import com.layzen.bdotools.feature.screenshoteditor.domain.watch.PendingScreenshots
 import com.layzen.bdotools.feature.screenshoteditor.domain.watch.ScreenshotWatch
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.retryWhen
 
 private const val ALERTS_KEY = "alerts"
 
@@ -52,6 +54,11 @@ internal class DesktopScreenshotWatch(
             val folder = gameFolder()?.resolve(SCREENSHOT_FOLDER)
             if (folder == null || !folder.isDirectory()) delay(NO_FOLDER_MS) else watch(folder)
         }
+    }.retryWhen { error, _ ->
+        if (error !is IOException && error !is SecurityException) return@retryWhen false
+        DesktopDiagnostics.failure("screenshot_watch", error as Exception)
+        delay(NO_FOLDER_MS)
+        true
     }.flowOn(Dispatchers.IO)
 
     /** Следит за [folder], пока она есть; удалили — возвращается ждать её снова. */
