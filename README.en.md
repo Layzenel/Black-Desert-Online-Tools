@@ -49,6 +49,17 @@ the website offers to download the Windows app. There is also a link to it in th
 Both the website and the app tell you about a new version and show what changed in it. All changes by version are
 in the "Version history" window: the clock button next to the version number in the top bar.
 
+<details>
+<summary>If the app freezes or crashes</summary>
+
+Open `Documents\Black Desert\BDO Tools\logs` in File Explorer. If the game folder is missing or the app
+cannot write to it, look in `%LOCALAPPDATA%\BDO Tools\logs`. Send the developer the recent
+`app-*.log` files, the time of the incident and what you were doing just before it. Log timestamps use UTC.
+The app records its version, the open screen, memory usage, errors and the state of the UI thread when
+it stops responding for five seconds or longer. The files stay on your computer until you send them manually.
+
+</details>
+
 ---
 
 ## For developers
